@@ -1,0 +1,40 @@
+# Unity generated files
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
+.vs/
+.idea/
+*.csproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+
+# Local verification and builds
+.local/
+artifacts/
+build/
+bin/
+obj/
+release/*
+!release/README.md
+__pycache__/
+*.pyc
+
+# Credentials and private handoff
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.ulf
+*.alf
+RealmOfInk_Codex_Handoff/
+*.zip

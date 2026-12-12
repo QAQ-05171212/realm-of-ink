@@ -1,0 +1,7 @@
+{
+  "name": "RealmOfInk.SpaceMath",
+  "rootNamespace": "RealmOfInk.Space",
+  "references": [],
+  "noEngineReferences": true,
+  "autoReferenced": true
+}
