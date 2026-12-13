@@ -1,0 +1,34 @@
+# WebGL 与 GitHub Pages
+
+工程使用同一份 Unity 源码构建 Windows 和 WebGL。GitHub Pages 部署本仓库的 WebGL 输出，项目路径为 `https://yytbit.github.io/realm-of-ink/`。
+
+## 本地验证
+
+设置 UNITY_EDITOR 为候选版本的 Unity.exe 完整路径，依次运行。
+
+```powershell
+./tools/test-space.ps1
+./tools/unity.ps1 -Task Prepare
+./tools/unity.ps1 -Task EditMode
+./tools/unity.ps1 -Task PlayMode
+./tools/unity.ps1 -Task Windows
+./tools/unity.ps1 -Task WebGL
+python tools/verify_webgl.py artifacts/WebGL
+python -m http.server 8000 --directory artifacts/WebGL
+```
+
+浏览器打开 `http://localhost:8000`，验证加载、场景切换、交互、分辨率和控制台。记录具体构建提交、浏览器及实际结果。WebGL 使用未压缩数据，适配 Pages 的静态文件服务；后续压缩策略通过实际测试调整。
+
+## 自动构建
+
+`Project checks` 在 push 和 PR 上执行目录、依赖、元数据及独立 C# 回归。
+
+`Unity WebGL and Pages` 在 GitHub 托管的 Linux runner 使用 GameCI。配置 `unity-build` 环境并将允许部署的分支限定为 main。根据 Unity 许可类型在该环境设置 GameCI 所需 Secrets，具体见 [GameCI 许可配置](https://game.ci/docs/github/activation/)。
+
+仓库变量 `UNITY_BUILD_ENABLED=true` 开启 WebGL 构建。流水线生成工程资源、构建并检查 WebGL，执行 EditMode 和 PlayMode 后提供下载。课程用 Windows 构建使用上面的本地命令。
+
+首次 WebGL 浏览器验证完成后，在仓库 Settings → Pages 选择 GitHub Actions，并设置 `WEBGL_DEPLOY_ENABLED=true`。后续主分支的构建、自动测试通过后，由 Pages 发布 WebGL 产物。
+
+Pages 部署作用于当前项目仓库。个人主页的源码、主题和域名配置保留原有设置。
+
+参考 [GitHub Pages 自定义工作流](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)。

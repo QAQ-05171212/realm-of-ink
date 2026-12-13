@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.Spatial",
+  "rootNamespace": "RealmOfInk.Spatial",
+  "references": ["RealmOfInk.SpaceMath", "RealmOfInk.Shared"],
+  "autoReferenced": true
+}

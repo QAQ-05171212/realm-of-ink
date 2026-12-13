@@ -18,9 +18,9 @@ flowchart LR
 
 | 层 | 目录 | 依赖与目的 |
 |---|---|---|
-| 数学内核 | Core/Math | System.Numerics；在 Unity 与独立 C# 测试中使用同一份源文件 |
+| 数学内核 | Spatial/Math | System.Numerics；在 Unity 与独立 C# 测试中使用同一份源文件 |
 | 共享契约 | Shared | Unity 基础数据类型；各模块的公共输入输出 |
-| 空间适配 | Core/Runtime | 内核、共享契约；连接 Camera 与自主数学 |
+| 空间适配 | Spatial/Runtime | 内核、共享契约；连接 Camera 与自主数学 |
 | 独立模块 | Geometry、Lighting、NPR、Shadow、Combat | 共享契约；通过适配接入 |
 | 工程工具 | Editor | 场景、URP 配置与构建入口 |
 | 测试 | Tests/EditMode、Tests/PlayMode | 纯函数、Unity 参考 API、场景冒烟 |

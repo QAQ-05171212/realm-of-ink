@@ -2,10 +2,27 @@
 
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
-| 共享接口 | 草案 | 几何、视觉、阴影和战斗接入约定 |
-| 空间数学 | 开发中 | 投影、反投影、射线平面求交 |
-| 集成场景 | 开发中 | MainGame、SpaceLab 生成入口 |
+| 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
+| 空间数学 | 独立编译与 47 项回归通过 | 见 VERIFICATION.md；Unity 参考对照待执行 |
+| 集成场景 | 生成工具源码完成 | MainGame、SpaceLab；Unity 生成与导入待执行 |
 | Unity 导入与场景测试 | 待验证 | EditMode、PlayMode 与构建 |
-| 自动试玩部署 | 准备中 | WebGL 构建与 Pages |
+| 自动试玩部署 | 工作流已编写 | 配置 Unity 许可并完成 WebGL 浏览器验证后启用 |
+
+| 课程功能 | 模块 | 进度 | 接入与验证 |
+|---|---|---|---|
+| Camera | 01 | 空间内核通过独立测试；交互相机待开发 | SpaceLab 与 Camera 对照 |
+| Line / Cube | 02 | 待实现 | GeometryLab |
+| Bezier curve | 02 | 待实现 | ICurveSampler、IDrawFactory |
+| Transformation | 02、01 | TRS 数学通过独立测试；交互面板待开发 | Unity TRS 对照 |
+| Phong lighting | 03 | 待接入 | LightingLab |
+| Gouraud shading | 03 | 待接入 | 同模型对照 |
+| Phong shading | 03 | 待接入 | 同模型对照 |
+| Texture mapping | 04、03 | 待实现 | UV 与纹理 |
+| Shadow | 05、03 | 待接入 | IShadowProvider、联合光影 |
+| Model import | 02 | 待实现 | 资源来源与导入 |
+| Mesh viewing | 02 | 待实现 | 法线与网格统计 |
+| 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
+| 技术演示 | 全模块 | 待集成 | 独立场景与实际结果 |
+| 发布构建 | 全模块 | 待验证 | Windows、WebGL 与课程包 |
 
 功能进度以对应源码、测试报告和运行结果更新。独立 C# 回归、Unity 测试、集成场景与发布构建分别记录。

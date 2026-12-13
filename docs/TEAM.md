@@ -2,7 +2,7 @@
 
 | 编号 | 模块 | 代码目录 | 分支 |
 |---|---|---|---|
-| 01 | 空间计算、相机、世界逻辑与工程集成 | Core、Editor | task01-core |
+| 01 | 空间计算、相机、世界逻辑与工程集成 | Spatial、Editor | task01-spatial |
 | 02 | 图元、曲线、绘画网格、建模与导入查看 | Geometry | task02-geometry |
 | 03 | Phong 光照与着色 | Lighting | task03-lighting |
 | 04 | 纹理、水墨与视觉过渡 | NPR | task04-npr |

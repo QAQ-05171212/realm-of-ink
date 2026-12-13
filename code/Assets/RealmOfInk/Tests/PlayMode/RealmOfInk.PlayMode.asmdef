@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.PlayMode",
+  "rootNamespace": "RealmOfInk.Tests",
+  "references": ["RealmOfInk.Spatial", "RealmOfInk.Shared"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

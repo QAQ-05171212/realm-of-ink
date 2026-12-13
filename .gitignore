@@ -8,6 +8,7 @@
 .vs/
 .idea/
 *.csproj
+!tools/SpaceTests/SpaceTests.csproj
 *.sln
 *.suo
 *.user
@@ -36,5 +37,4 @@ __pycache__/
 *.pfx
 *.ulf
 *.alf
-RealmOfInk_Codex_Handoff/
 *.zip

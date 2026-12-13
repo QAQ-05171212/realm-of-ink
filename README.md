@@ -25,9 +25,9 @@ Unity URP · C# · HLSL · 程序化建模
 
 - [工程架构](docs/ARCHITECTURE.md)与[共享接口](docs/CONTRACTS.md)
 - [模块分工与协作](docs/TEAM.md)
-- [功能进度](docs/STATUS.md)与[验收](docs/ACCEPTANCE.md)
+- [功能进度](docs/STATUS.md)、[验收](docs/ACCEPTANCE.md)与[空间数学测试](docs/VERIFICATION.md)
 - [资源来源](docs/ASSET_LICENSES.md)
 
 主分支为 `main`，各模块在独立分支开发，通过 PR 集成。接口与版本变更共同确认。
 
-网页试玩使用 GitHub Pages 项目路径，WebGL 构建与自动部署随工程集成。
+网页试玩使用 GitHub Pages 项目路径，构建与自动部署见 [部署说明](docs/DEPLOYMENT.md)。
