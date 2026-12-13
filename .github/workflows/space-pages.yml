@@ -1,4 +1,4 @@
-name: SpaceLab browser preview
+name: Realm of Ink browser builds
 
 on:
   push:
@@ -42,15 +42,15 @@ jobs:
           python-version: '3.13'
       - name: Prepare Chromium
         run: python -m pip install playwright==1.51.0
-      - name: Run SpaceLab in Chromium
+      - name: Play through the courtyard and SpaceLab
         run: |
           chrome="$(command -v google-chrome)"
           "$chrome" --version
-          python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png
+          python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png --game-screenshot artifacts/courtyard.png
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-verification
-          path: artifacts/space-lab.png
+          path: artifacts/*.png
           retention-days: 14
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

@@ -7,7 +7,9 @@
 | 集成场景 | 生成工具源码完成 | MainGame、SpaceLab；Unity 生成与导入待执行 |
 | Unity 导入与场景测试 | 待验证 | EditMode、PlayMode 与构建 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
-| 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
+| 网页主场景 | 01 灰盒流程 | 相机、机关、世界切换、通门、结算和重玩，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
+| 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
+| Unity 01 流程与相机 | 源码已接入场景生成，流程内核 6 项测试通过 | Unity 导入、相机避障和场景运行待验证 |
 | Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |
 
 | 课程功能 | 模块 | 进度 | 接入与验证 |

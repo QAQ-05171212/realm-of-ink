@@ -2,6 +2,8 @@
 
 独立 C# 编译和回归测试在 Windows Roslyn 4.12 与 GitHub Actions Linux .NET 8 上各通过 **47 项**。远程报告见 [Project checks](https://github.com/YYTbit/realm-of-ink/actions/runs/49063162573)。
 
+主场景加入 6 项独立 C# 回归，用于验证机关可达性、闭门碰撞、切换中点、门内保护、反向切换和重玩。当前 Windows 独立回归共通过 53 项。浏览器阶段运行 13 项 JavaScript 测试，另在 Chrome 中执行从进入庭院到通关、重玩和实验室操作的端到端测试。
+
 ```powershell
 ./tools/test-space.ps1
 ```

@@ -19,6 +19,7 @@ if (-not $Compiler -or -not (Test-Path -LiteralPath $Compiler)) { throw 'Install
 $framework = Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319'
 $sources = @(Get-ChildItem -LiteralPath (Join-Path $root 'code\Assets\RealmOfInk\Spatial\Math') -Filter '*.cs' | ForEach-Object FullName)
 $sources += Join-Path $root 'code\Assets\RealmOfInk\Tests\EditMode\SpaceCases.cs'
+$sources += Join-Path $root 'code\Assets\RealmOfInk\Tests\EditMode\CourtyardCases.cs'
 $sources += Join-Path $PSScriptRoot 'SpaceTests\Program.cs'
 $executable = Join-Path $output 'SpaceTests.exe'
 & $Compiler /nologo /warnaserror+ /optimize+ /langversion:9 /target:exe ("/out:"+$executable) ("/reference:"+(Join-Path $framework 'System.Numerics.dll')) @sources

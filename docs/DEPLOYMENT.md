@@ -1,8 +1,8 @@
 # WebGL 与 GitHub Pages
 
-网页入口为 [山河入墨空间实验室](https://yytbit.github.io/realm-of-ink/)。当前发布 `site/` 下的 01 空间计算体验，支持环绕、切换投影和射线拾取。完整 Unity 项目使用同一份 `code/` 源码构建 Windows 和 WebGL。
+网页入口为 [墨起康园](https://yytbit.github.io/realm-of-ink/) 与 [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)。当前发布 `site/` 下的 01 关卡灰盒与空间计算体验。完整 Unity 项目使用 `code/` 构建 Windows 和 WebGL。
 
-`SpaceLab browser preview` 在主分支的网页源码更新后执行 Node 单元测试、静态构建与 Chromium 操作检查，并发布构建输出。三维场景由浏览器实时渲染，运行截图保存在 Actions 构建记录中。
+`Realm of Ink browser builds` 在主分支的网页源码更新后执行 Node 单元测试、静态构建、主场景通关回归与实验室操作检查，再发布到 Pages。三维场景由浏览器实时渲染，运行截图保存在 Actions 构建记录中。
 
 ## 本地验证
 

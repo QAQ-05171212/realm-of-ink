@@ -14,6 +14,7 @@ namespace RealmOfInk.Tests
 
         public static IEnumerable<KeyValuePair<string,Action>> All()
         {
+            foreach (var item in CourtyardCases.All()) yield return item;
             yield return Case("view_basis", () => Near(SpaceMath.Transform(View,new Vector4(1,2,3,1)),new Vector4(1,2,-3,1)));
             yield return Case("view_translation", () => {
                 Vector3 eye = new Vector3(4,2,-3);

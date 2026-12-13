@@ -30,6 +30,10 @@ namespace RealmOfInk.Tests
                 else
                 {
                     Assert.That(GameObject.Find("PlayerStub"), Is.Not.Null);
+                    var trial = GameObject.Find("CourtyardTrial");
+                    Assert.That(trial, Is.Not.Null);
+                    Assert.That(trial.GetComponent<CourtyardTrialDriver>().ActiveWorld,
+                        Is.EqualTo(RealmOfInk.Shared.WorldKind.Reality));
                 }
                 LogAssert.NoUnexpectedReceived();
             }

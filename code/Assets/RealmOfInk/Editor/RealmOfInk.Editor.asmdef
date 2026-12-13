@@ -1,7 +1,7 @@
 {
   "name": "RealmOfInk.Editor",
   "rootNamespace": "RealmOfInk.Editor",
-  "references": ["RealmOfInk.Spatial", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "references": ["RealmOfInk.Spatial", "RealmOfInk.SpaceMath", "RealmOfInk.Shared", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
   "includePlatforms": ["Editor"],
   "autoReferenced": true
 }

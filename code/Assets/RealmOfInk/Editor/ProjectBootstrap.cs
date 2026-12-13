@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using RealmOfInk.Space;
 using RealmOfInk.Spatial;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -114,6 +115,7 @@ namespace RealmOfInk.Editor
             Material stone=Material("GrayboxStone",new Color(0.62f,0.61f,0.55f));
             Material brick=Material("GrayboxBrick",new Color(0.42f,0.20f,0.16f));
             Material jade=Material("GrayboxJade",new Color(0.18f,0.35f,0.28f));
+            GameObject player = null, gate = null, seal = null;
             Primitive(PrimitiveType.Plane,"Ground",Vector3.zero,new Vector3(2,1,2),stone);
             if (lab)
             {
@@ -125,11 +127,17 @@ namespace RealmOfInk.Editor
             }
             else
             {
-                Primitive(PrimitiveType.Capsule,"PlayerStub",new Vector3(0,1,-2),Vector3.one,jade);
-                Primitive(PrimitiveType.Cube,"WallStub",new Vector3(-7,1.5f,0),new Vector3(0.5f,3,14),brick);
-                Primitive(PrimitiveType.Cube,"GateStub",new Vector3(0,1,6),new Vector3(3,2,0.4f),brick);
-                Primitive(PrimitiveType.Cube,"InkGateStub",new Vector3(5,1,2),new Vector3(0.4f,2,3),jade);
-                Primitive(PrimitiveType.Sphere,"TargetStub",new Vector3(0,0.7f,8),Vector3.one,jade);
+                player = Primitive(PrimitiveType.Capsule, "PlayerStub", new Vector3(0, 0.9f, CourtyardFlow.Spawn.Y), new Vector3(.58f, .89f, .58f), jade);
+                player.layer = 2; // Ignore Raycast: the third-person camera does not collide with its own target.
+                gate = Primitive(PrimitiveType.Cube, "GateStub", new Vector3(0, 1.13f, CourtyardFlow.GateZ), new Vector3(2.86f, 2.26f, .34f), brick);
+                seal = Primitive(PrimitiveType.Cylinder, "SealStub", new Vector3(0, .085f, CourtyardFlow.Seal.Y), new Vector3(1.42f, .09f, 1.42f), jade);
+                Primitive(PrimitiveType.Cylinder, "ExitStub", new Vector3(0, .07f, CourtyardFlow.FinishZ), new Vector3(2.1f, .07f, 2.1f), jade);
+                foreach (float sign in new[] { -1f, 1f })
+                {
+                    Primitive(PrimitiveType.Cube, "WallStub", new Vector3(sign * 4.45f, .75f, .45f), new Vector3(.36f, 1.5f, 16.2f), stone);
+                    Primitive(PrimitiveType.Cube, "GateFrameStub", new Vector3(sign * 2.94f, .92f, CourtyardFlow.GateZ), new Vector3(3.02f, 1.84f, .45f), brick);
+                }
+                Primitive(PrimitiveType.Cube, "GateLintelStub", new Vector3(0, 2.39f, CourtyardFlow.GateZ), new Vector3(3.45f, .28f, .72f), jade);
             }
             GameObject lightObject=new GameObject("GrayboxLight");
             Light light=lightObject.AddComponent<Light>();
@@ -152,7 +160,7 @@ namespace RealmOfInk.Editor
             cameraObject.transform.LookAt(new Vector3(0,0,2));
             cameraObject.AddComponent<AudioListener>();
             cameraObject.AddComponent<UniversalAdditionalCameraData>();
-            cameraObject.AddComponent<SpacePickerComponent>();
+            var picker = cameraObject.AddComponent<SpacePickerComponent>();
             if (lab)
             {
                 var marker = Primitive(PrimitiveType.Sphere, "IntersectionMarker", Vector3.zero, 0.22f * Vector3.one, jade);
@@ -160,7 +168,12 @@ namespace RealmOfInk.Editor
                 marker.SetActive(false);
                 cameraObject.AddComponent<SpaceLabPresenter>().SetMarker(marker.transform);
             }
-            else new GameObject("SceneNavigation").AddComponent<SceneNavigation>();
+            else
+            {
+                var orbit = cameraObject.AddComponent<OrbitCamera>();
+                var driver = new GameObject("CourtyardTrial").AddComponent<CourtyardTrialDriver>();
+                driver.Configure(player.transform, gate, seal.GetComponent<Renderer>(), orbit, picker);
+            }
             if (!EditorSceneManager.SaveScene(scene,path)) throw new IOException("Scene save failed: "+path);
         }
     }

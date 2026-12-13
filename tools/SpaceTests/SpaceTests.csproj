@@ -9,5 +9,6 @@
   <ItemGroup>
     <Compile Include="../../code/Assets/RealmOfInk/Spatial/Math/*.cs" Link="Math/%(Filename)%(Extension)" />
     <Compile Include="../../code/Assets/RealmOfInk/Tests/EditMode/SpaceCases.cs" Link="Tests/SpaceCases.cs" />
+    <Compile Include="../../code/Assets/RealmOfInk/Tests/EditMode/CourtyardCases.cs" Link="Tests/CourtyardCases.cs" />
   </ItemGroup>
 </Project>

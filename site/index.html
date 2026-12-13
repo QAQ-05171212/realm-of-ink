@@ -3,40 +3,55 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#162822">
+  <meta name="theme-color" content="#142c24">
+  <meta name="description" content="山河入墨，循着中大康乐园的中轴步入庭院，启动机关，打开通往画境的路径。">
   <link rel="icon" href="data:,">
-  <meta name="description" content="山河入墨空间实验室，面向中山大学康乐园文化数字再现的三维视角、投影与拾取体验。">
-  <title>山河入墨 · 空间实验室</title>
+  <title>山河入墨 · 墨起康园</title>
 </head>
 <body>
-  <main id="app" data-ready="false" data-mode="perspective">
-    <canvas id="space" aria-label="三维空间实验台"></canvas>
-    <header class="title">
-      <p class="context">中山大学 · 康乐园</p>
-      <h1>山河入墨</h1>
-      <p class="subtitle">空间实验室</p>
-      <p class="purpose">从岭南校园建筑出发，探索 AI 时代中华优秀传统文化的数字再现。</p>
-    </header>
-    <section class="instrument" aria-labelledby="readout-title">
-      <p id="readout-title">空间拾取</p>
-      <dl>
-        <div><dt>投影</dt><dd id="mode">透视</dd></div>
-        <div><dt>世界交点</dt><dd id="point">—</dd></div>
-        <div><dt>画面误差</dt><dd id="error">—</dd></div>
-      </dl>
-      <p class="status" id="status" role="status">正在载入 3D 场景</p>
+  <main id="game" data-ready="false" data-stage="menu">
+    <canvas id="courtyard" aria-label="康乐园庭院 3D 主场景"></canvas>
+    <span id="seal-label" class="world-label" hidden>庭院机关</span>
+    <section class="veil" id="intro" aria-labelledby="title">
+      <div class="cover">
+        <p class="kicker">中山大学 · 康乐园</p>
+        <h1 id="title">山河入墨</h1>
+        <p class="episode">墨起康园</p>
+        <p class="story">循着中轴走入校园庭院，开启旧日机关，寻回画境里的另一条路。</p>
+        <button id="start" class="primary" type="button" disabled>进入庭院</button>
+        <p id="loading" role="status">正在载入庭院</p>
+        <a class="secondary" href="./space-lab.html">空间实验室</a>
+      </div>
     </section>
-    <div class="toolbar" aria-label="空间实验室操作">
-      <button id="perspective" type="button" aria-pressed="true">透视</button>
-      <button id="orthographic" type="button" aria-pressed="false">正交</button>
-      <button id="frustum" type="button" aria-pressed="true">参考视锥</button>
-      <button id="reset" type="button">重置</button>
+    <div id="hud" hidden>
+      <section class="mission" aria-label="关卡目标">
+        <p class="kicker">墨起康园</p>
+        <p id="objective" role="status"></p>
+        <p id="world-state">现实庭院</p>
+      </section>
+      <div class="action-row">
+        <button id="act" type="button"><kbd>E</kbd> 机关</button>
+        <button id="shift" type="button"><kbd>R</kbd> 切换世界</button>
+        <button id="reset" type="button">重玩</button>
+      </div>
+      <p class="keys">WASD 或方向键移动 · 拖动环绕</p>
+      <div class="move-pad" aria-label="移动">
+        <button data-key="w" type="button" aria-label="前进">↑</button>
+        <button data-key="a" type="button" aria-label="左移">←</button>
+        <button data-key="s" type="button" aria-label="后退">↓</button>
+        <button data-key="d" type="button" aria-label="右移">→</button>
+      </div>
     </div>
-    <footer>
-      <span>拖动环绕 · 滚轮缩放 · 点击地面取点</span>
-      <a href="https://github.com/YYTbit/realm-of-ink">项目源码</a>
-    </footer>
+    <section class="veil" id="finish" hidden aria-labelledby="result">
+      <div class="cover">
+        <p class="kicker">墨起康园</p>
+        <h2 id="result">穿过庭院</h2>
+        <p class="story">两重景象在同一条中轴上相逢。</p>
+        <button id="replay" class="primary" type="button">再次入园</button>
+        <a class="secondary" href="./space-lab.html">空间实验室</a>
+      </div>
+    </section>
   </main>
-  <script type="module" src="/main.mjs"></script>
+  <script type="module" src="/courtyard.mjs"></script>
 </body>
 </html>

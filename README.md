@@ -6,7 +6,9 @@
 
 项目以实时计算机图形学为技术主线，将空间变换、参数曲线、网格生成、光照着色、阴影与动画组织为可独立验证的模块。
 
-[打开空间实验室 · 浏览器试玩](https://yytbit.github.io/realm-of-ink/)
+[试玩主场景 · 墨起康园](https://yytbit.github.io/realm-of-ink/) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)
+
+浏览器主场景提供 01 的第三人称相机、空间机关、双世界通路与关卡结算。操作为 WASD 移动、拖动镜头、点击机关或按 E 激活、R 切换世界。
 
 ## 技术架构
 

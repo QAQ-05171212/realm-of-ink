@@ -5,6 +5,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urljoin
 
 from playwright.sync_api import expect, sync_playwright
 from smoke_webgl import PREFIX, ProjectServer
@@ -23,7 +24,56 @@ def local_site(root):
             thread.join()
 
 
-def run(url, browser_path, screenshot):
+def visit_courtyard(page, url, screenshot):
+    response = page.goto(url, wait_until="domcontentloaded", timeout=30_000)
+    assert response and response.ok, f"Courtyard failed to load: {response}"
+    game = page.locator("#game")
+    expect(game).to_have_attribute("data-ready", "true", timeout=30_000)
+    page.get_by_role("button", name="进入庭院").click()
+    expect(game).to_have_attribute("data-stage", "approach")
+    page.keyboard.press("e")
+    expect(game).to_have_attribute("data-stage", "approach")
+    previous = game.get_attribute("data-yaw")
+    page.mouse.move(690, 440)
+    page.mouse.down()
+    page.mouse.move(765, 452, steps=6)
+    page.mouse.up()
+    assert game.get_attribute("data-yaw") != previous
+    page.get_by_role("button", name="重玩").click()
+    page.keyboard.down("w")
+    try:
+        expect(game).to_have_attribute("data-stage", "seal-in-reach", timeout=20_000)
+    finally:
+        page.keyboard.up("w")
+    marker = page.locator("#seal-label")
+    expect(marker).to_be_visible()
+    # The label is drawn above the plate. Its CSS anchor is the plate itself.
+    point = marker.evaluate("""label => {
+        const canvas = document.querySelector('#courtyard').getBoundingClientRect();
+        return {
+            x: canvas.left + canvas.width * parseFloat(label.style.left) / 100,
+            y: canvas.top + canvas.height * parseFloat(label.style.top) / 100
+        };
+    }""")
+    page.mouse.click(point["x"], point["y"])
+    expect(game).to_have_attribute("data-stage", "seal-active")
+    page.keyboard.press("r")
+    expect(game).to_have_attribute("data-stage", "route-open", timeout=18_000)
+    if screenshot:
+        screenshot.parent.mkdir(parents=True, exist_ok=True)
+        page.screenshot(path=screenshot)
+    page.keyboard.down("w")
+    try:
+        expect(game).to_have_attribute("data-stage", "complete", timeout=30_000)
+    finally:
+        page.keyboard.up("w")
+    expect(page.get_by_role("heading", name="穿过庭院")).to_be_visible()
+    page.get_by_role("button", name="再次入园").click()
+    expect(game).to_have_attribute("data-stage", "approach")
+    print("Courtyard cleared and restarted. Tested orbit, reach, clicking, world switch and exit.")
+
+
+def run(url, browser_path, screenshot, game_screenshot):
     errors = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(
@@ -34,7 +84,8 @@ def run(url, browser_path, screenshot):
         page.set_default_timeout(15_000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-        response = page.goto(url, wait_until="domcontentloaded", timeout=30_000)
+        visit_courtyard(page, url, game_screenshot)
+        response = page.goto(urljoin(url, "space-lab.html"), wait_until="domcontentloaded", timeout=30_000)
         assert response and response.ok, f"Page failed to load: {response}"
         app = page.locator("#app")
         expect(app).to_have_attribute("data-ready", "true", timeout=30_000)
@@ -79,9 +130,10 @@ if __name__ == "__main__":
     source.add_argument("--url")
     parser.add_argument("--browser")
     parser.add_argument("--screenshot", type=Path)
+    parser.add_argument("--game-screenshot", type=Path)
     args = parser.parse_args()
     if args.dist:
         with local_site(args.dist.resolve()) as url:
-            run(url, args.browser, args.screenshot)
+            run(url, args.browser, args.screenshot, args.game_screenshot)
     else:
-        run(args.url, args.browser, args.screenshot)
+        run(args.url, args.browser, args.screenshot, args.game_screenshot)
