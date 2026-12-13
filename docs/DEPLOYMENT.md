@@ -1,6 +1,8 @@
 # WebGL 与 GitHub Pages
 
-工程使用同一份 Unity 源码构建 Windows 和 WebGL。GitHub Pages 部署本仓库的 WebGL 输出，项目路径为 `https://yytbit.github.io/realm-of-ink/`。
+网页入口为 [山河入墨空间实验室](https://yytbit.github.io/realm-of-ink/)。当前发布 `site/` 下的 01 空间计算体验，支持环绕、切换投影和射线拾取。完整 Unity 项目使用同一份 `code/` 源码构建 Windows 和 WebGL。
+
+`SpaceLab browser preview` 在主分支的网页源码更新后执行 Node 单元测试、静态构建与 Chromium 操作检查，并发布构建输出。三维场景由浏览器实时渲染，运行截图保存在 Actions 构建记录中。
 
 ## 本地验证
 
@@ -27,7 +29,7 @@ python -m http.server 8000 --directory artifacts/WebGL
 
 仓库变量 `UNITY_BUILD_ENABLED=true` 开启 WebGL 构建。流水线生成工程资源、构建并检查 WebGL，运行 EditMode 和 PlayMode，再以项目子路径启动 Chromium，检查主场景加载并保存截图。课程用 Windows 构建使用上面的本地命令。
 
-首次 WebGL 浏览器验证完成后，在仓库 Settings → Pages 选择 GitHub Actions，并设置 `WEBGL_DEPLOY_ENABLED=true`。后续主分支的构建、自动测试与 Chromium 启动验证通过后，由 Pages 发布 WebGL 产物。
+GitHub Pages 使用 GitHub Actions。首次 Unity WebGL 浏览器验证完成后，设置 `WEBGL_DEPLOY_ENABLED=true` 可切换到 Unity 构建。后续主分支的构建、自动测试与 Chromium 启动验证通过后，由 Pages 发布 Unity WebGL 产物。
 
 Pages 部署作用于当前项目仓库。个人主页的源码、主题和域名配置保留原有设置。
 

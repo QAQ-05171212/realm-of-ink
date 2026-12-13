@@ -22,6 +22,8 @@
 .local/
 artifacts/
 build/
+node_modules/
+site/dist/
 bin/
 obj/
 release/*

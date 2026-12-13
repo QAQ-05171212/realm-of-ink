@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#162822">
+  <link rel="icon" href="data:,">
+  <meta name="description" content="山河入墨空间实验室，面向中山大学康乐园文化数字再现的三维视角、投影与拾取体验。">
+  <title>山河入墨 · 空间实验室</title>
+</head>
+<body>
+  <main id="app" data-ready="false" data-mode="perspective">
+    <canvas id="space" aria-label="三维空间实验台"></canvas>
+    <header class="title">
+      <p class="context">中山大学 · 康乐园</p>
+      <h1>山河入墨</h1>
+      <p class="subtitle">空间实验室</p>
+      <p class="purpose">从岭南校园建筑出发，探索 AI 时代中华优秀传统文化的数字再现。</p>
+    </header>
+    <section class="instrument" aria-labelledby="readout-title">
+      <p id="readout-title">空间拾取</p>
+      <dl>
+        <div><dt>投影</dt><dd id="mode">透视</dd></div>
+        <div><dt>世界交点</dt><dd id="point">—</dd></div>
+        <div><dt>画面误差</dt><dd id="error">—</dd></div>
+      </dl>
+      <p class="status" id="status" role="status">正在载入 3D 场景</p>
+    </section>
+    <div class="toolbar" aria-label="空间实验室操作">
+      <button id="perspective" type="button" aria-pressed="true">透视</button>
+      <button id="orthographic" type="button" aria-pressed="false">正交</button>
+      <button id="frustum" type="button" aria-pressed="true">参考视锥</button>
+      <button id="reset" type="button">重置</button>
+    </div>
+    <footer>
+      <span>拖动环绕 · 滚轮缩放 · 点击地面取点</span>
+      <a href="https://github.com/YYTbit/realm-of-ink">项目源码</a>
+    </footer>
+  </main>
+  <script type="module" src="/main.mjs"></script>
+</body>
+</html>

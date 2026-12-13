@@ -7,7 +7,8 @@
 | 集成场景 | 生成工具源码完成 | MainGame、SpaceLab；Unity 生成与导入待执行 |
 | Unity 导入与场景测试 | 待验证 | EditMode、PlayMode 与构建 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
-| 自动试玩部署 | 工作流已编写 | 配置 Unity 许可并完成 WebGL 浏览器验证后启用 |
+| 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
+| Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |
 
 | 课程功能 | 模块 | 进度 | 接入与验证 |
 |---|---|---|---|

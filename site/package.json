@@ -1,0 +1,17 @@
+{
+  "name": "realm-of-ink-web-preview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test space.test.mjs",
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "vite": "8.4.2"
+  }
+}
