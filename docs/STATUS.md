@@ -3,9 +3,10 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
-| 空间数学 | 独立编译与 47 项回归通过 | 见 VERIFICATION.md；Unity 参考对照待执行 |
+| 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
 | 集成场景 | 生成工具源码完成 | MainGame、SpaceLab；Unity 生成与导入待执行 |
 | Unity 导入与场景测试 | 待验证 | EditMode、PlayMode 与构建 |
+| 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
 | 自动试玩部署 | 工作流已编写 | 配置 Unity 许可并完成 WebGL 浏览器验证后启用 |
 
 | 课程功能 | 模块 | 进度 | 接入与验证 |

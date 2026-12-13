@@ -5,6 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "code/Assets"
+GENERATED_DIRS = {"bin", "obj", "library", "temp", "logs", "usersettings", "__pycache__"}
 
 
 def verify():
@@ -62,11 +63,13 @@ def verify():
 
     for name in assemblies:
         visit(name)
-    for base in [ROOT / "code", ROOT / "docs", ROOT / "tools", ROOT / ".github"]:
+    source_roots = [ASSETS, ROOT / "code/Packages", ROOT / "code/ProjectSettings",
+                    ROOT / "docs", ROOT / "tools", ROOT / ".github"]
+    for base in source_roots:
         for path in base.rglob("*"):
             if path.suffix not in {".cs", ".md", ".json", ".yml", ".yaml", ".ps1", ".py", ".asmdef"}:
                 continue
-            if any(part in {"bin", "obj", "__pycache__"} for part in path.parts):
+            if any(part.lower() in GENERATED_DIRS for part in path.relative_to(base).parts[:-1]):
                 continue
             content = path.read_text(encoding="utf-8-sig")
             if re.search(r"gh[pousr]_" + r"[A-Za-z0-9]{30,}|C:[\\/]Users[\\/]", content):

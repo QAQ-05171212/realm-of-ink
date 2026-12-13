@@ -6,6 +6,8 @@
 
 项目以实时计算机图形学为技术主线，将空间变换、参数曲线、网格生成、光照着色、阴影与动画组织为可独立验证的模块。
 
+![山河笔程序化模型预览](demo/models/brush-study.png)
+
 ## 技术架构
 
 Unity URP · C# · HLSL · 程序化建模
@@ -30,4 +32,4 @@ Unity URP · C# · HLSL · 程序化建模
 
 主分支为 `main`，各模块在独立分支开发，通过 PR 集成。接口与版本变更共同确认。
 
-网页试玩使用 GitHub Pages 项目路径，构建与自动部署见 [部署说明](docs/DEPLOYMENT.md)。
+网页试玩采用 GitHub Pages 项目部署。构建方式见 [部署说明](docs/DEPLOYMENT.md)。

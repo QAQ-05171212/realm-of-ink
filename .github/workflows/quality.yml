@@ -19,6 +19,11 @@ jobs:
         with:
           python-version: '3.13'
       - run: python tools/verify_repo.py
+      - name: Reproduce the brush model
+        run: |
+          python tools/art/brush_study.py --output artifacts/art-check/brush-study.obj
+          cmp artifacts/art-check/brush-study.obj demo/models/brush-study.obj
+          cmp artifacts/art-check/brush-study.mtl demo/models/brush-study.mtl
   space:
     runs-on: ubuntu-latest
     steps:

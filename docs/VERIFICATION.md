@@ -1,12 +1,12 @@
 # 空间数学验证
 
-2026-12-13，Windows，Visual Studio Roslyn 4.12，System.Numerics。
+独立 C# 编译和回归测试在 Windows Roslyn 4.12 与 GitHub Actions Linux .NET 8 上各通过 **47 项**。远程报告见 [Project checks](https://github.com/YYTbit/realm-of-ink/actions/runs/49063162573)。
 
 ```powershell
 ./tools/test-space.ps1
 ```
 
-独立 C# 编译和回归测试实际执行，结果为 **47 passed，0 failed**。XML 输出到 artifacts/standalone/results.xml。
+Windows 测试 XML 输出到 `artifacts/standalone/results.xml`。Actions 提供 `standalone-space-results` 下载。
 
 | 测试组 | 覆盖 |
 |---|---|
@@ -18,6 +18,6 @@
 | 射线求交 | 中心、边缘、有效命中、原点命中、平行、共面、背向 |
 | 输入边界 | 零方向、无效 FOV、无效视体、奇异矩阵、非有限值 |
 
-1,024 个往返样本的最大世界坐标误差为 **0.000172579646 m**。这是指定参数下的 CPU 数学结果。Unity 参考 API 对照、PlayMode、Windows、WebGL 和浏览器验证的状态分别记录在 STATUS.md。
+1,024 个往返样本中，Windows 与 Linux 最大世界坐标误差分别为 **0.000172579646 m** 和 **0.000151165324 m**。Unity 参考 API 对照、PlayMode、Windows、WebGL 和浏览器验证状态见 [功能进度](STATUS.md)。
 
 SpaceCases.cs 同时由独立测试程序与 Unity EditMode 使用。UnitySpaceTests.cs 另行提供 Camera 与 TRS 对照测试，SceneSmokeTests.cs 检查两个生成场景的入口。

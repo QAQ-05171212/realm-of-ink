@@ -6,6 +6,7 @@ namespace RealmOfInk.Shared
 {
     public enum WorldKind { Reality, Ink }
     public enum DrawKind { Sword, Shield, Bridge }
+    public enum InputMode { Gameplay, Drawing, Menu }
     public enum ShadowDepthDirection { NearZeroFarOne, NearOneFarZero }
 
     public interface ISpacePicker
@@ -44,6 +45,17 @@ namespace RealmOfInk.Shared
     public interface IWorldVisual
     {
         void SetTransition(WorldTransition transition);
+    }
+
+    public interface IWorldEvents
+    {
+        WorldKind ActiveWorld { get; }
+        event Action<WorldKind> WorldChanged;
+    }
+
+    public interface ILevelEvents
+    {
+        event Action<string> GateOpened;
     }
 
     public interface ILockTarget

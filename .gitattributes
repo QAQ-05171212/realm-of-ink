@@ -2,6 +2,8 @@
 *.asmdef text eol=lf
 *.csproj text eol=lf
 *.py text eol=lf
+*.obj text eol=lf
+*.mtl text eol=lf
 *.cs text eol=lf
 *.md text eol=lf
 *.json text eol=lf

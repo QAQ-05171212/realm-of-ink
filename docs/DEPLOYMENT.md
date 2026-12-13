@@ -25,9 +25,9 @@ python -m http.server 8000 --directory artifacts/WebGL
 
 `Unity WebGL and Pages` 在 GitHub 托管的 Linux runner 使用 GameCI。配置 `unity-build` 环境并将允许部署的分支限定为 main。根据 Unity 许可类型在该环境设置 GameCI 所需 Secrets，具体见 [GameCI 许可配置](https://game.ci/docs/github/activation/)。
 
-仓库变量 `UNITY_BUILD_ENABLED=true` 开启 WebGL 构建。流水线生成工程资源、构建并检查 WebGL，执行 EditMode 和 PlayMode 后提供下载。课程用 Windows 构建使用上面的本地命令。
+仓库变量 `UNITY_BUILD_ENABLED=true` 开启 WebGL 构建。流水线生成工程资源、构建并检查 WebGL，运行 EditMode 和 PlayMode，再以项目子路径启动 Chromium，检查主场景加载并保存截图。课程用 Windows 构建使用上面的本地命令。
 
-首次 WebGL 浏览器验证完成后，在仓库 Settings → Pages 选择 GitHub Actions，并设置 `WEBGL_DEPLOY_ENABLED=true`。后续主分支的构建、自动测试通过后，由 Pages 发布 WebGL 产物。
+首次 WebGL 浏览器验证完成后，在仓库 Settings → Pages 选择 GitHub Actions，并设置 `WEBGL_DEPLOY_ENABLED=true`。后续主分支的构建、自动测试与 Chromium 启动验证通过后，由 Pages 发布 WebGL 产物。
 
 Pages 部署作用于当前项目仓库。个人主页的源码、主题和域名配置保留原有设置。
 
