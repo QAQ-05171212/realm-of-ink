@@ -1,4 +1,5 @@
 import './courtyard.css';
+import { courtyardView, doorPanel, masonry } from './courtyard-view.mjs';
 import * as T from 'three';
 import { basis, horizontalHit, rayAt } from './space.mjs';
 import { activate, finishZ, gateOpen, gateZ, move, nearSeal, newTrial, seal, switchWorld, tick, worldMix } from './courtyard-flow.mjs';
@@ -17,14 +18,14 @@ function openCourtyard() {
   renderer.shadowMap.autoUpdate = false;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   const scene = new T.Scene();
-  const daySky = new T.Color(0xbdc8b5);
-  const inkSky = new T.Color(0x7a9aab);
+  const daySky = new T.Color(0xf7d6a2);
+  const inkSky = new T.Color(0x296393);
   scene.background = daySky.clone();
-  scene.fog = new T.Fog(daySky, 17, 49);
+  scene.fog = new T.Fog(daySky, 13, 34);
   const colors = {
-    ground: [0x4e6250, 0x344e59], brick: [0x995b48, 0x53747b],
-    stone: [0xb4ac8e, 0x7d929e], jade: [0x385f4e, 0x3e5e68],
-    dark: [0x283e34, 0x263e49], gold: [0xbf9653, 0xb4bd98],
+    ground: [0x24463b, 0x082341], brick: [0xb54c30, 0x284d76],
+    stone: [0xb9ac93, 0x6898aa], jade: [0x176052, 0x117585],
+    dark: [0x142f31, 0x10253d], gold: [0xbf9653, 0xb4bd98],
   };
   const materials = Object.fromEntries(Object.entries(colors).map(([key, [color]]) => [
     key, new T.MeshStandardMaterial({ color, roughness: key === 'gold' ? .37 : .76, metalness: key === 'gold' ? .25 : 0 }),
@@ -42,45 +43,44 @@ function openCourtyard() {
     mesh.scale.set(width, height, length);
     return mesh;
   }
-  box(materials.ground, 0, -.71, 4.5, 75, .5, 75);
+  materials.brick.map = masonry(9);
+  materials.stone.map = masonry(1);
   box(materials.dark, 0, -.30, .45, 10.2, .54, 17.4);
   box(materials.ground, 0, -.086, .45, 9.42, .18, 16.75);
   for (let i = 0; i < 21; i++) {
     const z = -7.26 + i * .745;
     box(materials.stone, 0, .018, z, 2.94, .06, .714);
     for (const side of [-1, 1])
-      box(i % 2 ? materials.dark : materials.jade, side * 1.81, .02, z, .62, .08, .714);
+      box(materials.dark, side * 1.81, .02, z, .62, .08, .714);
   }
+  const entrance = new T.Group();
+  scene.add(entrance);
+  const lamp = new T.MeshBasicMaterial({ color: 0xffce76, toneMapped: false });
   for (const side of [-1, 1]) {
     box(materials.brick, side * 4.47, .46, .45, .37, .92, 16.5);
     box(materials.stone, side * 4.47, .94, .45, .53, .15, 16.5);
-    box(materials.brick, side * 3, .86, gateZ, 3.08, 1.72, .34);
-    box(materials.jade, side * 3, 1.76, gateZ, 3.11, .15, .47);
-    box(materials.brick, side * 1.75, 1.15, gateZ, .51, 2.3, .58);
-    box(materials.stone, side * 1.75, .13, gateZ, .68, .26, .73);
-    box(materials.gold, side * 1.75, 2.23, gateZ, .61, .12, .65);
+    box(materials.brick, side * 3, .86, gateZ, 3.08, 1.72, .34, entrance);
+    box(materials.jade, side * 3, 1.76, gateZ, 3.11, .15, .47, entrance);
+    box(materials.brick, side * 1.75, 1.15, gateZ, .51, 2.3, .58, entrance);
+    box(materials.stone, side * 1.75, .13, gateZ, .68, .26, .73, entrance);
+    box(materials.gold, side * 1.75, 2.23, gateZ, .61, .12, .65, entrance);
     for (const z of [-4.6, -0.55, 5.05]) {
       box(materials.stone, side * 3.15, .17, z, .58, .34, .58);
       box(materials.stone, side * 3.15, .54, z, .23, .45, .23);
-      box(materials.gold, side * 3.15, .83, z, .43, .15, .43);
+      box(lamp, side * 3.15, .83, z, .43, .15, .43);
     }
   }
-  box(materials.jade, 0, 2.4, gateZ, 4.17, .29, .84);
-  box(materials.gold, 0, 2.54, gateZ, 3.72, .047, .47);
-  const gates = [-1, 1].map(sign => box(materials.dark, sign * .735, 1.12, gateZ, 1.45, 2.24, .21));
-  for (const sign of [-1, 1])
-    box(materials.gold, sign * .19, 1.09, gateZ - .15, .077, .21, .058, gates[sign === -1 ? 0 : 1]);
+  box(materials.jade, 0, 2.4, gateZ, 4.17, .29, .84, entrance);
+  box(materials.gold, 0, 2.54, gateZ, 3.72, .047, .47, entrance);
+  const door = new T.MeshStandardMaterial({ map: doorPanel() });
+  const gates = [-1, 1].map(sign => box(door, sign * .735, 1.12, gateZ, 1.45, 2.24, .21, entrance));
+  for (const side of [-1, 1]) {
+    box(materials.gold, side * 3, 1.59, gateZ - .18, 3, .04, .04, entrance);
+    box(materials.gold, side * 1.75, .32, gateZ, .59, .045, .65, entrance);
+  }
   box(materials.stone, 0, .14, 8.25, 4.4, .28, .8);
   box(materials.brick, 0, .41, 8.49, 4.5, .34, .76);
 
-  const hills = new T.IcosahedronGeometry(1, 1);
-  for (let i = 0; i < 9; i++) {
-    const hill = place(hills, i % 2 ? materials.jade : materials.ground,
-      (i - 4) * 5.5, -3, 22 + (i % 3) * 5.7);
-    hill.scale.set(5.5, 6.7 + (i % 4), 5.6);
-    hill.rotation.set(.2, i * .87, .07);
-    hill.castShadow = false;
-  }
   const sealLook = new T.MeshStandardMaterial({ color: 0xc48b42, emissive: 0x7a4a17, emissiveIntensity: .27, roughness: .38 });
   const sealMesh = place(new T.CylinderGeometry(.71, .77, .16, 48), sealLook, seal.x, .086, seal.z);
   const haloLook = new T.MeshBasicMaterial({ color: 0xffd996, side: T.DoubleSide });
@@ -91,16 +91,14 @@ function openCourtyard() {
 
   const pawn = new T.Group();
   scene.add(pawn);
-  place(new T.CapsuleGeometry(.28, .77, 7, 14), materials.jade, 0, .71, 0, pawn).castShadow = false;
-  place(new T.SphereGeometry(.205, 18, 14), materials.stone, 0, 1.47, 0, pawn).castShadow = false;
-  box(materials.gold, 0, 1.065, -.227, .29, .14, .065, pawn).castShadow = false;
+  const animateView = courtyardView(scene, pawn, finishZ);
   const contact = place(new T.CircleGeometry(.36, 24),
     new T.MeshBasicMaterial({ color: 0x203527, transparent: true, opacity: .40, depthWrite: false }), 0, .063, 0, pawn);
   contact.rotation.x = -Math.PI / 2;
   contact.castShadow = false;
 
   const sun = new T.DirectionalLight(0xffe2b0, 2.25);
-  sun.position.set(-6, 10, -2);
+  sun.position.set(-8, 7, 6);
   sun.target.position.set(0, 0, 1.5);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 11, bottom: -11, far: 34 });
@@ -113,7 +111,7 @@ function openCourtyard() {
   const projected = new T.Vector3();
   let run = newTrial();
   let started = false;
-  let yaw = 0, pitch = .47, distance = 5.9, previous = performance.now();
+  let yaw = 0, pitch = .39, distance = 5.3, previous = performance.now();
   let pointer = null, notice = '', noticeUntil = 0, lastBlend = -1, lastGate = null;
   const keys = new Set();
 
@@ -137,7 +135,8 @@ function openCourtyard() {
 
   function updateScene() {
     const blend = worldMix(run);
-    if (Math.abs(blend - lastBlend) > .001) {
+    const changing = blend !== lastBlend;
+    if (changing) {
       lastBlend = blend;
       const swatch = new T.Color();
       for (const [key, [day, ink]] of Object.entries(colors))
@@ -147,11 +146,19 @@ function openCourtyard() {
       sun.intensity = 2.25 - .57 * blend;
     }
     const open = gateOpen(run);
-    if (open !== lastGate) {
-      gates.forEach(gate => { gate.visible = !open; });
+    animateView(previous / 1000, blend, open);
+    const crossing = (run.z - gateZ) * (camera.position.z - gateZ) < 0;
+    const visible = !crossing && Math.abs(camera.position.z - gateZ) > .4;
+    if (visible !== entrance.visible || open !== lastGate || changing) {
+      entrance.visible = visible;
       renderer.shadowMap.needsUpdate = true;
       lastGate = open;
     }
+    const fraction = blend * blend * (3 - 2 * blend);
+    gates.forEach((gate, index) => {
+      gate.position.x = (index === 0 ? -1 : 1) * (.735 + 1.47 * fraction);
+      gate.visible = blend < 1;
+    });
     sealLook.color.setHex(run.sealActive ? 0x57a890 : 0xc48b42);
     haloLook.color.setHex(run.sealActive ? 0xbaeed3 : 0xffd996);
     finish.visible = open;
@@ -168,9 +175,9 @@ function openCourtyard() {
     app.dataset.z = run.z.toFixed(3);
     app.dataset.yaw = yaw.toFixed(3);
     const instructions = {
-      approach: '沿中轴向前，走到庭院机关旁。',
-      'seal-in-reach': '点击地面机关或按 E 激活。',
-      'seal-active': '按 R 切换到画境，打开院门。',
+      approach: '引导金珠，靠近榫卯机关。',
+      'seal-in-reach': '点击地面机关，合拢榫卯。',
+      'seal-active': '切换世界，开启画境中的院门。',
       switching: '两界切换中',
       'route-open': '穿过院门，进入尽头的光环。',
     };
@@ -187,10 +194,30 @@ function openCourtyard() {
     }
   }
 
+  let audio;
+  function bell() {
+    if (!audio || audio.state !== 'running') return;
+    for (const frequency of [294, 588, 880, 1271]) {
+      const voice = audio.createOscillator();
+      const gain = audio.createGain();
+      const start = audio.currentTime;
+      voice.frequency.value = frequency;
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(26 / frequency, start + .015);
+      gain.gain.exponentialRampToValueAtTime(.0001, start + 3);
+      voice.connect(gain).connect(audio.destination);
+      voice.start(start);
+      voice.stop(start + 3);
+    }
+  }
   function restart() {
+    if (window.AudioContext) {
+      audio ??= new AudioContext();
+      audio.resume();
+    }
     run = newTrial();
     started = true;
-    [yaw, pitch, distance] = [0, .47, 5.9];
+    [yaw, pitch, distance] = [0, .39, 5.3];
     pawn.rotation.y = 0;
     pointer = null;
     noticeUntil = 0;
@@ -273,6 +300,7 @@ function openCourtyard() {
         const dx = forward * Math.sin(yaw) + lateral * Math.cos(yaw);
         const dz = forward * Math.cos(yaw) - lateral * Math.sin(yaw);
         move(run, dx * rate, dz * rate);
+        if (run.won) bell();
         pawn.rotation.y = Math.atan2(dx, dz);
       }
       tick(run, dt);
