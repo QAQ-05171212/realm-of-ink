@@ -4,6 +4,7 @@
 |---|---|---|
 | 场景生成工具中的 Cube、Plane、Capsule、Sphere | Unity 内建图元 | 工程集成灰盒 |
 | 灰盒材质 | 项目脚本建立 | 测试可辨识性 |
+| 06 学子、镇灵兽、试炼场与插值指针 | Combat/Studio.cs、CombatRig.cs、CombatLab.cs 和 Pigment.shader 原创生成，无外部模型、动画或贴图 | 以米为单位，n 边棱台每个网格 4n 个三角形，逐面法线，无贴图 UV。Windows 实测画面见 demo/combat。中文使用系统字体，未打包字体文件 |
 | 山河笔模型样件 | 本项目程序化建模，生成源位于 tools/art/brush_study.py | 独立资产验证，OBJ、MTL 和模型预览位于 demo/models |
 | 网页空间实验室 | Three.js，MIT，随网页附许可证 | 光栅化与浏览器参考相机 |
 | 宣纸纹理 | 本项目程序化生成，生成源位于 code/Assets/RealmOfInk/NPR/Scripts/Editor/XuanPaperGenerator.cs | InkWash 材质纸纹，资产位于 NPR/Textures/XuanPaper_Seamless.asset |

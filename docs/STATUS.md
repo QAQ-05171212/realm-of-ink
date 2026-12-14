@@ -3,6 +3,7 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
+| 06 动画、物理与战斗 | [CombatLab](../code/Assets/RealmOfInk/Combat/README.md) 已完成两阶段战斗与旋转实验，模块 EditMode 11/11，Windows 独立构建解压后自动通关 | [录像、截图与数据](../demo/combat/README.md)。实测 6000.3.15f1，指定版本、MainGame 与 02 实体联调待验证。全量 EditMode 65/67，01 射线测试两例失败 |
 | 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
