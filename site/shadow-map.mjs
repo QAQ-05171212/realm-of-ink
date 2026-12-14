@@ -53,7 +53,7 @@ export class CustomShadowMap {
       vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
       fragmentShader: /* glsl */`
         void main() {
-          float d=floor(clamp(gl_FragCoord.z,0.0,1.0)*16777215.0+0.5);
+          float d=min(16777215.0,floor(clamp(gl_FragCoord.z,0.0,1.0)*16777215.0+0.5));
           gl_FragColor=vec4(floor(d/65536.0),floor(mod(d,65536.0)/256.0),mod(d,256.0),255.0)/255.0;
         }`,
     });

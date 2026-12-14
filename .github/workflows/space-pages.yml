@@ -6,6 +6,8 @@ on:
     paths:
       - 'site/**'
       - 'tools/smoke_space_site.py'
+      - 'tools/smoke_shadow_site.py'
+      - 'tools/test_shadow_depth.py'
       - 'tools/smoke_webgl.py'
       - '.github/workflows/space-pages.yml'
   workflow_dispatch:
@@ -47,10 +49,16 @@ jobs:
           chrome="$(command -v google-chrome)"
           "$chrome" --version
           python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png --game-screenshot artifacts/courtyard.png
+          python tools/smoke_shadow_site.py --dist site/dist --browser "$chrome" --output artifacts/shadow
+          python tools/test_shadow_depth.py --browser "$chrome"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: browser-verification
-          path: artifacts/*.png
+          path: |
+            artifacts/*.png
+            artifacts/shadow/*.png
+            artifacts/shadow/browser-results.json
+            artifacts/shadow/depth-boundary.json
           retention-days: 14
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:

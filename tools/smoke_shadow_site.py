@@ -15,8 +15,11 @@ def run(url, browser_path, output, benchmark):
     output.mkdir(parents=True, exist_ok=True)
     errors, checks = [], []
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=browser_path, headless=True,
-                                     args=['--enable-webgl', '--ignore-gpu-blocklist'])
+        browser = p.chromium.launch(
+            executable_path=browser_path,
+            headless=True,
+            args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+        )
         page = browser.new_page(viewport={'width': 1440, 'height': 1000}, device_scale_factor=1)
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.on('console', lambda msg: errors.append(msg.text) if msg.type == 'error' else None)
