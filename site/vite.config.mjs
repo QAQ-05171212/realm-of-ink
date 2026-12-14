@@ -8,6 +8,7 @@ export default defineConfig({
       input: {
         game: resolve(import.meta.dirname, 'index.html'),
         lab: resolve(import.meta.dirname, 'space-lab.html'),
+        shadow: resolve(import.meta.dirname, 'shadow-lab.html'),
       },
     },
   },

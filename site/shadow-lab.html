@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#142922"><link rel="icon" href="data:,">
+  <title>山河入墨 · 光影实验室</title>
+</head>
+<body>
+  <main id="shadow-app" data-ready="false">
+    <section class="view"><canvas id="shadow-canvas" aria-label="自主阴影三维实验台"></canvas>
+      <header><p class="eyebrow">山河入墨 / 图形学 05</p><h1>光影之间</h1><p>一束光，一张深度图，一片真实生成的影。</p></header>
+      <div class="caption"><span id="status" role="status">正在准备自主阴影实验台…</span><span>拖动环绕 · 滚轮缩放</span></div>
+    </section>
+    <aside>
+      <a class="back" href="./">← 返回康园</a>
+      <h2>光影实验室</h2><p class="intro">移动光源与遮挡物，观察光源视角如何决定投影。阴影来自独立深度渲染与逐点比较。</p>
+      <label>阴影贴图 <select id="resolution"><option>256</option><option>512</option><option selected>1024</option><option>2048</option></select></label>
+      <label>滤波 <select id="filter"><option value="0">硬阴影 · 1 次采样</option><option value="1" selected>PCF 3 × 3 · 9 次采样</option><option value="2">PCF 5 × 5 · 25 次采样</option></select></label>
+      <label>深度偏移 Bias <output id="bias-value">0.0010</output><input id="bias" type="range" min="0" max="0.02" step="0.0001" value="0.001"></label>
+      <label>斜率偏移 <output id="slope-value">0.0015</output><input id="slope" type="range" min="0" max="0.01" step="0.0001" value="0.0015"></label>
+      <label>光源方位 <output id="light-value">−35°</output><input id="light" type="range" min="-180" max="180" step="1" value="-35"></label>
+      <label>遮挡物位置 <output id="blocker-value">0.0 m</output><input id="blocker" type="range" min="-3" max="3" step="0.1" value="0"></label>
+      <div class="checks"><label><input id="animate-light" type="checkbox">光源运动</label><label><input id="animate-blocker" type="checkbox">遮挡物运动</label></div>
+      <div class="checks"><label><input id="shadow-enabled" type="checkbox" checked>启用阴影</label><label><input id="visibility" type="checkbox">仅看可见度</label></div>
+      <div class="depth-title"><h3>自主深度图</h3><label><input id="depth-visible" type="checkbox" checked>F8</label></div>
+      <canvas id="depth-preview" width="256" height="256" aria-label="光源深度贴图，白色为远处"></canvas>
+      <p class="hint">近处为黑，远处为白。光源视体外默认受光。</p>
+      <dl><div><dt>CPU 提交</dt><dd id="cpu">—</dd></div><div><dt>GPU 光源深度</dt><dd id="gpu">检测中</dd></div><div><dt>采样 / 片元</dt><dd id="samples">9</dd></div></dl>
+      <p class="hint">CPU 提交耗时不等于 GPU 帧时间。固定视角、停止运动后可导出一次参数对照。</p>
+      <button id="experiment" type="button">导出分辨率 / PCF 实测</button>
+      <button id="reset" class="secondary" type="button">重置实验台</button>
+    </aside>
+  </main>
+  <script type="module" src="/shadow-lab.mjs"></script>
+</body>
+</html>

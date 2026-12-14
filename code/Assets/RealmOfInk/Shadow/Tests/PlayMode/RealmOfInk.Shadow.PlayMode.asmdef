@@ -1,0 +1,5 @@
+{
+  "name": "RealmOfInk.Shadow.PlayMode",
+  "references": ["RealmOfInk.Shadow", "RealmOfInk.Shared"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

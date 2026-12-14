@@ -23,6 +23,10 @@ def sync():
             data += "MonoImporter:\n  externalObjects: {}\n  serializedVersion: 2\n  defaultReferences: []\n  executionOrder: 0\n  icon: {instanceID: 0}\n"
         elif path.suffix == ".asmdef":
             data += "AssemblyDefinitionImporter:\n  externalObjects: {}\n"
+        elif path.suffix == ".shader":
+            data += "ShaderImporter:\n  externalObjects: {}\n  defaultTextures: []\n  nonModifiableTextures: []\n"
+        elif path.suffix == ".hlsl":
+            data += "ShaderIncludeImporter:\n  externalObjects: {}\n"
         else:
             data += "DefaultImporter:\n  externalObjects: {}\n"
         meta.write_text(data, encoding="utf-8", newline="\n")

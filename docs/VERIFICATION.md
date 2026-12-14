@@ -2,7 +2,9 @@
 
 独立 C# 编译和回归测试在 Windows Roslyn 4.12 与 GitHub Actions Linux .NET 8 上各通过 **47 项**。远程报告见 [Project checks](https://github.com/YYTbit/realm-of-ink/actions/runs/49063162573)。
 
-主场景加入 6 项独立 C# 回归，用于验证机关可达性、闭门碰撞、切换中点、门内保护、反向切换和重玩。当前 Windows 独立回归共通过 53 项。浏览器阶段运行 13 项 JavaScript 测试，另在 Chrome 中执行从进入庭院到通关、重玩和实验室操作的端到端测试。
+主场景加入 6 项独立 C# 回归，用于验证机关可达性、闭门碰撞、切换中点、门内保护、反向切换和重玩。当前 Windows 独立回归共通过 53 项。浏览器阶段运行 15 项 JavaScript 测试，另在 Chrome 中执行从进入庭院到通关、重玩和实验室操作的端到端测试。
+
+05 光影实验室增加 10 项浏览器检查，覆盖实际 GPU 深度与独立射线参考的对照、接收 Shader 输出、移动光源与遮挡物、Bias、贴图分辨率、PCF、开关、重置及手机布局。`tools/test_shadow_depth.py` 使用实际深度写入 Shader，以 uniform 注入 0、0.5、1 三个深度值并读回 GPU 编码结果，检查远平面浮点舍入边界。上述浏览器验证使用 SwiftShader，Unity 测试状态见功能进度。
 
 ```powershell
 ./tools/test-space.ps1

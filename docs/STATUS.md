@@ -23,7 +23,7 @@
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
-| Shadow | 05、03 | 待接入 | IShadowProvider、联合光影 |
+| Shadow | 05、03 | 05 原型已提交，网页深度读回、接收点比较与编码端点检查通过 | [运行说明](../code/Assets/RealmOfInk/Shadow/README.md)与[验证记录](VERIFICATION.md)；Unity 编译、场景运行与 03 联调待执行 |
 | Model import | 02 | 待实现 | 资源来源与导入 |
 | Mesh viewing | 02 | 待实现 | 法线与网格统计 |
 | 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
