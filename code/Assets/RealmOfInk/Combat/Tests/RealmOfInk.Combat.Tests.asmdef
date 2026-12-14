@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.Combat.Tests",
+  "references": ["RealmOfInk.Combat","RealmOfInk.Shared"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
