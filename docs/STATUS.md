@@ -4,8 +4,9 @@
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
 | 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
-| 集成场景 | 生成工具源码完成 | MainGame、SpaceLab；Unity 生成与导入待执行 |
-| Unity 导入与场景测试 | 待验证 | EditMode、PlayMode 与构建 |
+| 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
+| Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
+| 水墨与世界过渡 | 04 原型源码、材质、宣纸纹理和 InkLab 已提交 | 实现 IWorldVisual；主场景、光照及阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
 | 网页主场景 | 01 灰盒流程 | 相机、机关、世界切换、通门、结算和重玩，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
@@ -15,13 +16,13 @@
 | 课程功能 | 模块 | 进度 | 接入与验证 |
 |---|---|---|---|
 | Camera | 01 | 空间内核通过独立测试；交互相机待开发 | SpaceLab 与 Camera 对照 |
-| Line / Cube | 02 | 待实现 | GeometryLab |
-| Bezier curve | 02 | 待实现 | ICurveSampler、IDrawFactory |
+| Line / Cube | 02 | 图元、Cube 平移旋转缩放与庭院灰盒已实现 | GeometryLab 两轮视图切换通过，[图元](../demo/geometry/primitives.png)与[庭院](../demo/geometry/courtyard.png) |
+| Bezier curve | 02 | 三次曲线采样与切线已实现 | ICurveSampler 已接入，IDrawFactory 待实现 |
 | Transformation | 02、01 | TRS 数学通过独立测试；交互面板待开发 | Unity TRS 对照 |
 | Phong lighting | 03 | 待接入 | LightingLab |
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
-| Texture mapping | 04、03 | 待实现 | UV 与纹理 |
+| Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
 | Shadow | 05 | 12/14 原型源码已提供，网页深度生成、显示与接收点比较通过 | [运行说明](../code/Assets/RealmOfInk/Shadow/README.md)；Unity Editor 缺失，Unity 编译/场景/运行未验证 |
 | Model import | 02 | 待实现 | 资源来源与导入 |
 | Mesh viewing | 02 | 待实现 | 法线与网格统计 |
