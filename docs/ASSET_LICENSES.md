@@ -6,6 +6,7 @@
 | 灰盒材质 | 项目脚本建立 | 测试可辨识性 |
 | 山河笔模型样件 | 本项目程序化建模，生成源位于 tools/art/brush_study.py | 独立资产验证，OBJ、MTL 和模型预览位于 demo/models |
 | 网页空间实验室 | Three.js，MIT，随网页附许可证 | 光栅化与浏览器参考相机 |
+| 宣纸纹理 | 本项目程序化生成，生成源位于 code/Assets/RealmOfInk/NPR/Scripts/Editor/XuanPaperGenerator.cs | InkWash 材质纸纹，资产位于 NPR/Textures/XuanPaper_Seamless.asset |
 
 山河笔样件以米为单位，笔尖在本地原点，笔杆沿 +Y。默认高度 0.741 m，32 个周向分段，共 866 个顶点、1,728 个三角面及五种材质。OBJ 检查覆盖面索引、UV 范围、单位法线、封闭边与一致绕序，重复导出字节一致。
 

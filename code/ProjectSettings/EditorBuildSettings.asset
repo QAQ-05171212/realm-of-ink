@@ -1,0 +1,15 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/RealmOfInk/Scenes/MainGame.unity
+    guid: a140cad8d22b483419c2fcdf8423c560
+  - enabled: 1
+    path: Assets/RealmOfInk/Scenes/SpaceLab.unity
+    guid: bca255e24d5663744a7e600cfba85e93
+  m_configObjects: {}
+  m_UseUCBPForAssetBundles: 0
