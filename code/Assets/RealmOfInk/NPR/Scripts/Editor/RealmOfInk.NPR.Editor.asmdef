@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.NPR.Editor",
+  "rootNamespace": "RealmOfInk.NPR.Editor",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
