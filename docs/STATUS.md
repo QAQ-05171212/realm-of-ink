@@ -16,8 +16,8 @@
 | 课程功能 | 模块 | 进度 | 接入与验证 |
 |---|---|---|---|
 | Camera | 01 | 空间内核通过独立测试；交互相机待开发 | SpaceLab 与 Camera 对照 |
-| Line / Cube | 02 | 待实现 | GeometryLab |
-| Bezier curve | 02 | 待实现 | ICurveSampler、IDrawFactory |
+| Line / Cube | 02 | 图元、Cube 平移旋转缩放与庭院灰盒已实现 | GeometryLab 两轮视图切换通过，[图元](../demo/geometry/primitives.png)与[庭院](../demo/geometry/courtyard.png) |
+| Bezier curve | 02 | 三次曲线采样与切线已实现 | ICurveSampler 已接入，IDrawFactory 待实现 |
 | Transformation | 02、01 | TRS 数学通过独立测试；交互面板待开发 | Unity TRS 对照 |
 | Phong lighting | 03 | 待接入 | LightingLab |
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
