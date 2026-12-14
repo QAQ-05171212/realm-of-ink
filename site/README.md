@@ -11,3 +11,5 @@ npm run build
 ```
 
 发布工作流在 Pages 项目子路径下启动 Chromium，从进入庭院操作到通关和重玩。空间实验室另外检查两种投影、拾取、环绕、显示视锥和重置。
+
+05 新增 `shadow-lab.html` 光影实验室，自主生成并显示光源深度图、比较接收点深度；入口位于主菜单。运行与验证见 [05 模块说明](../code/Assets/RealmOfInk/Shadow/README.md)。网页原型已实测，Unity 尚未运行。

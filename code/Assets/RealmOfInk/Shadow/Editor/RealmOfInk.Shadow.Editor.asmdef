@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.Shadow.Editor",
+  "rootNamespace": "RealmOfInk.Shadow.Editor",
+  "references": ["RealmOfInk.Shadow", "RealmOfInk.Editor", "Unity.RenderPipelines.Universal.Runtime"],
+  "includePlatforms": ["Editor"]
+}

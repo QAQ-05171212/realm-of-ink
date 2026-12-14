@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.Shadow.EditMode",
+  "references": ["RealmOfInk.Shadow", "RealmOfInk.Shared"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

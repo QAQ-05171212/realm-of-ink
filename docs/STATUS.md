@@ -22,7 +22,7 @@
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
 | Texture mapping | 04、03 | 待实现 | UV 与纹理 |
-| Shadow | 05、03 | 待接入 | IShadowProvider、联合光影 |
+| Shadow | 05 | 12/14 原型源码已提供，网页深度生成、显示与接收点比较通过 | [运行说明](../code/Assets/RealmOfInk/Shadow/README.md)；Unity Editor 缺失，Unity 编译/场景/运行未验证 |
 | Model import | 02 | 待实现 | 资源来源与导入 |
 | Mesh viewing | 02 | 待实现 | 法线与网格统计 |
 | 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
