@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.Lighting.Editor",
+  "rootNamespace": "RealmOfInk.Lighting",
+  "references": ["RealmOfInk.Lighting"],
+  "includePlatforms": ["Editor"]
+}
