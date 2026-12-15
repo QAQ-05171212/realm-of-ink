@@ -1,0 +1,13 @@
+path,segments,vertices,triangles,bad_index_faces,degenerate_faces,invalid_normals,winding_conflicts,inward_normals,invalid_uv_faces,status
+Straight,4,48,36,0,0,0,0,0,0,PASS
+Straight,8,80,68,0,0,0,0,0,0,PASS
+Straight,16,144,132,0,0,0,0,0,0,PASS
+Straight,32,272,260,0,0,0,0,0,0,PASS
+Straight,64,528,516,0,0,0,0,0,0,PASS
+Straight,128,1040,1028,0,0,0,0,0,0,PASS
+S,4,48,36,0,0,0,0,0,0,PASS
+S,8,80,68,0,0,0,0,0,0,PASS
+S,16,144,132,0,0,0,0,0,0,PASS
+S,32,272,260,0,0,0,0,0,0,PASS
+S,64,528,516,0,0,0,0,0,0,PASS
+S,128,1040,1028,0,0,0,0,0,0,PASS
