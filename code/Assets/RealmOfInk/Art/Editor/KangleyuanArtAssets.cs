@@ -94,8 +94,8 @@ namespace RealmOfInk.Art.Editor
         {
             PrepareMaterials();
             if (File.Exists(Showcase)) { Debug.Log("KangleyuanArt already exists; edited scene preserved."); return; }
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             Scene previous = SceneManager.GetActiveScene();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
             try
             {
                 SceneManager.SetActiveScene(scene);
