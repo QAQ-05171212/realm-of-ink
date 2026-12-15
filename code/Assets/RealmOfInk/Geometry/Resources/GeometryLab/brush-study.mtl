@@ -1,0 +1,19 @@
+newmtl Bristle
+Kd 0.18 0.13 0.105
+Ka 0.16 0.16 0.16
+
+newmtl Lacquer
+Kd 0.08 0.28 0.22
+Ka 0.16 0.16 0.16
+
+newmtl Bronze
+Kd 0.62 0.45 0.23
+Ka 0.16 0.16 0.16
+
+newmtl Vermilion
+Kd 0.58 0.18 0.12
+Ka 0.16 0.16 0.16
+
+newmtl Jade
+Kd 0.31 0.52 0.4
+Ka 0.16 0.16 0.16
