@@ -59,3 +59,21 @@ Play 实测导入 957 个渲染顶点、957 条法线、957 个 UV、1728 个三
 ### 02 绘画实体工厂
 
 在临时 Unity 6000.0.65f1 工程以 origin/main c3798dd 叠加本地 Geometry 和 GeometryLab，批处理 Play 模式 13 项检查通过。01 SpacePickerComponent 的三次像素投影可生成桥，清空或修改调用端输入后中心射线命中 Y=1.8，渲染与碰撞共用网格。06 CombatLab.BindDrawing 接受 Sword、Shield，关闭传入碰撞体，连续重复 Sword 被拒绝并保留调用方所有权，灵力从 100 到 48。GeometryLab 连续重画及无效输入仅保留一座活动桥，切换庭院后隐藏。主场景鼠标输入、角色过桥及完整战斗回归待联合验证。接线说明见 [Geometry README](../code/Assets/RealmOfInk/Geometry/README.md)。
+
+### 02 与 01 本地 MainGame 绘桥关卡
+
+出生后按 B [俯视河面](../demo/geometry/river-draw.png)，按住左键从一个金环拖到另一个，松手[生成木桥](../demo/geometry/river-bridge.png)。两岸均可起笔，吸附半径 0.72，轨迹的横向偏移决定桥的弯曲。B 或 Esc 取消，失败保留旧桥。W 沿中线过河，到对岸按 E 激活机关、R 切换画境，穿门抵达怀士堂。重开清除桥梁。
+
+Unity Play 模式程序调用验证 14 项通过，覆盖无桥拦截、绕行、两端吸附、无效输入、取消和保留原桥、桥面升降与侧向限位、机关、通关及重开。直桥中心角色 Y=1.551。手动键鼠操作待复核。
+
+### 02、04、06 庭院与战斗联调（12 月 15 日）
+
+单独打开 Combat/CombatJourney.unity。庭院按 B 左键连接金环，沿桥过河，E 激活金印，R 切换画境，走到出口进入战斗。F8 自动演示。MainGame 单独打开可测试绘桥。
+
+Unity 6000.0.65f1 编辑器批处理实测通过。用投影坐标模拟采样，验证无桥阻挡、成桥后桥面可走且侧面不可走、庭院与桥梁进入 InkWorld 层、水墨进度由 0 经中间值达到 1 并开门。自动流程两轮桥面峰值均为 0.651，首轮战败重试后胜利，重回庭院后第二轮胜利。集成版实体按键、鼠标和最终水墨画面待人工复核，未验证独立构建。
+
+### 02 集成版手测与中文提示修复
+
+组员已完成集成版手测。Mac 上缺少微软雅黑导致提示空白，改为从已安装字体中检查中文字形。Unity 6000.0.65f1 在 macOS 选用 Arial Unicode MS，修复后的自动演示完成过桥、开门、战斗和胜利结算。首次载入的早期帧出现亮青色，上桥时材质正常。Windows 和独立构建待验证。
+
+[角色过桥](../demo/geometry/journey-cross.png) · [水墨切换](../demo/geometry/journey-ink.png) · [红棉试炼](../demo/geometry/journey-battle.png)

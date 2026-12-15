@@ -6,7 +6,7 @@
 
 ## 先运行集成版
 
-打开 [CombatJourney.unity](CombatJourney.unity) 作为唯一初始场景，点击 Play 后按 **B**，可从庭院一路演示到结算。手动模式下按 W 过桥，靠近金印按 E，按 R 开门后走到青色圆台。战斗操作见下表。胜负画面可按回车返回庭院，或按 T 直接重试战斗。
+打开 [CombatJourney.unity](CombatJourney.unity) 作为唯一初始场景，点击 Play 后按 **F8** 可自动演示到结算。手动模式下按 **B**，按住鼠标左键连接两岸金环，松开生成桥梁，Esc 取消。按 W 过桥，靠近金印按 E，按 R 开门后走到青色圆台。战斗操作见下表。胜负画面可按回车返回庭院，或按 T 直接重试战斗。
 
 [集成验证与操作说明](../../../../demo/combat/integration/README.md) · [战斗到结算实录](../../../../demo/combat/integration/CombatJourney.mp4) · [离线演示页](../../../../demo/combat/integration/index.html)
 
@@ -39,7 +39,7 @@
 
 - 01 可订阅 `ICombatEvents.BossDefeated`，默认标识 `kapok-court`，每次胜利一次。失败不会触发。取 `guardian` 的 `ILockTarget.WorldPosition` 和 `IsAvailable`，通过 `IDebugModule.SetVisible` 切换碰撞圈。战斗数据在 `Fight`，`Fight.Damaged` 参数为目标是否为 Boss、实际扣血、元素。重开会替换 Fight，跨局订阅通关请挂在 CombatLab 上。
 - 02 生成 Sword/Shield 后可调用 `BindDrawing(DrawEntity)`。成功时由 06 接管 Root 的移动与销毁并关闭传入的碰撞体，使用统一判定。失败时仍由调用者持有。桥梁不由此处接管。
-- [CombatJourney](Integration/CombatJourney.cs) 叠加加载 MainGame，读取 01 的庭院状态和角色锚点，收到开门事件且抵达出口才启用战斗。用 02 庭院与预设三点桥，逐帧沿桥面碰撞网格采高。庭院和战斗分时使用各自相机。直接打开 MainGame 保留原流程。
+- [CombatJourney](Integration/CombatJourney.cs) 叠加加载 MainGame，读取 01 的庭院状态和角色锚点，收到开门事件且抵达出口才启用战斗。复用 MainGame 中的 02 庭院和手绘桥，正式角色跟随桥面高度。自动演示用两岸落点生成直桥。庭院和战斗分时使用各自相机。直接打开 MainGame 保留原流程。
 - 集成版的 `SubmitStroke` 交给 01 投影和 02 工厂，成功后通过 `BindDrawing` 接管实体。结算由宿主订阅通关事件，检查关卡、阶段和死亡状态后显示统计并转发 `Cleared`。手动复用角色时先调用一次 `Build(Studio)`，逐帧调用 `Animate`，销毁时释放 Studio。根节点保持单位缩放。
 
 ## 测试与构建

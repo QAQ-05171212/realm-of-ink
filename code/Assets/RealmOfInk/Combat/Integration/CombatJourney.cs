@@ -30,7 +30,7 @@ namespace RealmOfInk.Combat.Integration
         Scene courtyard;
         CombatRig walker;
         Studio art;
-        DrawEntity bridge;
+        CourtyardBridge crossing;
         Vector3 previous;
         bool opened, smoke, lostOnce;
         float elapsed, stateTime;
@@ -74,36 +74,12 @@ namespace RealmOfInk.Combat.Integration
             trial.GateOpened+=OnGate;
             trial.PlayerAnchor.GetComponent<Renderer>().enabled=false;
             previous=trial.PlayerAnchor.position;
-            var campus=Instantiate(campusPrefab);
-            SceneManager.MoveGameObjectToScene(campus,courtyard);
-            int inkLayer=LayerMask.NameToLayer("InkWorld");
-            if(inkLayer>=0)
-                foreach(var renderer in campus.GetComponentsInChildren<Renderer>(true))
-                    renderer.gameObject.layer=inkLayer;
-            // The seal, gate and physical occluders still belong to MainGame.
-            foreach(var child in campus.GetComponentsInChildren<Collider>()) child.enabled=false;
-            foreach(var item in campus.GetComponentsInChildren<Transform>())
-                if(item.name=="SealPlaceholder" || item.name=="Ground")
-                    item.gameObject.SetActive(false);
-            // The campus eaves overhang the graybox lintel. Let OrbitCamera see their full depth.
-            var eaves=Studio.Joint(campus.transform,"Eaves camera obstacle",0,2.94f,CourtyardFlow.GateZ);
-            eaves.gameObject.AddComponent<BoxCollider>().size=new Vector3(4.3f,.98f,1.42f);
-            foreach(var root in roots)
-                if(root.name=="WallStub" || root.name=="GateFrameStub" || root.name=="GateLintelStub")
-                    root.GetComponent<Renderer>().enabled=false;
+            crossing=trial.GetComponent<CourtyardBridge>();
+            if(!crossing) throw new InvalidOperationException("MainGame needs CourtyardBridge.");
             walker=Instantiate(battle.student);
             walker.gameObject.SetActive(true);
             SceneManager.MoveGameObjectToScene(walker.gameObject,courtyard);
             walker.Build(art);
-            // A preset world stroke puts the two landings on the approach to the seal.
-            var path=new[]{new Vector3(0,.11f,-6.15f),new Vector3(0,.11f,-4),new Vector3(0,.11f,-1.5f)};
-            if(!drawings.TryCreate(DrawKind.Bridge,path,out bridge) || !(bridge.Collider is MeshCollider mesh)
-                || mesh.sharedMesh!=bridge.Mesh) throw new InvalidOperationException("Missing bridge collider.");
-            SceneManager.MoveGameObjectToScene(bridge.Root,courtyard);
-            var arch=bridge.Root.GetComponent<ProceduralBridge>();
-            arch.height=.82f;
-            arch.SetStroke(path);
-            bridge.Root.layer=2; // Ignore orbit camera casts, sample the bridge collider directly.
             Change(Phase.Courtyard);
         }
 
@@ -151,10 +127,15 @@ namespace RealmOfInk.Combat.Integration
             if(State==Phase.Loading) return;
             if(State==Phase.Courtyard)
             {
-                if(Input.GetKeyDown(KeyCode.B)) Automatic=true;
-                if(Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
+                if(crossing.Drawing) return;
+                if(Input.GetKeyDown(KeyCode.F8)) Automatic=true;
                 var run=trial.CurrentTrial;
                 if(!Automatic || run==null || stateTime<.65f) return;
+                if(!crossing.Built && !crossing.BuildDemoBridge())
+                {
+                    Fail("bridge creation");
+                    return;
+                }
                 // Feed normal movement and interaction requests to 01, never set completion or HP.
                 if(!run.SealActive && run.Position.Y>=-2.15f && run.NearSeal) run.TryActivate(CourtyardFlow.Seal);
                 else if(run.SealActive && !run.GateOpen && !run.Transitioning) run.TrySwitch();
@@ -181,7 +162,7 @@ namespace RealmOfInk.Combat.Integration
             {
                 if(!lostOnce || Attempts!=(completions==1?2:1) || Victories!=1 ||
                    battle.ProjectedStrokes!=2 || battle.BoundEntities<2 || battle.HasDrawings ||
-                   Peak<.88f || Camera.allCamerasCount!=1) { Fail("journey invariant"); return; }
+                   Peak<.55f || Camera.allCamerasCount!=1) { Fail("journey invariant"); return; }
                 if(completions==1) { StartCoroutine(EnterCourt()); return; }
                 Debug.Log("Journey smoke PASS: defeat, retry, victory, restart, victory");
                 enabled=false;
@@ -199,13 +180,8 @@ namespace RealmOfInk.Combat.Integration
         {
             if(State!=Phase.Courtyard || trial.CurrentTrial==null) return;
             Vector3 anchor=trial.PlayerAnchor.position;
-            Vector3 feet=new Vector3(anchor.x,.11f,anchor.z);
-            var ray=new Ray(feet+Vector3.up*3,Vector3.down);
-            if(bridge.Collider.Raycast(ray,out var hit,3.1f))
-            {
-                feet.y=hit.point.y;
-                Peak=Mathf.Max(Peak,feet.y);
-            }
+            Vector3 feet=anchor-Vector3.up*.9f;
+            Peak=Mathf.Max(Peak,feet.y);
             var delta=anchor-previous;
             delta.y=0;
             walker.Travel(feet,delta,stateTime,Time.deltaTime);
@@ -259,7 +235,7 @@ namespace RealmOfInk.Combat.Integration
             if(Event.current.type!=EventType.Repaint || State==Phase.Battle || battle.Comparing) return;
             if(style==null)
             {
-                font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","PingFang SC","Noto Sans CJK SC","Arial"},26);
+                font=RealmOfInk.Shared.ChineseHudFont.Create(26);
                 style=new GUIStyle(GUI.skin.label){font=font,alignment=TextAnchor.MiddleCenter};
             }
             var matrix=GUI.matrix;
@@ -276,10 +252,9 @@ namespace RealmOfInk.Combat.Integration
                 var run=trial.CurrentTrial;
                 Band(390,26,500,91);
                 Text(34,"墨起康园    /    "+(run.GateOpen?"山海画境":"康园庭院"),24,gold);
-                Text(75,run.Transitioning?"画境正在展开":!run.SealActive?"沿拱桥前行，在金印旁按 E 激活机关":
-                    !run.GateOpen?"按 R 切入画境，开启院门":"穿过院门，走到前方的青色圆台",19,paper);
+                Text(75,trial.Objective(),19,paper);
                 Band(0,657,1280,63);
-                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":"WASD 移动     右键转动视角     E 激活     R 切换世界     B 自动演示",20,paper);
+                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":"WASD 移动     右键转动视角     E 激活     R 切换世界     B 绘桥     F8 自动演示",20,paper);
             }
             else if(stateTime>.52f)
             {
