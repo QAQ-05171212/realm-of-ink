@@ -20,18 +20,56 @@ namespace RealmOfInk.Spatial
         private MaterialPropertyBlock sealProperties;
         private Camera trialCamera;
         private Color garden;
+        private bool wasTransitioning;
+        private WorldKind lastReportedWorld;
 
         public event Action<WorldKind> WorldChanged;
         public event Action<string> GateOpened;
         public WorldKind ActiveWorld { get { return run == null ? WorldKind.Reality : Convert(run.ActiveWorld); } }
 
-        public void Configure(Transform player, GameObject gate, Renderer seal, OrbitCamera orbit, SpacePickerComponent space)
+        public void Configure(
+            Transform player,
+            GameObject gate,
+            Renderer seal,
+            OrbitCamera orbit,
+            SpacePickerComponent space,
+            MonoBehaviour visual = null)
         {
             playerStub = player;
             gateStub = gate;
             sealStub = seal;
             rig = orbit;
             picker = space;
+            if (visual != null) worldVisual = visual;
+        }
+
+        private IWorldVisual ResolveWorldVisual()
+        {
+            if (worldVisual is IWorldVisual explicitVisual) return explicitVisual;
+            return GetComponent<IWorldVisual>();
+        }
+
+        private void PushVisualTransition(WorldKind from, WorldKind target, float progress, Vector3 origin)
+        {
+            IWorldVisual visual = ResolveWorldVisual();
+            if (visual == null) return;
+            visual.SetTransition(new WorldTransition
+            {
+                From = from,
+                Target = target,
+                Progress = Mathf.Clamp01(progress),
+                Origin = origin
+            });
+        }
+
+        private void SyncSteadyWorldVisual(bool force = false)
+        {
+            if (run == null) return;
+            WorldKind current = Convert(run.ActiveWorld);
+            if (!force && current == lastReportedWorld) return;
+            lastReportedWorld = current;
+            WorldKind previous = current == WorldKind.Ink ? WorldKind.Reality : WorldKind.Ink;
+            PushVisualTransition(previous, current, 1f, new Vector3(run.Position.X, 0f, run.Position.Y));
         }
 
         private void Start()
@@ -55,7 +93,10 @@ namespace RealmOfInk.Spatial
             run.WorldChanged += world => WorldChanged?.Invoke(Convert(world));
             run.GateOpened += () => GateOpened?.Invoke("courtyard-gate");
             picker.SetPlane(Vector3.zero, Vector3.up);
+            wasTransitioning = false;
+            lastReportedWorld = Convert(run.ActiveWorld);
             ApplyState();
+            SyncSteadyWorldVisual(force: true);
             rig.Bind(playerStub);
         }
 
@@ -78,16 +119,24 @@ namespace RealmOfInk.Spatial
             run.Move(new N.Vector2(worldDirection.x, worldDirection.z));
             bool updateVisual = run.Transitioning;
             run.Tick(Time.deltaTime);
-            if (updateVisual && worldVisual is IWorldVisual visual)
+
+            Vector3 origin = new Vector3(run.TransitionOrigin.X, 0f, run.TransitionOrigin.Y);
+            if (updateVisual)
             {
-                visual.SetTransition(new WorldTransition
-                {
-                    From = Convert(run.From),
-                    Target = Convert(run.Target),
-                    Progress = run.Progress,
-                    Origin = new Vector3(run.TransitionOrigin.X, 0, run.TransitionOrigin.Y)
-                });
+                PushVisualTransition(Convert(run.From), Convert(run.Target), run.Progress, origin);
             }
+            else if (wasTransitioning)
+            {
+                // 过渡刚结束时补齐最终进度 1，确保材质停在目标世界状态
+                PushVisualTransition(Convert(run.From), Convert(run.Target), 1f, origin);
+                lastReportedWorld = Convert(run.ActiveWorld);
+            }
+            else
+            {
+                SyncSteadyWorldVisual();
+            }
+            wasTransitioning = run.Transitioning;
+
             ApplyState();
         }
 
