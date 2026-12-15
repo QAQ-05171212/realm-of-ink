@@ -57,7 +57,9 @@ Shader "RealmOfInk/Phong"
                 float3 diffuse = _BaseColor.rgb * ndotl;
 
                 float3 h = normalize(l + v); // Blinn-Phong half vector
-                float ndoth = max(0, dot(n, h));
+                // Gate the highlight on N·L > 0 so the unlit back side shows no
+                // specular term (matches PhongMath.cs).
+                float ndoth = ndotl > 0 ? max(0, dot(n, h)) : 0;
                 float3 specular = _SpecularColor.rgb * pow(ndoth, _Shininess);
 
                 return _AmbientColor.rgb + _LightColor.rgb * (diffuse + specular);

@@ -37,7 +37,10 @@ namespace RealmOfInk.Lighting
 
             // Blinn-Phong half vector keeps the highlight stable for a single view.
             Vector3 h = Vector3.Normalize(l + v);
-            float ndoth = Math.Max(0f, Vector3.Dot(n, h));
+            // Gate the specular highlight on the surface being lit (N·L > 0);
+            // otherwise the unlit back side shows a specular term, which is
+            // physically impossible.
+            float ndoth = ndotl > 0f ? Math.Max(0f, Vector3.Dot(n, h)) : 0f;
             Vector3 specular = specularColor * (float)Math.Pow(ndoth, shininess);
 
             return ambient + diffuse + specular;
