@@ -1,0 +1,31 @@
+Initialize engine version: 6000.3.15f1 (c1aa84e375f6)
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0xa7a0)
+frame 0 hp 100 boss 360 Pursue Run
+frame 15 hp 100 boss 329 Pursue Run
+frame 30 hp 100 boss 312 Warn Light
+frame 45 hp 100 boss 295 Warn Light
+frame 60 hp 100 boss 278 Recover Light
+frame 75 hp 100 boss 278 Recover Charge
+frame 90 hp 100 boss 278 Warn Charge
+frame 105 hp 100 boss 278 Warn Heavy
+frame 120 hp 100 boss 218.2222 Stagger Heavy
+frame 135 hp 100 boss 201.2222 Stagger Light
+frame 150 hp 100 boss 201.2222 Warn Light
+frame 165 hp 100 boss 184.2222 Warn Idle
+frame 180 hp 100 boss 180 Transform Light
+frame 195 hp 100 boss 180 Transform Idle
+frame 210 hp 100 boss 180 Transform Idle
+frame 225 hp 100 boss 180 Warn Light
+frame 240 hp 100 boss 151.95 Strike Dodge
+frame 255 hp 100 boss 100.8 Recover Run
+BossDefeated kapok-court step=527
+frame 270 hp 100 boss 0 Dead Idle
+frame 285 hp 100 boss 0 Dead Idle
+frame 300 hp 100 boss 0 Dead Idle
+frame 315 hp 100 boss 0 Dead Idle
+frame 330 hp 100 boss 0 Dead Idle
+frame 345 hp 100 boss 0 Dead Idle
+frame 360 hp 100 boss 0 Dead Idle
+frame 375 hp 100 boss 0 Dead Idle
+frame 390 hp 100 boss 0 Dead Idle
+Replay done 1280 x 720

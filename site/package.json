@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test space.test.mjs courtyard-flow.test.mjs",
+    "test": "node --test space.test.mjs courtyard-flow.test.mjs shadow-map.test.mjs adventure-flow.test.mjs combat-adapter.test.mjs",
     "build": "vite build",
     "dev": "vite"
   },

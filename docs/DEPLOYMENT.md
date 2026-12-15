@@ -1,8 +1,8 @@
 # WebGL 与 GitHub Pages
 
-网页入口为 [墨起康园](https://yytbit.github.io/realm-of-ink/) 与 [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)。当前发布 `site/` 下的 01 关卡灰盒与空间计算体验。完整 Unity 项目使用 `code/` 构建 Windows 和 WebGL。
+网页入口为 [康园归卷](https://yytbit.github.io/realm-of-ink/adventure.html)、[墨起康园](https://yytbit.github.io/realm-of-ink/)、[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) 与 [光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)。当前发布 `site/` 下的连续网页旅程、庭院原型、空间计算体验与 05 独立阴影原型。完整 Unity 项目使用 `code/` 构建 Windows 和 WebGL。
 
-`Realm of Ink browser builds` 在主分支的网页源码更新后执行 Node 单元测试、静态构建、主场景通关回归与实验室操作检查，再发布到 Pages。三维场景由浏览器实时渲染，运行截图保存在 Actions 构建记录中。
+`Realm of Ink browser builds` 在主分支的网页源码更新后执行 Node 单元测试、静态构建、康园归卷及庭院通关回归与实验室操作检查，再发布到 Pages。康园归卷通过实际键鼠输入检查探索、读档、双世界机关、两种投影拾取、失败重试、两阶段战斗、结算和重新启程。光影实验室另行检查实际深度读回、接收阴影、光源与遮挡物移动、Bias、PCF 和深度编码端点。三维场景由浏览器实时渲染，运行截图及光影读回结果保存在 Actions 构建记录中。
 
 ## 本地验证
 

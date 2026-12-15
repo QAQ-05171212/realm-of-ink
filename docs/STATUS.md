@@ -3,12 +3,14 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
+| 06 动画、物理与战斗 | [CombatLab](../code/Assets/RealmOfInk/Combat/README.md) 已完成两阶段战斗与旋转实验，模块 EditMode 11/11，Windows 独立构建解压后自动通关 | [录像、截图与数据](../demo/combat/README.md)。实测 6000.3.15f1，指定版本、MainGame 与 02 实体联调待验证。全量 EditMode 65/67，01 射线测试两例失败 |
 | 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
 | 水墨与世界过渡 | 04 原型源码、材质、宣纸纹理和 InkLab 已提交 | 实现 IWorldVisual；主场景、光照及阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
-| 网页主场景 | 01 灰盒流程 | 相机、机关、世界切换、通门、结算和重玩，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
+| 网页连续关卡 | 《康园归卷》五章流程已构建，Chrome 键鼠通关回归通过 | 文脉、铜印、两界回廊、透视/正交观测，接入 06 两阶段战斗；实际检查读档、战败重试、结算、重玩和手机布局，共 10 项。见[试玩入口](https://yytbit.github.io/realm-of-ink/adventure.html)与[验证记录](VERIFICATION.md) |
+| 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/) |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
 | Unity 01 流程与相机 | 源码已接入场景生成，流程内核 6 项测试通过 | Unity 导入、相机避障和场景运行待验证 |
 | Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |
@@ -23,7 +25,7 @@
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
-| Shadow | 05、03 | 待接入 | IShadowProvider、联合光影 |
+| Shadow | 05、03 | 05 原型已提交，网页深度读回、接收点比较与编码端点检查通过 | [运行说明](../code/Assets/RealmOfInk/Shadow/README.md)与[验证记录](VERIFICATION.md)；Unity 编译、场景运行与 03 联调待执行 |
 | Model import | 02 | 待实现 | 资源来源与导入 |
 | Mesh viewing | 02 | 待实现 | 法线与网格统计 |
 | 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
