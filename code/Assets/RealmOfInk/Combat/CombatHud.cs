@@ -38,7 +38,7 @@ namespace RealmOfInk.Combat
             if(Event.current.type!=EventType.Repaint || Fight==null) return;
             if(style==null)
             {
-                font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","PingFang SC","Noto Sans CJK SC","Arial"},26);
+                font=RealmOfInk.Shared.ChineseHudFont.Create(26);
                 style=new GUIStyle(GUI.skin.label){font=font,wordWrap=false};
             }
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);

@@ -235,7 +235,7 @@ namespace RealmOfInk.Combat.Integration
             if(Event.current.type!=EventType.Repaint || State==Phase.Battle || battle.Comparing) return;
             if(style==null)
             {
-                font=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei","SimHei","PingFang SC","Noto Sans CJK SC","Arial"},26);
+                font=RealmOfInk.Shared.ChineseHudFont.Create(26);
                 style=new GUIStyle(GUI.skin.label){font=font,alignment=TextAnchor.MiddleCenter};
             }
             var matrix=GUI.matrix;

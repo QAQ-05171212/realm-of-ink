@@ -209,7 +209,7 @@ namespace RealmOfInk.Spatial
             if (run == null || !ShowHud) return;
             if (label == null)
             {
-                font = Font.CreateDynamicFontFromOSFont(new[] { "Arial Unicode MS", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC" }, 16);
+                font = RealmOfInk.Shared.ChineseHudFont.Create(16);
                 label = new GUIStyle(GUI.skin.label) { font = font, fontSize = 14, alignment = TextAnchor.MiddleLeft };
                 label.normal.textColor = Color.white;
                 button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 12 };
