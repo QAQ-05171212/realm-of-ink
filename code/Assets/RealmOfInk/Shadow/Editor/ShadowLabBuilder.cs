@@ -13,15 +13,26 @@ namespace RealmOfInk.Shadow.Editor
     public static class ShadowLabBuilder
     {
         public const string ScenePath = "Assets/RealmOfInk/Scenes/ShadowLab.unity";
+        public const string JointScenePath = "Assets/RealmOfInk/Scenes/LightingShadowLab.unity";
         private const string Folder = "Assets/RealmOfInk/Shadow/Materials";
 
         [MenuItem("Realm of Ink/05/Create Missing ShadowLab")]
-        public static void CreateMissing()
+        public static void CreateMissing() => CreateLab(ScenePath, null);
+
+        [MenuItem("Realm of Ink/05/Create Missing LightingShadowLab")]
+        public static void CreateJoint()
+        {
+            // Optional project material. No dependency on the 03 assembly or shader name.
+            Material selected = Selection.activeObject as Material;
+            CreateLab(JointScenePath, selected != null && AssetDatabase.Contains(selected) ? selected : null);
+        }
+
+        private static void CreateLab(string scenePath, Material comparison)
         {
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             ProjectBootstrap.CreateMissing();
             string project = Path.GetDirectoryName(Application.dataPath);
-            if (File.Exists(Path.Combine(project, ScenePath))) { Register(); return; }
+            if (File.Exists(Path.Combine(project, scenePath))) { Register(scenePath); return; }
             var previous = EditorSceneManager.GetSceneManagerSetup();
             bool restore = previous.Length > 0 && previous.All(item => !string.IsNullOrEmpty(item.path));
             try
@@ -49,7 +60,8 @@ namespace RealmOfInk.Shadow.Editor
                 Shader previewShader = Shader.Find("Hidden/RealmOfInk/DepthPreview");
                 if (previewShader == null) throw new System.InvalidOperationException("Depth preview shader missing.");
                 Material preview = GetMaterial("DepthPreview", previewShader, Color.white);
-                map.gameObject.AddComponent<ShadowLabControls>().Configure(map, blocker.transform, preview);
+                map.gameObject.AddComponent<ShadowLabControls>().Configure(map, blocker.transform, preview,
+                    ground.GetComponent<Renderer>(), comparison);
                 var camera = new GameObject("Main Camera").AddComponent<Camera>();
                 camera.tag = "MainCamera"; camera.transform.position = new Vector3(10, 9, -12);
                 camera.transform.LookAt(new Vector3(0, 1, 0));
@@ -57,17 +69,17 @@ namespace RealmOfInk.Shadow.Editor
                 camera.nearClipPlane = .1f; camera.farClipPlane = 80;
                 camera.gameObject.AddComponent<UniversalAdditionalCameraData>();
                 camera.gameObject.AddComponent<AudioListener>();
-                if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("ShadowLab save failed.");
-                AssetDatabase.SaveAssets(); Register();
-                Debug.Log("Realm of Ink: ShadowLab generated. Open scene and press Play.");
+                if (!EditorSceneManager.SaveScene(scene, scenePath)) throw new IOException(scenePath + " save failed.");
+                AssetDatabase.SaveAssets(); Register(scenePath);
+                Debug.Log("Realm of Ink: open " + scenePath + " and press Play.");
             }
             finally { if (restore) EditorSceneManager.RestoreSceneManagerSetup(previous); }
         }
 
-        private static void Register()
+        private static void Register(string scenePath)
         {
-            if (!EditorBuildSettings.scenes.Any(item => item.path == ScenePath))
-                EditorBuildSettings.scenes = EditorBuildSettings.scenes.Concat(new[] { new EditorBuildSettingsScene(ScenePath, true) }).ToArray();
+            if (!EditorBuildSettings.scenes.Any(item => item.path == scenePath))
+                EditorBuildSettings.scenes = EditorBuildSettings.scenes.Concat(new[] { new EditorBuildSettingsScene(scenePath, true) }).ToArray();
         }
         private static Material GetMaterial(string name, Shader shader, Color color)
         {
