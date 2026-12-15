@@ -120,7 +120,7 @@ Material:
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _InkTransition: 1
+    - _InkTransition: 0
     - _LightThreshold: 0.72
     - _Metallic: 0
     - _MidThreshold: 0.35
@@ -153,6 +153,6 @@ Material:
     - _InkMidColor: {r: 0.34999996, g: 0.36999997, b: 0.39999998, a: 1}
     - _OutlineColor: {r: 0.04, g: 0.04, b: 0.049999982, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
-    - _TransitionOrigin: {r: 0.07502721, g: 0, b: -1.8651592, a: 0}
+    - _TransitionOrigin: {r: 0, g: 0, b: -6.15, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

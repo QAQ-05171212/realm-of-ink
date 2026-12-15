@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fae6fcbb5dd4c874088ceb038869c001, type: 3}
+  m_Name: InkRenderSettings
+  m_EditorClassIdentifier: 
+  inkTransition: 0
+  transitionOrigin: {x: 0, y: 0, z: 0}
+  transitionRadius: 6
+  transitionFeather: 1.2
+  inkLayerMask:
+    serializedVersion: 2
+    m_Bits: 8
+  inkMaterial: {fileID: 2100000, guid: a346c8b4d3831df49a32c4f6b6f11535, type: 2}
+  compositeMaterial: {fileID: 2100000, guid: b33512fb43aa38f43be58ba065e7dcf0, type: 2}
