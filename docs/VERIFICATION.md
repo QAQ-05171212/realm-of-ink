@@ -1,5 +1,9 @@
 # 验证记录
 
+2026-12-15，02 的绘画工厂、桥梁与查看器和 05 的光照接入更新完成源码集成。Shared、Geometry 与 Shadow 运行时 C# 使用 Unity 6000.0.65 托管程序集独立编译通过。05 投影与深度约定的 29 项独立算例在 .NET 8 宿主通过，覆盖三个光向、近远平面、中心与边界点及退化视体，最大坐标误差为 1.2287812×10⁻⁷。实际 `ShadowSampling.hlsl` 使用独立宏绑定，通过 D3DCompile 的 vs_4_0、ps_4_0、vs_5_0、ps_5_0 四组编译检查。Unity Editor、URP 场景运行及 GPU PlayMode 验收分别执行和记录。
+
+05 的材质对照入口使用 `ShadowComparisonLab`，03 的 `LightingShadowLab` 保留现有场景与入口。02 导入的山河笔 OBJ 与原创文件 SHA-256 一致。合并状态文档时保留网页连续关卡、阴影接入与各模块运行记录。
+
 独立 C# 编译和回归测试在 Windows Roslyn 4.12 与 GitHub Actions Linux .NET 8 上各通过 **47 项**。远程报告见 [Project checks](https://github.com/YYTbit/realm-of-ink/actions/runs/49063162573)。
 
 主场景加入 6 项独立 C# 回归，用于验证机关可达性、闭门碰撞、切换中点、门内保护、反向切换和重玩。当前 Windows 独立回归共通过 53 项。浏览器阶段共运行 30 项 JavaScript 测试，其中新增关卡流程 8 项、06 战斗适配 7 项，另在 Chrome 中执行实际操作回归。

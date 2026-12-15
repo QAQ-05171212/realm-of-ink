@@ -3,6 +3,8 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
+| 02 绘画实体与建模 | IDrawFactory、桥梁、木纹、校园模型与模型查看已合入；运行时 C# 独立编译通过 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。下方保留 02 的 Unity 运行记录；MainGame 输入、角色过桥与战斗重开待联调 |
+| 03 光照与着色 | URP Phong/Gouraud、自主阴影采样与联合场景已合入，附同模型对照图 | [运行与截图](../code/Assets/RealmOfInk/Lighting/README.md)。退化方向和光泽指数边界待修订，动态光源与统一工程回归待验证 |
 | 06 动画、物理与战斗 | [CombatLab](../code/Assets/RealmOfInk/Combat/README.md) 已完成两阶段战斗与旋转实验，模块 EditMode 11/11，Windows 独立构建解压后自动通关 | [录像、截图与数据](../demo/combat/README.md)。实测 6000.3.15f1，指定版本、MainGame 与 02 实体联调待验证。全量 EditMode 65/67，01 射线测试两例失败 |
 | 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
@@ -33,6 +35,8 @@
 | 发布构建 | 全模块 | 待验证 | Windows、WebGL 与课程包 |
 
 功能进度以对应源码、测试报告和运行结果更新。独立 C# 回归、Unity 测试、集成场景与发布构建分别记录。
+
+以下 02 的 Unity 运行记录与画面由模块提交者提供；本轮合入增加的独立编译及回归见[验证记录](VERIFICATION.md)。
 
 ### 02 程序化桥梁（GeometryLab）
 
