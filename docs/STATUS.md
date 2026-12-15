@@ -9,7 +9,8 @@
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
 | 水墨与世界过渡 | 04 原型源码、材质、宣纸纹理和 InkLab 已提交 | 实现 IWorldVisual；主场景、光照及阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
-| 网页主场景 | 01 灰盒流程 | 相机、机关、世界切换、通门、结算和重玩，[试玩入口](https://yytbit.github.io/realm-of-ink/) |
+| 网页连续关卡 | 《康园归卷》五章流程已构建，Chrome 键鼠通关回归通过 | 文脉、铜印、两界回廊、透视/正交观测，接入 06 两阶段战斗；实际检查读档、战败重试、结算、重玩和手机布局，共 10 项。见[试玩入口](https://yytbit.github.io/realm-of-ink/adventure.html)与[验证记录](VERIFICATION.md) |
+| 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/) |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
 | Unity 01 流程与相机 | 源码已接入场景生成，流程内核 6 项测试通过 | Unity 导入、相机避障和场景运行待验证 |
 | Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |
