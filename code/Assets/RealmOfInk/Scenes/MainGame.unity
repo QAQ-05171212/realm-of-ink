@@ -351,6 +351,7 @@ GameObject:
   m_Component:
   - component: {fileID: 85617558}
   - component: {fileID: 85617557}
+  - component: {fileID: 85617559}
   m_Layer: 0
   m_Name: GrayboxLight
   m_TagString: Untagged
@@ -438,6 +439,29 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &85617559
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 85617556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_Version: 3
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_LightLayerMask: 1
+  m_RenderingLayers: 1
+  m_CustomShadowLayers: 0
+  m_ShadowLayerMask: 1
+  m_ShadowRenderingLayers: 1
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
 --- !u!1 &154276231
 GameObject:
   m_ObjectHideFlags: 0
@@ -667,6 +691,7 @@ GameObject:
   - component: {fileID: 490696879}
   - component: {fileID: 490696878}
   - component: {fileID: 490696880}
+  - component: {fileID: 490696881}
   m_Layer: 0
   m_Name: CourtyardTrial
   m_TagString: Untagged
@@ -691,7 +716,7 @@ MonoBehaviour:
   sealStub: {fileID: 1372885833}
   rig: {fileID: 29390079}
   picker: {fileID: 29390078}
-  worldVisual: {fileID: 0}
+  worldVisual: {fileID: 490696880}
 --- !u!4 &490696879
 Transform:
   m_ObjectHideFlags: 0
@@ -716,9 +741,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 490696877}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0227c3a5762d84576b7d2156a4c8570d, type: 3}
+  m_Script: {fileID: 11500000, guid: b4cf9713a7e154a4da0d98a3045f0ad9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  settings: {fileID: 11400000, guid: 4ae688130256934429dc337fdce7662f, type: 2}
+--- !u!114 &490696881
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 490696877}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0227c3a5762d84576b7d2156a4c8570d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
   factoryComponent: {fileID: 2008737989}
 --- !u!1 &954849483
 GameObject:
@@ -732,7 +770,7 @@ GameObject:
   - component: {fileID: 954849486}
   - component: {fileID: 954849485}
   - component: {fileID: 954849484}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: GateLintelStub
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1058,7 +1096,7 @@ GameObject:
   - component: {fileID: 1548787159}
   - component: {fileID: 1548787158}
   - component: {fileID: 1548787157}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: WallStub
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1166,7 +1204,7 @@ GameObject:
   - component: {fileID: 1588948326}
   - component: {fileID: 1588948325}
   - component: {fileID: 1588948324}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: GateFrameStub
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1384,7 +1422,7 @@ GameObject:
   - component: {fileID: 1935775708}
   - component: {fileID: 1935775707}
   - component: {fileID: 1935775706}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Ground
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1508,8 +1546,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dd3bbb00061c942009bff9b71710daeb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
+  m_Name:
+  m_EditorClassIdentifier:
 --- !u!4 &2008737990
 Transform:
   m_ObjectHideFlags: 0

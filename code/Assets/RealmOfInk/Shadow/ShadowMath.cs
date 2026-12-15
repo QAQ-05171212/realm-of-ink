@@ -19,10 +19,15 @@ namespace RealmOfInk.Shadow
             return view;
         }
 
+        public static bool ValidFrustum(float halfExtent, float near, float far)
+        {
+            return float.IsFinite(halfExtent) && float.IsFinite(near) && float.IsFinite(far) &&
+                halfExtent > 0 && near > 0 && far > near;
+        }
+
         public static Matrix4x4 Projection(float halfExtent, float near, float far)
         {
-            if (!float.IsFinite(halfExtent) || !float.IsFinite(near) || !float.IsFinite(far) ||
-                halfExtent <= 0 || near <= 0 || far <= near)
+            if (!ValidFrustum(halfExtent, near, far))
                 throw new ArgumentOutOfRangeException(nameof(halfExtent), "Invalid light frustum.");
             Matrix4x4 projection = Matrix4x4.zero;
             projection.m00 = projection.m11 = 1 / halfExtent;

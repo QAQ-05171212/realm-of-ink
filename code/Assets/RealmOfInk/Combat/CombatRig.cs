@@ -87,6 +87,20 @@ namespace RealmOfInk.Combat
 
         public void Flash() { pulse=.17f; }
 
+        public void Travel(Vector3 point, Vector3 direction, float seconds, float dt)
+        {
+            transform.position=point;
+            bool moving=direction.sqrMagnitude>.000001f;
+            if(moving) transform.rotation=Rotation.ShortArc(transform.rotation,
+                Quaternion.LookRotation(direction),1-Mathf.Exp(-18*dt));
+            float stride=moving?Mathf.Sin(seconds*12):0;
+            legs[0].localRotation=Quaternion.Euler(34*stride,0,0);
+            legs[1].localRotation=Quaternion.Euler(-34*stride,0,0);
+            arm.localRotation=Quaternion.Euler(stride*25,0,14);
+            wrist.localRotation=Quaternion.Euler(-36,15,0);
+            flash.gameObject.SetActive(false);
+        }
+
         public void Animate(Encounter e,float dt)
         {
             IsAvailable=!e.Finished;

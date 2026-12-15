@@ -1,1 +1,9 @@
-{"name":"RealmOfInk.NPR","rootNamespace":"RealmOfInk.NPR","references":["RealmOfInk.Shared"]}
+{
+    "name": "RealmOfInk.NPR",
+    "rootNamespace": "RealmOfInk.NPR",
+    "references": [
+        "RealmOfInk.Shared",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ]
+}

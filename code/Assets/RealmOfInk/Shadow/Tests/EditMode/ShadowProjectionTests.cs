@@ -32,7 +32,29 @@ namespace RealmOfInk.Shadow.Tests
             finally { Object.DestroyImmediate(root); }
         }
 
+        [Test]
+        public void ComparisonUsesSameReceiverAndRestoresItsMaterial()
+        {
+            GameObject target = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            var renderer = target.GetComponent<Renderer>();
+            var controls = target.AddComponent<ShadowLabControls>();
+            var original = renderer.sharedMaterial;
+            var comparison = new Material(original);
+            try
+            {
+                Assert.That(controls.SetComparison(true), Is.False);
+                controls.Configure(null, null, null, renderer, comparison);
+                Assert.That(controls.SetComparison(true), Is.True);
+                Assert.That(renderer.sharedMaterial, Is.SameAs(comparison));
+                controls.SetComparison(true);
+                controls.SetComparison(false);
+                Assert.That(renderer.sharedMaterial, Is.SameAs(original));
+            }
+            finally { Object.DestroyImmediate(target); Object.DestroyImmediate(comparison); }
+        }
+
         [TestCase(0, 1, 10)] [TestCase(1, 0, 10)] [TestCase(1, 3, 2)]
+        [TestCase(float.NaN, 1, 10)] [TestCase(1, 1, float.PositiveInfinity)]
         public void DegenerateFrustumIsRejected(float extent, float near, float far)
         {
             Assert.Throws<System.ArgumentOutOfRangeException>(() => ShadowMath.Projection(extent, near, far));

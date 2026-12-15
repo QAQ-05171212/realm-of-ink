@@ -1,4 +1,6 @@
-# 06 红棉试炼验收记录
+# 06 红棉试炼独立原型验收记录
+
+**12 月 15 日更新**　[集成版操作、完整录像、插值与碰撞数据、结算复测](integration/README.md)。下文和原答辩 PPT 记录 12 月 14 日的独立场景。
 
 [操作、算法和接口](../../code/Assets/RealmOfInk/Combat/README.md) · [下载实机录像](CombatLab.mp4) · [答辩 PPT](Combat06-Defense.pptx) · [11 项测试](tests.csv) · [录像日志摘录](replay.txt)
 

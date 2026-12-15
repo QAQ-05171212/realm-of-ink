@@ -76,6 +76,18 @@ namespace RealmOfInk.Tests
                 True(RayPicker.TryScreenRay(new Vector2(840,620),View,Perspective,Screen,out ray));
                 Near(ray.Direction,Vector3.Normalize(new Vector3(4f/3,1,1)));
             });
+            yield return Case("pixel_rect_roundoff_at_edges", () => {
+                var rounded = new Viewport(40.000004f,20.000002f,799.99994f,599.99994f);
+                foreach (var pixel in new[] {new Vector2(40,20),new Vector2(840,620)})
+                {
+                    SpaceRay ray;
+                    True(RayPicker.TryScreenRay(pixel,View,Perspective,rounded,out ray));
+                    True(SpaceMath.Finite(ray.Origin) && SpaceMath.Finite(ray.Direction));
+                }
+                SpaceRay outside;
+                True(!RayPicker.TryScreenRay(new Vector2(840.01f,620),View,Perspective,rounded,out outside));
+                True(!RayPicker.TryScreenRay(new Vector2(39.99f,20),View,Perspective,rounded,out outside));
+            });
             yield return Case("orthographic_parallel_rays", () => {
                 SpaceRay a,b;
                 Matrix4x4 p = SpaceMath.Orthographic(-2,2,-2,2,1,101);

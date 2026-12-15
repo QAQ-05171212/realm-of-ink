@@ -7,6 +7,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         game: resolve(import.meta.dirname, 'index.html'),
+        adventure: resolve(import.meta.dirname, 'adventure.html'),
         lab: resolve(import.meta.dirname, 'space-lab.html'),
         shadow: resolve(import.meta.dirname, 'shadow-lab.html'),
       },

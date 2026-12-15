@@ -6,9 +6,11 @@
 
 项目以实时计算机图形学为技术主线，将空间变换、参数曲线、网格生成、光照着色、阴影与动画组织为可独立验证的模块。
 
-[试玩主场景 · 墨起康园](https://yytbit.github.io/realm-of-ink/) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)
+[开始游戏 · 康园归卷](https://yytbit.github.io/realm-of-ink/adventure.html) · [庭院与实验室入口](https://yytbit.github.io/realm-of-ink/) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)
 
-浏览器主场景提供 01 的第三人称相机、空间机关、双世界通路与关卡结算。操作为 WASD 移动、拖动镜头、点击机关或按 E 激活、R 切换世界。
+网页游戏《康园归卷》串联文脉收集、铜印解谜、双世界回廊、投影观测与红棉试炼。三处可选藏品、章节存档、战败重试和通关重玩贯穿旅程。空间、相机与流程由 01 集成，两阶段战斗和角色动作采用已合入的 06 模块规则与模型结构。
+
+WASD 移动，Shift 疾行，右键拖动镜头，E 交互，R 切换两界。观测台用 P 切换投影；试炼中按住 J 挥笔、F 蓄力，空格闪避，Z 飞剑，X 结界，1–5 切换元素。Tab 查看手札，Esc 暂停；手机提供屏幕按钮。浏览器版本与 Unity 工程的构建验证分别记录在[功能进度](docs/STATUS.md)。
 
 ## 技术架构
 

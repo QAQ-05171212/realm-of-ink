@@ -1,0 +1,7 @@
+attack,limit_m,offset_m,overlap
+light,2.780,-0.010,1
+light,2.780,0.000,1
+light,2.780,0.010,0
+heavy,3.280,-0.010,1
+heavy,3.280,0.000,1
+heavy,3.280,0.010,0

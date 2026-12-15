@@ -124,6 +124,23 @@ namespace RealmOfInk.Spatial
             return true;
         }
 
+        internal static void ApplyInkLayer(GameObject root)
+        {
+            int layer = LayerMask.NameToLayer("InkWorld");
+            if (layer < 0) return;
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+                renderer.gameObject.layer = layer;
+        }
+
+        public bool BuildDemoBridge()
+        {
+            if (Drawing || !preview) return false;
+            Begin();
+            stroke.Add(StartPad);
+            stroke.Add(EndPad);
+            return Finish();
+        }
+
         public bool Finish()
         {
             if (!Drawing) return false;
@@ -137,6 +154,7 @@ namespace RealmOfInk.Spatial
             }
             // Flatten the short crossing without changing the GeometryLab prototype.
             next.Root.transform.localScale = new Vector3(1, 0.32f, 1);
+            ApplyInkLayer(next.Root);
             Physics.SyncTransforms();
             if (bridge.Root) Destroy(bridge.Root);
             bridge = next;

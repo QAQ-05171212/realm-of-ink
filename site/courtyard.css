@@ -44,6 +44,8 @@ button:focus-visible,a:focus-visible { outline: 2px solid #ffe1a4; outline-offse
 .primary:hover { filter: brightness(1.16); }
 .primary:disabled { cursor: wait; opacity: .54; }
 .secondary { display: inline-block; margin-left: 2rem; }
+.journey-start { display:inline-block; text-decoration:none; margin-bottom:1rem; }
+button.secondary { padding:.55em 1em; background:#08252ad9; }
 #loading { font-size: .8rem; color: #e9d9ba; }
 #loading:empty { display: none; }
 #hud {

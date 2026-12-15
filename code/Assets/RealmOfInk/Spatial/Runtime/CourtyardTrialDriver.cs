@@ -24,18 +24,61 @@ namespace RealmOfInk.Spatial
         private MaterialPropertyBlock sealProperties;
         private Camera trialCamera;
         private Color garden;
+        private bool wasTransitioning;
+        private WorldKind lastReportedWorld;
+
+        // Optional host (e.g. CombatJourney) can observe the current trial and supply its own HUD.
+        public CourtyardFlow CurrentTrial => run;
+        public Transform PlayerAnchor => playerStub;
+        public bool ShowHud { get; set; } = true;
 
         public event Action<WorldKind> WorldChanged;
         public event Action<string> GateOpened;
         public WorldKind ActiveWorld { get { return run == null ? WorldKind.Reality : Convert(run.ActiveWorld); } }
 
-        public void Configure(Transform player, GameObject gate, Renderer seal, OrbitCamera orbit, SpacePickerComponent space)
+        public void Configure(
+            Transform player,
+            GameObject gate,
+            Renderer seal,
+            OrbitCamera orbit,
+            SpacePickerComponent space,
+            MonoBehaviour visual = null)
         {
             playerStub = player;
             gateStub = gate;
             sealStub = seal;
             rig = orbit;
             picker = space;
+            if (visual != null) worldVisual = visual;
+        }
+
+        private IWorldVisual ResolveWorldVisual()
+        {
+            if (worldVisual is IWorldVisual explicitVisual) return explicitVisual;
+            return GetComponent<IWorldVisual>();
+        }
+
+        private void PushVisualTransition(WorldKind from, WorldKind target, float progress, Vector3 origin)
+        {
+            IWorldVisual visual = ResolveWorldVisual();
+            if (visual == null) return;
+            visual.SetTransition(new WorldTransition
+            {
+                From = from,
+                Target = target,
+                Progress = Mathf.Clamp01(progress),
+                Origin = origin
+            });
+        }
+
+        private void SyncSteadyWorldVisual(bool force = false)
+        {
+            if (run == null) return;
+            WorldKind current = Convert(run.ActiveWorld);
+            if (!force && current == lastReportedWorld) return;
+            lastReportedWorld = current;
+            WorldKind previous = current == WorldKind.Ink ? WorldKind.Reality : WorldKind.Ink;
+            PushVisualTransition(previous, current, 1f, new Vector3(run.Position.X, 0f, run.Position.Y));
         }
 
         private void Start()
@@ -47,7 +90,12 @@ namespace RealmOfInk.Spatial
                 return;
             }
             bridge = GetComponent<CourtyardBridge>();
-            if (bridge) bridge.Initialize(rig, picker);
+            if (bridge)
+            {
+                bridge.Initialize(rig, picker);
+                foreach (var root in gameObject.scene.GetRootGameObjects())
+                    if (root.name == "Courtyard") CourtyardBridge.ApplyInkLayer(root);
+            }
             trialCamera = picker.ViewCamera;
             garden = trialCamera.backgroundColor;
             sealProperties = new MaterialPropertyBlock();
@@ -63,7 +111,10 @@ namespace RealmOfInk.Spatial
             run.WorldChanged += world => WorldChanged?.Invoke(Convert(world));
             run.GateOpened += () => GateOpened?.Invoke("courtyard-gate");
             picker.SetPlane(Vector3.zero, Vector3.up);
+            wasTransitioning = false;
+            lastReportedWorld = Convert(run.ActiveWorld);
             ApplyState();
+            SyncSteadyWorldVisual(force: true);
             rig.Bind(playerStub);
         }
 
@@ -104,16 +155,24 @@ namespace RealmOfInk.Spatial
             run.Move(new N.Vector2(worldDirection.x, worldDirection.z));
             bool updateVisual = run.Transitioning;
             run.Tick(Time.deltaTime);
-            if (updateVisual && worldVisual is IWorldVisual visual)
+
+            Vector3 origin = new Vector3(run.TransitionOrigin.X, 0f, run.TransitionOrigin.Y);
+            if (updateVisual)
             {
-                visual.SetTransition(new WorldTransition
-                {
-                    From = Convert(run.From),
-                    Target = Convert(run.Target),
-                    Progress = run.Progress,
-                    Origin = new Vector3(run.TransitionOrigin.X, 0, run.TransitionOrigin.Y)
-                });
+                PushVisualTransition(Convert(run.From), Convert(run.Target), run.Progress, origin);
             }
+            else if (wasTransitioning)
+            {
+                // 过渡刚结束时补齐最终进度 1，确保材质停在目标世界状态
+                PushVisualTransition(Convert(run.From), Convert(run.Target), 1f, origin);
+                lastReportedWorld = Convert(run.ActiveWorld);
+            }
+            else
+            {
+                SyncSteadyWorldVisual();
+            }
+            wasTransitioning = run.Transitioning;
+
             ApplyState();
         }
 
@@ -131,7 +190,7 @@ namespace RealmOfInk.Spatial
             trialCamera.backgroundColor = Color.Lerp(garden, new Color(0.38f, 0.51f, 0.52f), blend);
         }
 
-        private string Objective()
+        public string Objective()
         {
             if (run.Complete) return "庭院试炼完成！";
             if (run.Transitioning) return "正在切换画境…";
@@ -147,7 +206,7 @@ namespace RealmOfInk.Spatial
 
         private void OnGUI()
         {
-            if (run == null) return;
+            if (run == null || !ShowHud) return;
             if (label == null)
             {
                 font = Font.CreateDynamicFontFromOSFont(new[] { "Arial Unicode MS", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC" }, 16);
@@ -167,6 +226,12 @@ namespace RealmOfInk.Spatial
             GUI.Label(new Rect(18, 40, 190, 28), "WASD 移动  ·  右拖转向", label);
             if (GUI.Button(new Rect(rect.xMax - 146, 42, 58, 25), "重开", button)) ResetTrial();
             if (GUI.Button(new Rect(rect.xMax - 84, 42, 76, 25), "空间实验室", button)) SceneManager.LoadScene("SpaceLab");
+        }
+
+        private void OnDisable()
+        {
+            // The battle shares the URP settings asset with the additive courtyard.
+            if (run != null) PushVisualTransition(WorldKind.Ink, WorldKind.Reality, 1f, Vector3.zero);
         }
 
         private void OnDestroy()

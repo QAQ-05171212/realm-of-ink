@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>红棉试炼 · 06 实机验证</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:2rem 4%;max-width:1350px;background:#f8f5eb;color:#173637;font:16px/1.7 "Microsoft YaHei",sans-serif}
+header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+h1,h2{font-family:SimSun,serif;margin:0;font-weight:700}
+h1{font-size:clamp(31px,4vw,50px);letter-spacing:.12em}
+h2{font-size:23px}
+small,b,time{color:#a83620}
+small{letter-spacing:.18em;font-weight:bold}
+main,.labs{display:grid;gap:24px;margin:1.6rem 0;align-items:start}
+main{grid-template-columns:2.4fr 1fr;background:#122d31;color:#fffaea;padding:20px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#081f23}
+button{display:block;text-align:left;cursor:pointer;width:100%;color:inherit;border:0;border-bottom:1px solid #365255;background:none;padding:.55em;font:inherit}
+button:hover,button[aria-current=true]{background:#285052}
+time{font:15px monospace;color:#f3bf78;margin-right:1.2em}
+p{margin:.8rem 0}
+aside p{font-size:14px;color:#b9d2cb}
+.labs{grid-template-columns:1fr 1fr;gap:40px}
+section,footer{border-top:1px solid #90a39d;padding-top:1rem}
+a{color:#065d59;text-underline-offset:.26em}
+table{width:100%;border-collapse:collapse;text-align:left}
+td,th{padding:.4em .2em;border-bottom:1px solid #cbcbbf}
+input{width:100%;accent-color:#16716a;cursor:pointer}
+svg{width:100%;max-height:166px;display:block;margin:12px 0}
+footer{font-size:14px}
+@media(max-width:900px){main,.labs{grid-template-columns:1fr}main{padding:12px}body{padding:1rem 3%}}
+</style>
+<header><div><small>山河入墨　／　模块 06</small><h1>红棉试炼</h1></div><div>战斗与结算实录　·　Windows x64<br>1280 × 720　／　30 fps　／　30 秒</div></header>
+<main>
+<video id="film" poster="heavy.jpg" controls playsinline preload="metadata" src="CombatJourney.mp4">请打开同目录的 CombatJourney.mp4</video>
+<aside>
+<h2>实机回放</h2>
+<nav>
+<button data-at="0"><time>00:00</time>过桥、激活金印与开门</button>
+<button data-at="7.5"><time>00:07</time>地震预警与受击</button>
+<button data-at="18.6"><time>00:18</time>倒地与重试</button>
+<button data-at="20"><time>00:20</time>飞剑与结界</button>
+<button data-at="23"><time>00:23</time>重击打出硬直</button>
+<button data-at="25.5"><time>00:25</time>转阶段与闪避</button>
+<button data-at="28.4"><time>00:28</time>归元与胜利结算</button>
+</nav>
+<p>点击章节跳转。程序输入驱动真实战斗，首次受击 5 次倒地。第二次挑战耗时 8.8 秒，命中 12 次，受击 0 次。</p>
+</aside>
+</main>
+<section><h2>现场操作</h2>
+<p>启动 CombatJourney 后按 <b>B</b> 自动通关。手动演示时按 W 过桥，靠近金印按 E，再按 R 切换世界，穿门走到青色圆台。进入战斗后按 T 可重新开始手动挑战。</p>
+<p>左键轻击，按住 F 蓄力后松开，空格闪避。按 E 后拖画直线或闭环，也可按 Z 发出飞剑、X 展开结界。按 2 用木系破甲，转阶段后按 4 用火系反击。结算后按回车返回庭院。</p></section>
+<div class="labs">
+<section>
+<div class="row"><h2>跨零度旋转</h2><a href="rotation.csv">61 个采样点</a></div>
+<p>战斗中按 V 进入实验，M 停在中点。下图按理论角度绘制，拖动滑块可比较两条路径。</p>
+<svg viewBox="0 0 400 144" aria-label="指针从 350 度转向 10 度">
+<defs><g id="dial"><circle r="65" fill="#112f32"/><circle r="57" stroke="#9daea7" stroke-width="4" stroke-dasharray="1 8.948" fill="none"/><path d="M-11 -62L-9 -51 M11 -62L9 -51" stroke="#ffc266" stroke-width="3"/></g></defs>
+<g transform="translate(100,72)"><use href="#dial"/><path id="linear" fill="#fc7851" d="M0 -54L-10 -29H-3V6H3V-29H10Z"/></g>
+<g transform="translate(300,72)"><use href="#dial"/><path id="arc" fill="#65ddc4" d="M0 -54L-10 -29H-3V6H3V-29H10Z"/></g>
+</svg>
+<div class="row"><span>欧拉角线性插值</span><output id="value"></output><span>最短弧 SLERP</span></div>
+<input id="slider" aria-label="插值采样点" type="range" min="0" max="60" value="30">
+<p>累计转角实测分别为 <b>339.9991°</b> 和 <b>19.9827°</b>。前者逐分量插值，后者跨过零度。</p></section>
+<section>
+<div class="row"><h2>碰撞与防御</h2><a href="windows.csv">逐步记录</a></div>
+<p>按 C 显示判定圈。模拟每秒推进 60 步，挥击从第 0 步计时。两次实验中，每次挥击均只命中一次。</p>
+<table><tr><th>动作</th><th>生效步</th><th>相切距离</th></tr>
+<tr><td>轻击</td><td>8 – 15</td><td>2.78 m</td></tr>
+<tr><td>重击</td><td>19 – 29</td><td>3.28 m</td></tr></table>
+<p>两种攻击在相切和向内 1 cm 时均命中，向外 1 cm 均落空。<a href="threshold.csv">查看边界样本</a></p>
+<p>同一轮地震下，静止角色剩余 76 点气血。第 61 步闪避或展开结界均保留 100 点。<a href="defense.csv">查看防御样本</a></p>
+</section>
+</div>
+<footer><span>Unity 6000.3.15f1　·　06 模块测试 17 / 17 通过</span><a href="tests.csv">全仓测试明细</a><a href="replay.txt">采集日志</a><a href="smoke.txt">解压包复测</a><a href="README.md">完整说明</a></footer>
+<script>
+const film = document.getElementById("film");
+const chapters = [...document.querySelectorAll("button")];
+for (const button of chapters) button.onclick = () => {
+    film.currentTime = Number(button.dataset.at);
+    film.play();
+};
+film.ontimeupdate = () => chapters.forEach((button,i) => {
+    const next = chapters[i+1];
+    button.setAttribute("aria-current", film.currentTime >= Number(button.dataset.at)
+        && (!next || film.currentTime < Number(next.dataset.at)));
+});
+const slider = document.getElementById("slider");
+slider.oninput = () => {
+    const t = Number(slider.value)/60;
+    document.getElementById("linear").setAttribute("transform","rotate("+(350-340*t)+")");
+    document.getElementById("arc").setAttribute("transform","rotate("+(350+20*t)+")");
+    document.getElementById("value").value = "t = "+t.toFixed(2);
+};
+slider.oninput();
+</script>
+</html>

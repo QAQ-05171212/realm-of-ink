@@ -27,9 +27,10 @@ Shader "RealmOfInk/Shadow/Validation Receiver"
             {
                 float3 n = normalize(i.normal);
                 float diffuse = saturate(dot(n, _ROI_ShadowLightDirection.xyz));
-                float visibility = ROI_ShadowVisibility(i.world, n);
                 // Independent validation material; module 03 owns the final Phong/Gouraud shaders.
-                return float4(_BaseColor.rgb * (.22 + diffuse * visibility * _ROI_ShadowLightColor.rgb), 1);
+                float3 ambient = _BaseColor.rgb * .22;
+                float3 direct = _BaseColor.rgb * diffuse * _ROI_ShadowLightColor.rgb;
+                return float4(ROI_ApplyShadow(i.world, n, ambient, direct), 1);
             }
             ENDHLSL
         }

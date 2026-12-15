@@ -1,0 +1,4 @@
+{
+  "name": "RealmOfInk.Combat.Integration",
+  "references": ["RealmOfInk.Combat","RealmOfInk.Shared","RealmOfInk.Spatial","RealmOfInk.SpaceMath","RealmOfInk.Geometry"]
+}

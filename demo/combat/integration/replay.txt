@@ -1,0 +1,111 @@
+Initialize engine version: 6000.3.15f1 (c1aa84e375f6)
+Forcing GfxDevice: Direct3D 11
+Renderer: Intel(R) Iris(R) Xe Graphics (ID=0xa7a0)
+Journey Loading
+Journey Courtyard
+Realm of Ink: MainGame ready.
+FRAME 0 Courtyard     0
+FRAME 10 Courtyard     0
+FRAME 20 Courtyard     0
+FRAME 30 Courtyard     0
+FRAME 40 Courtyard     0
+FRAME 50 Courtyard     0
+FRAME 60 Courtyard     0
+Journey gate courtyard-gate
+FRAME 70 Courtyard     0
+FRAME 80 Courtyard     0
+FRAME 90 Courtyard     0
+FRAME 100 Courtyard     0
+FRAME 110 Courtyard     0
+FRAME 120 Courtyard     0
+FRAME 130 Courtyard     0
+FRAME 140 Courtyard     0
+FRAME 150 Courtyard     0
+Journey exit bridgePeak=0.929 playerY=0.110
+Journey Battle
+FRAME 160 Battle 100 360 Pursue Idle 0
+FRAME 170 Battle 100 360 Pursue Idle 0
+FRAME 180 Battle 100 360 Pursue Idle 0
+FRAME 190 Battle 100 360 Pursue Idle 0
+FRAME 200 Battle 100 360 Pursue Idle 0
+FRAME 210 Battle 100 360 Pursue Idle 0
+FRAME 220 Battle 100 360 Warn Idle 0
+FRAME 230 Battle 100 360 Warn Idle 0
+FRAME 240 Battle 100 360 Warn Idle 0
+FRAME 250 Battle 76 360 Recover Hurt 0
+FRAME 260 Battle 76 360 Recover Idle 0
+FRAME 270 Battle 76 360 Recover Idle 0
+FRAME 280 Battle 76 360 Pursue Idle 0
+FRAME 290 Battle 76 360 Pursue Idle 0
+FRAME 300 Battle 76 360 Warn Idle 0
+FRAME 310 Battle 76 360 Warn Idle 0
+FRAME 320 Battle 76 360 Warn Idle 0
+FRAME 330 Battle 52 360 Recover Hurt 0
+FRAME 340 Battle 52 360 Recover Idle 0
+FRAME 350 Battle 52 360 Recover Idle 0
+FRAME 360 Battle 52 360 Pursue Idle 0
+FRAME 370 Battle 52 360 Pursue Idle 0
+FRAME 380 Battle 52 360 Warn Idle 0
+FRAME 390 Battle 52 360 Warn Idle 0
+FRAME 400 Battle 52 360 Warn Idle 0
+FRAME 410 Battle 28 360 Recover Hurt 0
+FRAME 420 Battle 28 360 Recover Idle 0
+FRAME 430 Battle 28 360 Recover Idle 0
+FRAME 440 Battle 28 360 Pursue Idle 0
+FRAME 450 Battle 28 360 Pursue Idle 0
+FRAME 460 Battle 28 360 Warn Idle 0
+FRAME 470 Battle 28 360 Warn Idle 0
+FRAME 480 Battle 28 360 Warn Idle 0
+FRAME 490 Battle 4 360 Recover Hurt 0
+FRAME 500 Battle 4 360 Recover Idle 0
+FRAME 510 Battle 4 360 Recover Idle 0
+FRAME 520 Battle 4 360 Recover Idle 0
+FRAME 530 Battle 4 360 Pursue Idle 0
+FRAME 540 Battle 4 360 Warn Idle 0
+FRAME 550 Battle 4 360 Warn Idle 0
+FRAME 560 Battle 4 360 Warn Idle 0
+Journey Defeat
+FRAME 570 Defeat 0 360 Strike Dead 0
+FRAME 580 Defeat 0 360 Strike Dead 0
+FRAME 590 Defeat 0 360 Strike Dead 0
+Journey Battle
+FRAME 600 Battle 100 360 Pursue Run 0
+Journey bound Sword step=22
+Journey bound Shield step=30
+FRAME 610 Battle 100 329 Warn Run 2
+FRAME 620 Battle 100 312 Warn Light 2
+FRAME 630 Battle 100 312 Warn Light 2
+FRAME 640 Battle 100 295 Warn Light 2
+FRAME 650 Battle 100 278 Recover Light 2
+FRAME 660 Battle 100 278 Recover Light 2
+FRAME 670 Battle 100 278 Recover Charge 2
+Journey bound Shield step=176
+FRAME 680 Battle 100 278 Warn Charge 2
+FRAME 690 Battle 100 278 Warn Charge 2
+FRAME 700 Battle 100 278 Warn Heavy 2
+FRAME 710 Battle 100 218.2222 Stagger Heavy 2
+FRAME 720 Battle 100 218.2222 Stagger Light 2
+FRAME 730 Battle 100 201.2222 Stagger Light 2
+FRAME 740 Battle 100 201.2222 Warn Light 2
+FRAME 750 Battle 100 184.2222 Warn Light 2
+FRAME 760 Battle 100 184.2222 Warn Light 2
+FRAME 770 Battle 100 180 Transform Light 2
+FRAME 780 Battle 100 180 Transform Idle 2
+FRAME 790 Battle 100 180 Transform Idle 2
+FRAME 800 Battle 100 180 Transform Idle 2
+FRAME 810 Battle 100 180 Warn Idle 2
+FRAME 820 Battle 100 151.95 Warn Light 2
+FRAME 830 Battle 100 151.95 Strike Dodge 2
+Journey bound Sword step=498
+FRAME 840 Battle 100 151.95 Recover Run 2
+Journey bound Sword step=511
+FRAME 850 Battle 100 100.8 Recover Run 2
+Journey bound Sword step=521
+BossDefeated kapok-court step=527
+Journey Cleared
+Journey settlement id=kapok-court wins=1 attempts=2 steps=528 strokes=2 bound=6 hurts=0
+FRAME 860 Cleared 100 0 Dead Idle 2
+FRAME 870 Cleared 100 0 Dead Idle 2
+FRAME 880 Cleared 100 0 Dead Idle 2
+FRAME 890 Cleared 100 0 Dead Idle 2
+Replay done 1280 x 720
