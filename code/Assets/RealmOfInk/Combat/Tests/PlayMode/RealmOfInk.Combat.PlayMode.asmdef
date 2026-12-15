@@ -1,0 +1,5 @@
+{
+  "name": "RealmOfInk.Combat.PlayMode",
+  "references": ["RealmOfInk.Combat","RealmOfInk.Shared","RealmOfInk.Spatial","RealmOfInk.Geometry"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

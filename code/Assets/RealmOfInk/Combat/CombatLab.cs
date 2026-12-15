@@ -21,6 +21,22 @@ namespace RealmOfInk.Combat
         public bool Comparing { get; private set; }
         public InputMode Mode { get; set; }
         public int Steps { get; private set; }
+        public event Action<Encounter> Started;
+        public event Action<DrawKind> DrawingAccepted;
+        public bool ExternalSettlement { get; set; }
+        public int Strikes { get; private set; }
+        public int Wounds { get; private set; }
+        public int ProjectedStrokes { get; private set; }
+        public int BoundEntities { get; private set; }
+        public bool HasDrawings => drawnSword || drawnShield;
+        ISpacePicker space;
+        IDrawFactory factory;
+
+        public void ConfigureDrawing(ISpacePicker picker,IDrawFactory creator)
+        {
+            space=picker;
+            factory=creator;
+        }
 
         Studio art;
         Transform arena, lab, left, right, blade, bubble, vines;
@@ -93,8 +109,9 @@ namespace RealmOfInk.Combat
                 Fight.Damaged-=Damage;
             }
             ClearDrawing();
-            if(drawnSword) Destroy(drawnSword);
-            if(drawnShield) Destroy(drawnShield);
+            Release(ref drawnSword);
+            Release(ref drawnShield);
+            Strikes=Wounds=ProjectedStrokes=BoundEntities=0;
             Fight=new Encounter(encounterId,Vector3.back*4,Vector3.forward*4);
             Fight.BossDefeated+=Victory;
             Fight.Damaged+=Damage;
@@ -106,6 +123,17 @@ namespace RealmOfInk.Combat
             if(playback) debug=true;
             student.transform.localRotation=Quaternion.identity;
             guardian.transform.localRotation=Quaternion.Euler(0,180,0);
+            Started?.Invoke(Fight);
+        }
+
+        static void Release(ref GameObject item)
+        {
+            if(item)
+            {
+                item.SetActive(false);
+                Destroy(item);
+            }
+            item=null;
         }
 
         void Victory(string id)
@@ -116,6 +144,8 @@ namespace RealmOfInk.Combat
 
         void Damage(bool enemy,float amount,Element element)
         {
+            if(enemy) Strikes++;
+            else Wounds++;
             (enemy?guardian:student).Flash();
             damage=(enemy?"镇灵兽  −":"学子  −")+Mathf.RoundToInt(amount);
             damageTime=.52f;
@@ -123,11 +153,63 @@ namespace RealmOfInk.Combat
 
         public bool BindDrawing(DrawEntity entity)
         {
-            if(!entity.Root || !Fight.Cast(entity.Kind)) return false;
+            if(!entity.Root || Fight==null || Comparing || Mode==InputMode.Menu ||
+               entity.Root==drawnSword || entity.Root==drawnShield || !Fight.Cast(entity.Kind)) return false;
             if(entity.Collider) entity.Collider.enabled=false;
-            if(entity.Kind==DrawKind.Sword) drawnSword=entity.Root;
-            else drawnShield=entity.Root;
+            ref GameObject slot=ref (entity.Kind==DrawKind.Sword ? ref drawnSword : ref drawnShield);
+            Release(ref slot);
+            slot=entity.Root;
+            BoundEntities++;
+            DrawingAccepted?.Invoke(entity.Kind);
             return true;
+        }
+
+        bool CreateDrawing(DrawKind kind, IReadOnlyList<Vector3> points)
+        {
+            if(factory==null) return Fight.Cast(kind);
+            if(!factory.TryCreate(kind,points,out var entity)) return false;
+            if(entity.Kind==kind && BindDrawing(entity)) return true;
+            if(entity.Root)
+            {
+                var rejected=entity.Root;
+                Release(ref rejected);
+            }
+            return false;
+        }
+
+        public bool SubmitStroke(IReadOnlyList<Vector2> pixels)
+        {
+            if(Fight==null || Fight.Finished || Comparing || Mode==InputMode.Menu ||
+               pixels==null || pixels.Count<2) return false;
+            float length=0;
+            for(int i=1;i<pixels.Count;i++) length+=Vector2.Distance(pixels[i-1],pixels[i]);
+            if(!float.IsFinite(length) || length<60) return false;
+            float ratio=Vector2.Distance(pixels[0],pixels[^1])/length;
+            if(ratio<=.81f && ratio>=.19f) return false;
+            var kind=ratio>.81f?DrawKind.Sword:DrawKind.Shield;
+            if(factory==null) return Fight.Cast(kind);
+            if(space==null) return false;
+            var points=new Vector3[pixels.Count];
+            for(int i=0;i<points.Length;i++)
+                if(!space.TryDrawPoint(pixels[i],out points[i])) return false;
+            if(!CreateDrawing(kind,points)) return false;
+            ProjectedStrokes++;
+            return true;
+        }
+
+        void CastFromCommand(ref Command input)
+        {
+            if(factory==null || (!input.Sword && !input.Shield)) return;
+            if(!Fight.Swing && !input.Dodge && Fight.Action!=Move.Dodge && Fight.Action!=Move.Hurt)
+            {
+                Vector3 a=transform.TransformPoint(Fight.Player);
+                Vector3 b=a+transform.TransformDirection(Fight.Facing);
+                if(input.Sword && Fight.Flight<=0 && Fight.Ink>=22)
+                    CreateDrawing(DrawKind.Sword,new[]{a,b});
+                if(input.Shield && Fight.Ward<=0 && Fight.Ink>=30)
+                    CreateDrawing(DrawKind.Shield,new[]{a,b});
+            }
+            input.Sword=input.Shield=false;
         }
 
         void ClearDrawing()
@@ -144,14 +226,7 @@ namespace RealmOfInk.Combat
             if(!dragging) return;
             if(stroke.Count==0 || Vector2.Distance(p,stroke[^1])>=4) stroke.Add(p);
             if(!Input.GetMouseButtonUp(0)) return;
-            float length=0;
-            for(int i=1;i<stroke.Count;i++) length+=Vector2.Distance(stroke[i-1],stroke[i]);
-            if(length>=60)
-            {
-                float ratio=Vector2.Distance(stroke[0],stroke[^1])/length;
-                if(ratio>.81f) Fight.Cast(DrawKind.Sword);
-                else if(ratio<.19f) Fight.Cast(DrawKind.Shield);
-            }
+            SubmitStroke(stroke);
             ClearDrawing();
         }
 
@@ -176,6 +251,20 @@ namespace RealmOfInk.Combat
             var f=Fight;
             Vector3 dir=f.Boss-f.Player;
             f.Affinity=f.Second?Element.Fire:Element.Wood;
+            // In the integrated demo use the same pixel projection as a hand-drawn stroke.
+            if(factory!=null && (Steps==22 || Steps==30))
+            {
+                Vector2 c=view.pixelRect.center;
+                float r=Mathf.Max(36,view.pixelHeight*.09f);
+                if(Steps==22) SubmitStroke(new[]{c-Vector2.right*r,c+Vector2.right*r});
+                else
+                {
+                    var circle=new Vector2[25];
+                    for(int i=0;i<circle.Length;i++)
+                        circle[i]=c+r*new Vector2(Mathf.Cos(i*Mathf.PI/12),Mathf.Sin(i*Mathf.PI/12));
+                    SubmitStroke(circle);
+                }
+            }
             bool attack=dir.magnitude<2.85f && f.State!=Beast.Transform;
             bool dodge=f.State==Beast.Warn && f.Clock>f.Warning-.18f && f.Ward<=0;
             return new Command
@@ -246,7 +335,9 @@ namespace RealmOfInk.Combat
             accumulator+=Mathf.Min(.12f,Time.deltaTime);
             while(accumulator>=Encounter.Step && !f.Finished)
             {
-                f.Tick(Playback?Demo():pending);
+                var command=Playback?Demo():pending;
+                CastFromCommand(ref command);
+                f.Tick(command);
                 pending.Light=pending.Dodge=pending.Sword=pending.Shield=false;
                 Steps++;
                 accumulator-=Encounter.Step;
@@ -260,13 +351,21 @@ namespace RealmOfInk.Combat
             damageTime-=Time.deltaTime;
             student.Animate(f,Time.deltaTime);
             guardian.Animate(f,Time.deltaTime);
+            if(Mode!=InputMode.Drawing)
+            {
+                Follow(f);
+            }
+            Effects(f);
+        }
+
+        void Follow(Encounter f)
+        {
             if(f.Locked) yaw=Quaternion.LookRotation(f.Boss-f.Player).eulerAngles.y;
             // Offset the locked camera so the player does not hide the telegraph or the boss.
             Quaternion q=Quaternion.Euler(f.Locked?25:pitch,f.Locked?yaw-32:yaw,0);
             Vector3 pivot=f.Player+Vector3.up*1.32f;
             if(f.Locked) pivot+=(f.Boss-f.Player).normalized*.87f;
             PlaceCamera(pivot+q*Vector3.back*6.95f,q);
-            Effects(f);
         }
 
         void PlaceCamera(Vector3 local,Quaternion rotation)
@@ -301,12 +400,12 @@ namespace RealmOfInk.Combat
             if(drawnSword)
             {
                 drawnSword.transform.SetPositionAndRotation(transform.TransformPoint(f.Sword+up),transform.rotation*blade.localRotation);
-                if(f.Flight<=0) Destroy(drawnSword);
+                if(f.Flight<=0) Release(ref drawnSword);
             }
             if(drawnShield)
             {
                 drawnShield.transform.position=transform.TransformPoint(f.Player+up);
-                if(f.Ward<=0) Destroy(drawnShield);
+                if(f.Ward<=0) Release(ref drawnShield);
             }
         }
 

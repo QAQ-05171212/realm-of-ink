@@ -1,5 +1,5 @@
 {
   "name": "RealmOfInk.Combat.Editor",
-  "references": ["RealmOfInk.Combat", "RealmOfInk.Shared"],
+  "references": ["RealmOfInk.Combat", "RealmOfInk.Shared", "RealmOfInk.Combat.Integration", "RealmOfInk.Geometry", "RealmOfInk.Spatial"],
   "includePlatforms": ["Editor"]
 }

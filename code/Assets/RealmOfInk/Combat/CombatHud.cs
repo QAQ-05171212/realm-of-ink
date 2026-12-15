@@ -108,7 +108,7 @@ namespace RealmOfInk.Combat
                 Label(332,h-144,616,"按住左键画直线召唤飞剑，画闭环展开结界。E 退出",20,Aqua,true);
                 foreach(Vector2 p in stroke) Panel((p.x-Screen.width/2f)/scale+640,h-p.y/scale,6,6,Aqua);
             }
-            if(f.Finished && endTime>.42f)
+            if(!ExternalSettlement && f.Finished && endTime>.42f)
             {
                 Panel(398,h*.48f,484,141,Night);
                 Label(398,h*.48f+16,484,f.HP>0?"万象归元":"试炼未竟",39,Paper,true);

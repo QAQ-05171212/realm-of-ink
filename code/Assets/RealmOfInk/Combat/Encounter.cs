@@ -66,8 +66,12 @@ namespace RealmOfInk.Combat
             Boss = boss;
         }
 
-        public static bool Touch(Vector3 a, float r, Vector3 b, float s) =>
-            (a - b).sqrMagnitude <= (r + s) * (r + s);
+        public static bool Touch(Vector3 a, float r, Vector3 b, float s)
+        {
+            // Within the 11 m arena, allow 1 μm for rounding a translated tangent point.
+            float limit=r+s+1e-6f;
+            return (a-b).sqrMagnitude<=limit*limit;
+        }
 
         public static bool Sweep(Vector3 a, Vector3 b, float r, Vector3 center, float s)
         {
@@ -265,6 +269,7 @@ namespace RealmOfInk.Combat
                         {
                             float damage = Mathf.Min(HP, Second ? 19 : 24);
                             HP -= damage;
+                            if(HP<=0) Ward = Flight = 0;
                             if (Second) Rooted = 1.1f;
                             recoil = (Player - Boss).normalized * (Second ? 2 : 8);
                             Pose(HP <= 0 ? Move.Dead : Move.Hurt);

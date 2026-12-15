@@ -21,6 +21,11 @@ namespace RealmOfInk.Spatial
         private Camera trialCamera;
         private Color garden;
 
+        // Optional host (e.g. CombatJourney) can observe the current trial and supply its own HUD.
+        public CourtyardFlow CurrentTrial => run;
+        public Transform PlayerAnchor => playerStub;
+        public bool ShowHud { get; set; } = true;
+
         public event Action<WorldKind> WorldChanged;
         public event Action<string> GateOpened;
         public WorldKind ActiveWorld { get { return run == null ? WorldKind.Reality : Convert(run.ActiveWorld); } }
@@ -106,7 +111,7 @@ namespace RealmOfInk.Spatial
 
         private void OnGUI()
         {
-            if (run == null) return;
+            if (run == null || !ShowHud) return;
             GUILayout.BeginArea(Hud, GUI.skin.box);
             GUILayout.Label("Realm of Ink | Courtyard trial");
             if (run.Complete) GUILayout.Label("Courtyard cleared.");

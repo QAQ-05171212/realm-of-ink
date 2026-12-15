@@ -3,9 +3,9 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
-| 02 绘画实体与建模 | IDrawFactory、桥梁、木纹、校园模型与模型查看已合入；运行时 C# 独立编译通过 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。下方保留 02 的 Unity 运行记录；MainGame 输入、角色过桥与战斗重开待联调 |
+| 02 绘画实体与建模 | IDrawFactory、桥梁、木纹、校园模型与模型查看已合入，运行时 C# 独立编译通过 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。下方保留 02 的 Unity 运行记录。06 已用预设桥和程序输入验证过桥、投影与战斗重开，实物鼠标待复核 |
 | 03 光照与着色 | URP Phong/Gouraud、自主阴影采样与联合场景已合入，附同模型对照图 | [运行与截图](../code/Assets/RealmOfInk/Lighting/README.md)。退化方向和光泽指数边界待修订，动态光源与统一工程回归待验证 |
-| 06 动画、物理与战斗 | [CombatLab](../code/Assets/RealmOfInk/Combat/README.md) 已完成两阶段战斗与旋转实验，模块 EditMode 11/11，Windows 独立构建解压后自动通关 | [录像、截图与数据](../demo/combat/README.md)。实测 6000.3.15f1，指定版本、MainGame 与 02 实体联调待验证。全量 EditMode 65/67，01 射线测试两例失败 |
+| 06 动画、物理与战斗 | [CombatJourney](../code/Assets/RealmOfInk/Combat/README.md) 叠加 MainGame，接入 02 实体、两阶段战斗和 BossDefeated 结算。模块 EditMode 15/15、PlayMode 2/2，解压包已通过战败、重试、胜利、重新游历、再胜 | [实录、实验数据与对照](../demo/combat/integration/README.md)。6000.3.15f1 下全量 78/80、3/4，基线 d6905d3 同样有两例射线和一例场景日志失败。指定版本待复测，默认入口未改 |
 | 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |

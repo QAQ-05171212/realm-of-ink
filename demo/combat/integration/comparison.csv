@@ -1,0 +1,10 @@
+mode,test,d6905d3,integration
+EditMode,RealmOfInk.Combat.Tests.CombatMeasurements.CollisionWindowAndThreshold,New,Passed
+EditMode,RealmOfInk.Combat.Tests.CombatMeasurements.DamageControls,New,Passed
+EditMode,RealmOfInk.Combat.Tests.CombatMeasurements.RotationPath,New,Passed
+EditMode,RealmOfInk.Combat.Tests.CombatMeasurements.StaleCommandsCannotReviveBoss,New,Passed
+EditMode,RealmOfInk.Tests.UnitySpaceTests.ProjectionAndRayMatchUnity(False),Failed,Failed
+EditMode,RealmOfInk.Tests.UnitySpaceTests.ProjectionAndRayMatchUnity(True),Failed,Failed
+PlayMode,RealmOfInk.Combat.Tests.DrawingHandoff.ProjectionCostAndReset,New,Passed
+PlayMode,RealmOfInk.Combat.Tests.DrawingHandoff.RejectionRetainsOwnershipAndMenuBlocksInput,New,Passed
+PlayMode,RealmOfInk.Tests.SceneSmokeTests.MainGameAndSpaceLabLoad,Failed,Failed
