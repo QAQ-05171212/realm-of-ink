@@ -9,7 +9,12 @@
 | 山河笔模型样件 | 本项目程序化建模，生成源位于 tools/art/brush_study.py | 独立资产验证，OBJ、MTL 和模型预览位于 demo/models |
 | 网页空间实验室 | Three.js，MIT，随网页附许可证 | 光栅化与浏览器参考相机 |
 | 康园归卷网页场景与界面 | 01 关卡集成代码生成；校园主题沿用项目庭院的砖、瓦、廊与灯具元素 | 文脉探索、两界机关、相机与结算，中文采用系统字体 |
-| 康园归卷角色和战斗 | 根据已合入 06 的 CombatRig.cs、Motion.cs 与 Encounter.cs 适配，原始提交 88e5ac3，作者 yxtcfx | 保留模块来源；网页显示和规则适配在 site/adventure-world.mjs 与 combat-adapter.mjs |
+| 康园归卷初版角色及战斗规则 | 根据已合入 06 的 CombatRig.cs、Motion.cs 与 Encounter.cs 适配，原始提交 88e5ac3，作者 yxtcfx | 战斗规则继续由 combat-adapter.mjs 适配，节点动作根据状态驱动新版外观 |
+| 康园山海建筑、异兽与角色外观 | 本项目 site/art/geometry.mjs、campus.mjs、creatures.mjs 原创生成，固定种子 1924 | 七件模型导出至 Art/Kangleyuan；位置、UV、法线、单位、哈希和三角面见 model-manifest.json |
+| 砖石、木纹、织物、琉璃、鳞甲及叶簇贴图 | 本项目 site/art/materials.mjs 原创程序化生成 | 15 张 512 × 512 PNG，包含颜色、切线空间法线及叶片透明通道 |
+| 天空、山峰、谷雾、水庭与浮动微粒 | 本项目 site/art/environment.mjs 原创几何与 Shader | 网页实时场景；环境光和渲染辅助采用 Three.js MIT 组件 |
+| 造物馆、GLB 导出与回读 | Three.js 的 OrbitControls、GLTFExporter、GLTFLoader，MIT | 许可证位于 site/public/three-license.txt；模型内容由本项目生成 |
+| 康园山海图志 | site/culture.mjs 原创撰写，引用中山大学官方建筑与校训资料及公有领域古籍 | 各条目附直接出处，建筑和异兽造型按游戏进行艺术演绎；详见 docs/art/VISUAL_UPGRADE.md |
 | 宣纸纹理 | 本项目程序化生成，生成源位于 code/Assets/RealmOfInk/NPR/Scripts/Editor/XuanPaperGenerator.cs | InkWash 材质纸纹，资产位于 NPR/Textures/XuanPaper_Seamless.asset |
 
 山河笔样件以米为单位，笔尖端面位于本地 Y = 0，端面中心沿 X 偏移 0.004 m，笔杆沿 +Y。默认高度 0.741 m，32 个周向分段，共 866 个顶点、1,728 个三角面及五种材质。OBJ 检查覆盖面索引、UV 范围、单位法线、封闭边与一致绕序，重复导出字节一致。

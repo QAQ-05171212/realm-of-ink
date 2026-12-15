@@ -1,0 +1,7 @@
+{
+  "name": "RealmOfInk.Art.Editor",
+  "rootNamespace": "RealmOfInk.Art.Editor",
+  "references": ["RealmOfInk.Art"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

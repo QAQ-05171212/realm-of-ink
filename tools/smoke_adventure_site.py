@@ -10,17 +10,18 @@ from playwright.sync_api import expect, sync_playwright
 from smoke_space_site import local_site
 
 
-def run(url, browser_path, output, full):
+def run(url, browser_path, output, full, native_gpu=False, quality='performance'):
     output.mkdir(parents=True, exist_ok=True)
     errors, checks = [], []
     started_at = time.monotonic()
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=browser_path, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
-        page = browser.new_page(viewport={'width': 1440, 'height': 900}, device_scale_factor=1)
+        browser_args = ['--enable-unsafe-swiftshader'] if native_gpu else ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']
+        browser = p.chromium.launch(executable_path=browser_path, args=browser_args)
+        page = browser.new_page(viewport={'width': 1280, 'height': 800} if native_gpu else {'width': 960, 'height': 600}, device_scale_factor=1)
         page.set_default_timeout(20_000)
         page.on('pageerror', lambda e: (errors.append(str(e)), print('Page error:', str(e), flush=True)))
         page.on('console', lambda m: (errors.append(m.text), print('Console error:', m.text, flush=True)) if m.type == 'error' else None)
-        response = page.goto(urljoin(url, 'adventure.html'), wait_until='domcontentloaded')
+        response = page.goto(urljoin(url, 'adventure.html?quality='+quality), wait_until='domcontentloaded')
         assert response and response.ok
         expect(page.locator('#journey')).to_have_attribute('data-ready', 'true', timeout=40_000)
         page.screenshot(path=output / 'cover.png')
@@ -218,7 +219,7 @@ def run(url, browser_path, output, full):
         final = snapshot()
         browser.close()
     assert not errors, errors
-    report = {'checks': checks, 'errors': errors, 'fullJourney': full, 'wallSeconds': time.monotonic()-started_at, 'final': final}
+    report = {'checks': checks, 'errors': errors, 'fullJourney': full, 'wallSeconds': time.monotonic()-started_at, 'quality': quality, 'nativeGpuRequested': native_gpu, 'final': final}
     (output / 'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps({'passed': len(checks), 'errors': errors, 'fullJourney': full}, ensure_ascii=False), flush=True)
 
@@ -231,9 +232,11 @@ if __name__ == '__main__':
     parser.add_argument('--browser')
     parser.add_argument('--output', type=Path, default=Path('artifacts/adventure'))
     parser.add_argument('--full', action='store_true')
+    parser.add_argument('--native-gpu', action='store_true')
+    parser.add_argument('--quality', choices=['performance','balanced','cinematic'], default='performance')
     args = parser.parse_args()
     if args.dist:
         with local_site(args.dist.resolve()) as url:
-            run(url, args.browser, args.output, args.full)
+            run(url, args.browser, args.output, args.full, args.native_gpu, args.quality)
     else:
-        run(args.url, args.browser, args.output, args.full)
+        run(args.url, args.browser, args.output, args.full, args.native_gpu, args.quality)

@@ -3,7 +3,7 @@
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
-| 02 绘画实体与建模 | IDrawFactory、桥梁、木纹、校园模型与模型查看已合入，运行时 C# 独立编译通过 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。下方保留 02 的 Unity 运行记录。06 已用预设桥和程序输入验证过桥、投影与战斗重开，实物鼠标待复核 |
+| 02 绘画实体与建模 | IDrawFactory、手绘桥、木纹、校园模型与模型查看已合入 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。最新 CombatJourney 复用 MainGame 的手绘桥；指定版本 macOS 自动与组员手测记录见下方，Windows 独立构建待回归 |
 | 03 光照与着色 | URP Phong/Gouraud、自主阴影采样与联合场景已合入，附同模型对照图 | [运行与截图](../code/Assets/RealmOfInk/Lighting/README.md)。退化方向和光泽指数边界待修订，动态光源与统一工程回归待验证 |
 | 06 动画、物理与战斗 | [CombatJourney](../code/Assets/RealmOfInk/Combat/README.md) 叠加 MainGame，接入 02 实体、两阶段战斗和 BossDefeated 结算。模块 EditMode 15/15、PlayMode 2/2，解压包已通过战败、重试、胜利、重新游历、再胜 | [实录、实验数据与对照](../demo/combat/integration/README.md)。6000.3.15f1 下全量 78/80、3/4，基线 d6905d3 同样有两例射线和一例场景日志失败。指定版本待复测，默认入口未改 |
 | 空间数学与流程 | Windows 独立回归通过 54 项，新增像素视口边界舍入检查 | [测试报告](VERIFICATION.md)，Unity 参考对照按指定编辑器版本复测 |
@@ -11,27 +11,28 @@
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
 | 水墨与世界过渡 | 04 RenderGraph 已接入 MainGame，保留现实材质并修正水墨纹理绑定、alpha 与描边步长 | 18 项 GPU 数学检查及四组 HLSL 独立编译通过；补充三项 Unity EditMode 测试，指定版本下场景、光照与阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，02 已提供 GeometryLab 导入与查看记录 |
-| 网页连续关卡 | 《康园归卷》五章流程已构建，Chrome 键鼠通关回归通过 | 文脉、铜印、两界回廊、透视/正交观测，接入 06 两阶段战斗；实际检查读档、战败重试、结算、重玩和手机布局，共 10 项。见[试玩入口](https://yytbit.github.io/realm-of-ink/adventure.html)与[验证记录](VERIFICATION.md) |
-| 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/) |
+| 康园山海网页关卡 | 七件原创模型、园林环境、八篇图志、两界画面、三档画质与留影已接入 | 新版 Chrome 均衡画质实际键鼠通关回归 10 项通过；造物馆、GLB 回读、图志与画质分别验证。见[试玩](https://yytbit.github.io/realm-of-ink/)与[美术验证](art/VISUAL_UPGRADE.md) |
+| 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/courtyard.html) |
+| 跨端美术资源 | 七件 OBJ、MTL、15 张 PNG、Unity 材质与展示场景工具已提交 | OBJ 索引、UV、法线与重复导出通过；Art 运行时代码独立 API 编译通过，Unity Editor 导入、材质及 04 联合效果待实测 |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
 | Unity 01 流程与相机 | 源码已接入场景生成，流程内核 6 项测试通过 | Unity 导入、相机避障和场景运行待验证 |
 | Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |
 
 | 课程功能 | 模块 | 进度 | 接入与验证 |
 |---|---|---|---|
-| Camera | 01 | 空间内核通过独立测试；交互相机待开发 | SpaceLab 与 Camera 对照 |
+| Camera | 01 | 空间内核与跟随、环绕、避障代码已实现 | 独立数学回归通过，指定版本 Unity Camera 对照与场景回归待复测 |
 | Line / Cube | 02 | 图元、Cube 平移旋转缩放与庭院灰盒已实现 | GeometryLab 两轮视图切换通过，[图元](../demo/geometry/primitives.png)与[庭院](../demo/geometry/courtyard.png) |
 | Bezier curve | 02 | 三次曲线采样与切线已实现 | ICurveSampler 已接入，IDrawFactory 已实现，主场景待联调 |
 | Transformation | 02、01 | TRS 数学通过独立测试；交互面板待开发 | Unity TRS 对照 |
-| Phong lighting | 03 | 待接入 | LightingLab |
-| Gouraud shading | 03 | 待接入 | 同模型对照 |
-| Phong shading | 03 | 待接入 | 同模型对照 |
+| Phong lighting | 03 | Shader、数学内核与联合场景已合入 | 退化输入边界及动态光源验收待完成 |
+| Gouraud shading | 03 | 同模型切换与对照素材已合入 | 指定版本 Unity 中与 05 联合回归 |
+| Phong shading | 03 | 逐片元着色与对照素材已合入 | 指定版本 Unity 中与 05 联合回归 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
 | Shadow | 05、03 | 12/15 新增直接光合成、动态遮挡物注册及联合场景生成器。运行时 C# 独立编译、网页深度与接收点验证通过 | [接入与运行](../code/Assets/RealmOfInk/Shadow/README.md)和[网页验证](VERIFICATION.md)。Unity Editor 编译、场景实测、03 与 MainGame 联调待执行 |
 | Model import | 02 | 山河笔 OBJ/MTL 已导入 | GeometryLab 4，[实体](../demo/geometry/brush.png) |
 | Mesh viewing | 02 | 运行时网格统计和叠加显示 | GeometryLab 5，[线框](../demo/geometry/wire.png)、[顶点](../demo/geometry/vertices.png)、[法线](../demo/geometry/normals.png) |
-| 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
-| 技术演示 | 全模块 | 待集成 | 独立场景与实际结果 |
+| 完整关卡 | 全模块 | CombatJourney 已接通手绘桥、双世界与战斗；网页五章流程通过键鼠回归 | Unity Windows 独立构建与指定版本全量回归待执行 |
+| 技术演示 | 全模块 | 各模块已有独立场景，网页造物馆及空间、阴影实验室可运行 | Unity 指定版本逐项验收与最终演示材料待整理 |
 | 发布构建 | 全模块 | 待验证 | Windows、WebGL 与课程包 |
 
 功能进度以对应源码、测试报告和运行结果更新。独立 C# 回归、Unity 测试、集成场景与发布构建分别记录。

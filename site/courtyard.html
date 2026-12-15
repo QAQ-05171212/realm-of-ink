@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#142c24">
+  <meta name="description" content="山河入墨，循着中大康乐园的中轴步入庭院，启动机关，打开通往画境的路径。">
+  <link rel="icon" href="data:,">
+  <title>山河入墨 · 墨起康园</title>
+</head>
+<body>
+  <main id="game" data-ready="false" data-stage="menu">
+    <canvas id="courtyard" aria-label="康乐园庭院 3D 主场景"></canvas>
+    <span id="seal-label" class="world-label" hidden>榫卯机关</span>
+    <section class="veil" id="intro" aria-labelledby="title">
+      <div class="cover">
+        <p class="kicker">中山大学 · 康乐园</p>
+        <h1 id="title">山河入墨</h1>
+        <p class="episode">墨起康园</p>
+        <p class="story">循着康乐园的记忆，寻回散落的文脉。<br>往返两界，解开机关，赴一场红棉试炼。</p>
+        <a class="primary journey-start" href="./adventure.html">开启康园归卷</a>
+        <button id="start" class="secondary" type="button" disabled>进入庭院</button>
+        <p id="loading" role="status">正在载入庭院</p>
+        <a class="secondary" href="./space-lab.html">空间实验室</a>
+        <a class="secondary" href="./shadow-lab.html">光影实验室</a>
+      </div>
+    </section>
+    <div id="hud" hidden>
+      <section class="mission" aria-label="关卡目标">
+        <p class="kicker">墨起康园</p>
+        <p id="objective" role="status"></p>
+        <p id="world-state">现实庭院</p>
+      </section>
+      <div class="action-row">
+        <button id="act" type="button"><kbd>E</kbd> 机关</button>
+        <button id="shift" type="button"><kbd>R</kbd> 切换世界</button>
+        <button id="reset" type="button">重玩</button>
+      </div>
+      <p class="keys">WASD 移动　/　拖动环绕　/　滚轮缩放</p>
+      <div class="move-pad" aria-label="移动">
+        <button data-key="w" type="button" aria-label="前进">↑</button>
+        <button data-key="a" type="button" aria-label="左移">←</button>
+        <button data-key="s" type="button" aria-label="后退">↓</button>
+        <button data-key="d" type="button" aria-label="右移">→</button>
+      </div>
+    </div>
+    <section class="veil" id="finish" hidden aria-labelledby="result">
+      <div class="cover">
+        <p class="kicker">墨起康园</p>
+        <h2 id="result">穿过庭院</h2>
+        <p class="story">榫卯归位，百年康园的钟声再次响起。</p>
+        <button id="replay" class="primary" type="button">再次入园</button>
+        <a class="secondary" href="./space-lab.html">空间实验室</a>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/courtyard.mjs"></script>
+</body>
+</html>

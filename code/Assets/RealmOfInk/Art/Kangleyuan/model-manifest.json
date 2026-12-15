@@ -1,0 +1,171 @@
+{
+  "generator": "site/art/export-models.mjs",
+  "units": "meters",
+  "up": "Y",
+  "decimalPlaces": 6,
+  "seed": 1924,
+  "textureSource": "site/art/materials.mjs",
+  "models": [
+    {
+      "name": "HuaishiHall",
+      "vertices": 56939,
+      "triangles": 57105,
+      "meshes": 6,
+      "instances": 6,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -15.369999885559082,
+          0,
+          -6.449999809265137
+        ],
+        "max": [
+          15.369999885559082,
+          14.164999961853027,
+          5.699999809265137
+        ]
+      },
+      "file": "HuaishiHall.obj",
+      "sha256": "b1b3bf1f2a64a41a341c1ead2d85ad71ec2c9f6c1d9c0080ad0acc9ff6f03703",
+      "bytes": 6980323
+    },
+    {
+      "name": "Yinglong",
+      "vertices": 42130,
+      "triangles": 50658,
+      "meshes": 7,
+      "instances": 7,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -14.041374206542969,
+          -0.865497350692749,
+          -5.027642250061035
+        ],
+        "max": [
+          12.59621810913086,
+          9.164632797241211,
+          7.322919845581055
+        ]
+      },
+      "file": "Yinglong.obj",
+      "sha256": "7cbfb3c147965e680d9dcbeb71041d8623e965f81f935064ae71bcf9b7440466",
+      "bytes": 5868663
+    },
+    {
+      "name": "Wenyao",
+      "vertices": 3975,
+      "triangles": 3146,
+      "meshes": 5,
+      "instances": 5,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -2.377321243286133,
+          -0.3400000035762787,
+          -1.4025628566741943
+        ],
+        "max": [
+          2.3737802505493164,
+          0.4139006435871124,
+          1.1399999856948853
+        ]
+      },
+      "file": "Wenyao.obj",
+      "sha256": "51bc7c191414533f1043f4c5395169dc02f2cdb44d901123ad9b05ea28d16852",
+      "bytes": 412034
+    },
+    {
+      "name": "Banyan_1924",
+      "vertices": 5248,
+      "triangles": 6662,
+      "meshes": 4,
+      "instances": 4,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -6.25266170501709,
+          -0.04489761218428612,
+          -6.355652809143066
+        ],
+        "max": [
+          5.594876766204834,
+          8.702387809753418,
+          6.236276149749756
+        ]
+      },
+      "file": "Banyan.obj",
+      "sha256": "30808df583a7cbb311bc0758b1fe57a2b8ec99bcb0c0567f0fbb6789dfcc27b2",
+      "bytes": 694300
+    },
+    {
+      "name": "GardenPavilion",
+      "vertices": 4696,
+      "triangles": 7172,
+      "meshes": 5,
+      "instances": 5,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -3.5846526622772217,
+          -3.5762786065873797e-9,
+          -3.5846526622772217
+        ],
+        "max": [
+          3.5846526622772217,
+          6.730000019073486,
+          3.5846526622772217
+        ]
+      },
+      "file": "Pavilion.obj",
+      "sha256": "8c9f9b544d890421709e6bfb4fefa89cca3ed3dfc313262320759b96b80f4802",
+      "bytes": 648191
+    },
+    {
+      "name": "KangleyuanScholar",
+      "vertices": 9703,
+      "triangles": 16261,
+      "meshes": 9,
+      "instances": 9,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -0.4959999918937683,
+          0.014999999664723873,
+          -0.6196628212928772
+        ],
+        "max": [
+          0.4959999918937683,
+          2.1040000915527344,
+          1.4850000143051147
+        ]
+      },
+      "file": "Scholar.obj",
+      "sha256": "51335ce33d5dabe1cba3f447323614fbf39e612c863acfabd580f36079ce7bb0",
+      "bytes": 1417172
+    },
+    {
+      "name": "KapokGuardian",
+      "vertices": 19919,
+      "triangles": 19488,
+      "meshes": 8,
+      "instances": 8,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -1.6857200860977173,
+          0.05999999865889549,
+          -2.073978900909424
+        ],
+        "max": [
+          1.7378612756729126,
+          3.439547300338745,
+          2.2300000190734863
+        ]
+      },
+      "file": "Guardian.obj",
+      "sha256": "d815149bd63b94c476caec22ed95aa2ae66585a5845a32ab525b8063a79218e4",
+      "bytes": 2401924
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "checks": [
+    "Actual movement and reachable page interaction",
+    "Reload and Continue preserve legitimately collected progress",
+    "Three world-specific pages; incorrect ritual rejected; correct order opens first gate",
+    "Traverse the two-world maze and light both realm-dependent lanterns",
+    "01 ray picking and both projections solve the actual three-target observation puzzle",
+    "Pause freezes gameplay and elapsed time",
+    "Losing the real encounter offers retry and preserves all chapter puzzles",
+    "Physical combat inputs clear both 06 phases, unlock the exit and reach the epilogue",
+    "Replay resets the complete journey",
+    "390 px viewport fits the HUD and exposes touch movement controls"
+  ],
+  "errors": [],
+  "fullJourney": true,
+  "wallSeconds": 135.6343609999749,
+  "quality": "performance",
+  "nativeGpuRequested": false,
+  "final": {
+    "x": 0,
+    "z": -8,
+    "yaw": 0,
+    "ink": false,
+    "transition": null,
+    "chapter": 1,
+    "collected": [],
+    "lamps": [],
+    "ritual": false,
+    "calibrated": false,
+    "observing": false,
+    "alignment": 0,
+    "projection": "perspective",
+    "won": false,
+    "elapsed": 0.9030999999999911,
+    "losses": 0,
+    "fight": null
+  }
+}
