@@ -101,21 +101,22 @@ function character(scene,guardian,materials) {
 }
 
 export function buildWorld(scene){
-  const mats={},batches=new Map();
+  const mats={},batches=new Map(),cameraObstacles=[],labels=[];
   for(const [name,color] of Object.entries(palettes))mats[name]=new T.MeshStandardMaterial({color,roughness:name==='gold'?.35:.82,metalness:name==='gold'?.5:0});
   mats.brick.map=masonry(12);mats.stone.map=masonry(2);
   const cube=new T.BoxGeometry(1,1,1);
-  function staticMesh(geometry,material,x,y,z,sx=1,sy=1,sz=1,angle=0){
+  function staticMesh(geometry,material,x,y,z,sx=1,sy=1,sz=1,angle=0,cameraSolid=false){
     const g=geometry.index?geometry.toNonIndexed():geometry.clone();g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(x,y,z),q(0,angle),new T.Vector3(sx,sy,sz)));
     if(!batches.has(material))batches.set(material,[]);batches.get(material).push(g);
+    if(cameraSolid){const proxy=new T.Mesh(geometry,material);proxy.position.set(x,y,z);proxy.quaternion.copy(q(0,angle));proxy.scale.set(sx,sy,sz);proxy.updateMatrixWorld();cameraObstacles.push(proxy);}
   }
-  const box=(m,x,y,z,w,h,d,angle=0)=>staticMesh(cube,m,x,y,z,w,h,d,angle);
+  const box=(m,x,y,z,w,h,d,angle=0)=>staticMesh(cube,m,x,y,z,w,h,d,angle,(h>=1&&w>.4&&d>.35)||(y>2.8&&w>3&&d>1));
   const lamps=[];
   function tag(text,color='#ffe5af'){
     const c=document.createElement('canvas');c.width=256;c.height=128;const ctx=c.getContext('2d');
     ctx.font='54px STKaiti,KaiTi,serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='#000';ctx.shadowBlur=8;ctx.fillStyle=color;ctx.fillText(text,128,65);
     const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;
-    const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false,toneMapped:false}));sprite.scale.set(2.3,1.15,1);return sprite;
+    const sprite=new T.Sprite(new T.SpriteMaterial({map:texture,depthWrite:false,toneMapped:false,transparent:true}));sprite.scale.set(2.3,1.15,1);labels.push(sprite);return sprite;
   }
   function light(x,z){
     box(mats.stone,x,.28,z,.5,.55,.5);box(mats.dark,x,.9,z,.18,.8,.18);
@@ -144,7 +145,7 @@ export function buildWorld(scene){
     for(const side of [-1,1]){
       box(mats.brick,side*5.6,1.4,z,6.8,2.8,.6);box(mats.stone,side*2.1,1.5,z,.55,3,.72);
       box(mats.gold,side*2.1,2.95,z,.72,.12,.86);
-      const door=new T.Mesh(cube,mats.jade);door.position.set(side*.97,1.25,z);door.scale.set(1.92,2.5,.3);door.castShadow=door.receiveShadow=true;scene.add(door);row.push(door);
+      const door=new T.Mesh(cube,mats.jade);door.position.set(side*.97,1.25,z);door.scale.set(1.92,2.5,.3);door.castShadow=door.receiveShadow=true;scene.add(door);row.push(door);cameraObstacles.push(door);
     }
     box(mats.jade,0,3.16,z,5.5,.4,1.5);box(mats.gold,0,3.4,z,4.9,.08,1);
     const sign=tag(z===12?'学 · 思 · 行':z===38?'两界回廊':'红棉试炼');sign.position.set(0,3.9,z);scene.add(sign);
@@ -165,7 +166,7 @@ export function buildWorld(scene){
   const inscription=tag('万象归元');inscription.position.set(0,4.7,78.5);scene.add(inscription);
   const walls=obstacles.map(b=>{
     const material=new T.MeshStandardMaterial({color:b.ink?0x3d8591:0xb46c49,roughness:.55});
-    const m=new T.Mesh(cube,material);m.position.set((b.x0+b.x1)/2,1.45,(b.z0+b.z1)/2);m.scale.set(b.x1-b.x0,2.9,b.z1-b.z0);m.castShadow=m.receiveShadow=true;scene.add(m);return m;
+    const m=new T.Mesh(cube,material);m.position.set((b.x0+b.x1)/2,1.45,(b.z0+b.z1)/2);m.scale.set(b.x1-b.x0,2.9,b.z1-b.z0);m.castShadow=m.receiveShadow=true;scene.add(m);cameraObstacles.push(m);return m;
   });
   const tokens=[];
   for(const p of [...pages,...lanterns,...relics]){
@@ -200,7 +201,8 @@ export function buildWorld(scene){
   boss.root.position.set(0,0,ARENA_Z+4);boss.root.rotation.y=Math.PI;
   const day=new T.Color(0xffe6bd),night=new T.Color(0x183a55),temp=new T.Color();
   let previousBlend=-1;
-  return {hero,boss,marks:observatory.flatMap(p=>[p.mesh,p.orb]),update(s,dt,time,walking,facing){
+  const labelPosition=new T.Vector3();
+  return {hero,boss,cameraObstacles,marks:observatory.flatMap(p=>[p.mesh,p.orb]),update(s,dt,time,walking,facing,cameraPosition){
     const ink=blend(s),opened=gates(s);
     if(ink!==previousBlend){
       previousBlend=ink;scene.background.copy(day).lerp(night,ink);scene.fog.color.copy(scene.background);
@@ -231,5 +233,6 @@ export function buildWorld(scene){
     sword.visible=Boolean(fight&&fight.flight>0);
     if(sword.visible){sword.position.set(fight.sword.x,1.1,ARENA_Z+fight.sword.z);sword.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(fight.velocity.x,0,fight.velocity.z).normalize());}
     portal.visible=s.bossDefeated;portal.rotation.z=time*.17;
+    for(const label of labels)label.material.opacity=T.MathUtils.smoothstep(label.getWorldPosition(labelPosition).distanceTo(cameraPosition),2,4.3);
   }};
 }

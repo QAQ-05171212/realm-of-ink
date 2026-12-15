@@ -116,7 +116,7 @@ function boot(){
   const world=buildWorld(scene);
   const perspective=new T.PerspectiveCamera(53,1,.12,150),orthographic=new T.OrthographicCamera(-6,6,6,-6,.12,150);
   let camera=perspective,shadowTime=-1,lastHP=100,lastChapter=1;
-  const aim=new T.Vector3(),destination=new T.Vector3(),raycaster=new T.Raycaster();
+  const aim=new T.Vector3(),destination=new T.Vector3(),cameraOffset=new T.Vector3(),cameraHit=new T.Vector3(),cameraBox=new T.Box3(),raycaster=new T.Raycaster(),cameraRay=new T.Raycaster();
   const map=get('mini-map'),ctx=map.getContext('2d');
   function resize(){
     const w=app.clientWidth,h=Math.max(1,app.clientHeight),aspect=w/h;
@@ -133,6 +133,19 @@ function boot(){
       const horizontal=cameraDistance*Math.cos(pitch);
       destination.set(state.x-Math.sin(yaw)*horizontal,1.15+cameraDistance*Math.sin(pitch),state.z-Math.cos(yaw)*horizontal);
       camera.position.lerp(destination,dt>=1?1:1-Math.exp(-10*dt));
+      cameraOffset.copy(camera.position).sub(aim);
+      const distance=cameraOffset.length();
+      if(distance>.01){
+        scene.updateMatrixWorld();cameraRay.set(aim,cameraOffset.divideScalar(distance));
+        let clear=distance;
+        for(const solid of world.cameraObstacles){
+          if(!solid.visible)continue;
+          if(!solid.geometry.boundingBox)solid.geometry.computeBoundingBox();
+          cameraBox.copy(solid.geometry.boundingBox).applyMatrix4(solid.matrixWorld).expandByScalar(.45);
+          if(cameraRay.ray.intersectBox(cameraBox,cameraHit))clear=Math.min(clear,Math.max(.4,cameraHit.distanceTo(aim)-.22));
+        }
+        camera.position.copy(aim).addScaledVector(cameraOffset,clear);
+      }
     }
     camera.lookAt(aim);camera.updateMatrixWorld();
   }
@@ -227,7 +240,7 @@ function boot(){
       ],'第五章 · 康园归卷');}
       if(now-lastSave>4000){checkpoint();lastSave=now;}
     }
-    updateCamera(started?dt:1);world.update(state,dt,now/1000,walking,facing);
+    updateCamera(started?dt:1);world.update(state,dt,now/1000,walking,facing,camera.position);
     sun.position.set(state.x-9,20,state.z-9);sun.target.position.set(state.x,0,state.z);sun.intensity=state.ink?1.35:2.3;
     if(now-shadowTime>90){renderer.shadowMap.needsUpdate=true;shadowTime=now;}
     ui(now);renderer.render(scene,camera);requestAnimationFrame(frame);

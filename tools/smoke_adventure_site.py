@@ -124,6 +124,7 @@ def run(url, browser_path, output, full):
         walk(0, 44)
         page.keyboard.press('e')
         assert snapshot()['observing']
+        expect(page.locator('#journey')).to_have_attribute('data-state', 'observing')
         checks.append('Traverse the two-world maze and light both realm-dependent lanterns')
         print(checks[-1], flush=True)
 
@@ -137,14 +138,14 @@ def run(url, browser_path, output, full):
         hit('sky')
         assert snapshot()['alignment'] == 1
         page.keyboard.press('p')
-        page.wait_for_timeout(150)
+        expect(page.locator('#projection-button')).to_have_text('P 切为透视')
         assert snapshot()['projection'] == 'orthographic'
         hit('earth')
         assert snapshot()['alignment'] == 2
         page.keyboard.press('p')
-        page.wait_for_timeout(150)
+        expect(page.locator('#projection-button')).to_have_text('P 切为正交')
         hit('human')
-        assert snapshot()['calibrated'] and snapshot()['chapter'] == 4
+        assert snapshot()['calibrated'] and snapshot()['chapter'] == 4, snapshot()
         checks.append('01 ray picking and both projections solve the actual three-target observation puzzle')
         print(checks[-1], flush=True)
         page.screenshot(path=output / 'observation.png')
