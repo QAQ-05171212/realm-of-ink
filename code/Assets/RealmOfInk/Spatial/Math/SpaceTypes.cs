@@ -19,8 +19,12 @@ namespace RealmOfInk.Space
 
         public bool Contains(Vector2 pixel)
         {
+            // Unity converts pixelRect through a normalized rect. Accept the
+            // resulting subpixel roundoff at an otherwise exact screen edge.
+            const float tolerance = 0.001f;
             return SpaceMath.Finite(pixel.X) && SpaceMath.Finite(pixel.Y) &&
-                pixel.X >= X && pixel.Y >= Y && pixel.X <= X + Width && pixel.Y <= Y + Height;
+                pixel.X >= X-tolerance && pixel.Y >= Y-tolerance &&
+                pixel.X <= X+Width+tolerance && pixel.Y <= Y+Height+tolerance;
         }
 
         public bool IsValid { get { return Width > 0 && Height > 0; } }

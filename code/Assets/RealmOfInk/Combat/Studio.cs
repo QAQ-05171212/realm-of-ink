@@ -107,11 +107,13 @@ namespace RealmOfInk.Combat
                 Part(pivot,i%2==0?"526771":"344B58",0,height*.5f-6,distance,14,height,12,7,.16f,rng.Next(-19,19));
                 if(i%8==3 || i%8==5)
                 {
-                    Part(pivot,Dark,0,2.5f,15,.86f,6,1,7,.5f,10);
+                    // Keep the canopy outside the maximum third-person camera orbit.
+                    var tree=Joint(pivot,"Kapok",0,0,6);
+                    Part(tree,Dark,0,2.5f,15,.86f,6,1,7,.5f,10);
                     for(int k=-2;k<=2;k++)
                     {
-                        Part(pivot,Dark,k*.6f,4.1f,15,.38f,3.9f,.42f,6,.6f,-k*25);
-                        Part(pivot,k%2==0?Red:"A52B2A",k*1.5f,6-Mathf.Abs(k)*.72f,15,3.8f,2.2f,4,7,.59f,k*12);
+                        Part(tree,Dark,k*.6f,4.1f,15,.38f,3.9f,.42f,6,.6f,-k*25);
+                        Part(tree,k%2==0?Red:"A52B2A",k*1.5f,6-Mathf.Abs(k)*.72f,15,3.8f,2.2f,4,7,.59f,k*12);
                     }
                 }
                 for(int k=0;k<3;k++)
@@ -121,6 +123,7 @@ namespace RealmOfInk.Combat
             {
                 var gate=Joint(parent,"Gate");
                 gate.localRotation=Quaternion.Euler(0,i*90,0);
+                gate.localPosition=gate.localRotation*Vector3.forward*5;
                 for(int side=-1;side<=1;side+=2)
                 {
                     Part(gate,"962D26",side*3,2.96f,14,.62f,6,.62f,8);

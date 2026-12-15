@@ -1,0 +1,36 @@
+Initialize engine version: 6000.3.15f1 (c1aa84e375f6)
+Forcing GfxDevice: Direct3D 11
+Renderer: Intel(R) Iris(R) Xe Graphics (ID=0xa7a0)
+Journey Loading
+Journey Courtyard
+Realm of Ink: MainGame ready.
+Journey gate courtyard-gate
+Journey exit bridgePeak=0.930 playerY=0.110
+Journey Battle
+Journey Defeat
+Journey Battle
+Journey bound Sword step=22
+Journey bound Shield step=30
+Journey bound Shield step=176
+Journey bound Sword step=498
+Journey bound Sword step=511
+Journey bound Sword step=521
+BossDefeated kapok-court step=527
+Journey Cleared
+Journey settlement id=kapok-court wins=1 attempts=2 steps=528 strokes=2 bound=6 hurts=0
+Journey Loading
+Journey Courtyard
+Realm of Ink: MainGame ready.
+Journey gate courtyard-gate
+Journey exit bridgePeak=0.930 playerY=0.110
+Journey Battle
+Journey bound Sword step=22
+Journey bound Shield step=30
+Journey bound Shield step=176
+Journey bound Sword step=498
+Journey bound Sword step=511
+Journey bound Sword step=521
+BossDefeated kapok-court step=527
+Journey Cleared
+Journey settlement id=kapok-court wins=1 attempts=1 steps=528 strokes=2 bound=6 hurts=0
+Journey smoke PASS: defeat, retry, victory, restart, victory

@@ -15,6 +15,8 @@ namespace RealmOfInk.Tests
             foreach (string scene in new[] {"MainGame","SpaceLab"})
             {
                 Assert.That(Application.CanStreamedLevelBeLoaded(scene),Is.True,"Run ProjectBootstrap.CreateMissing first.");
+                if (scene == "MainGame")
+                    LogAssert.Expect(LogType.Log, "Realm of Ink: MainGame ready.");
                 yield return SceneManager.LoadSceneAsync(scene);
                 Assert.That(Camera.main,Is.Not.Null);
                 Assert.That(GameObject.Find("Ground"),Is.Not.Null);

@@ -1,0 +1,4 @@
+response,hits,hp,energy,ink,pose
+idle,1,76.0,100.00,100.00,Hurt
+dodge,0,100.0,76.00,100.00,Dodge
+ward,0,100.0,100.00,71.20,Idle

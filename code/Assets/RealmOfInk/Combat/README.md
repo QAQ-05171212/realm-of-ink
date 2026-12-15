@@ -4,7 +4,13 @@
 
 ![红棉试炼实机画面](../../../../demo/combat/court.jpg)
 
-## 快速运行
+## 先运行集成版
+
+打开 [CombatJourney.unity](CombatJourney.unity) 作为唯一初始场景，点击 Play 后按 **B**，可从庭院一路演示到结算。手动模式下按 W 过桥，靠近金印按 E，按 R 开门后走到青色圆台。战斗操作见下表。胜负画面可按回车返回庭院，或按 T 直接重试战斗。
+
+[集成验证与操作说明](../../../../demo/combat/integration/README.md) · [战斗到结算实录](../../../../demo/combat/integration/CombatJourney.mp4) · [离线演示页](../../../../demo/combat/integration/index.html)
+
+## 单独运行 CombatLab
 
 1. 用 Unity Hub 打开仓库的 `code/`。仓库指定 Unity 6000.0.65f1、URP 17.0.4，保留旧版 Input Manager。实测版本差异见下文。
 2. 打开 `Assets/RealmOfInk/Combat/CombatLab.unity`，点击 Play，聚焦 Game 窗口。模型、关节、场地和界面在运行时生成。无需修改 MainGame 或 Build Settings。
@@ -33,7 +39,8 @@
 
 - 01 可订阅 `ICombatEvents.BossDefeated`，默认标识 `kapok-court`，每次胜利一次。失败不会触发。取 `guardian` 的 `ILockTarget.WorldPosition` 和 `IsAvailable`，通过 `IDebugModule.SetVisible` 切换碰撞圈。战斗数据在 `Fight`，`Fight.Damaged` 参数为目标是否为 Boss、实际扣血、元素。重开会替换 Fight，跨局订阅通关请挂在 CombatLab 上。
 - 02 生成 Sword/Shield 后可调用 `BindDrawing(DrawEntity)`。成功时由 06 接管 Root 的移动与销毁并关闭传入的碰撞体，使用统一判定。失败时仍由调用者持有。桥梁不由此处接管。
-- MainGame 尚未接线。独立相机、笔画识别、输入和 HUD 都属于试验场。主关卡可复用 `Encounter.Tick(Command)` 和两个 Prefab，通过 01 的相机及输入驱动。实例化 Prefab 后需调用一次 `Build(Studio)`，然后逐帧调用 `Animate`，销毁时释放 Studio。实验场以一米为单位，根节点须保持单位缩放。
+- [CombatJourney](Integration/CombatJourney.cs) 叠加加载 MainGame，读取 01 的庭院状态和角色锚点，收到开门事件且抵达出口才启用战斗。用 02 庭院与预设三点桥，逐帧沿桥面碰撞网格采高。庭院和战斗分时使用各自相机。直接打开 MainGame 保留原流程。
+- 集成版的 `SubmitStroke` 交给 01 投影和 02 工厂，成功后通过 `BindDrawing` 接管实体。结算由宿主订阅通关事件，检查关卡、阶段和死亡状态后显示统计并转发 `Cleared`。手动复用角色时先调用一次 `Build(Studio)`，逐帧调用 `Animate`，销毁时释放 Studio。根节点保持单位缩放。
 
 ## 测试与构建
 
@@ -46,6 +53,15 @@ $project = (Resolve-Path code).Path
 & "$project/Build/CombatLab.exe" -combatSmoke -logFile "$PWD/combat-smoke.log" | Out-Host
 ```
 
-Windows 构建只包含 CombatLab。普通双击进入手动模式，`-combatSmoke` 使用与 B 键相同的输入，胜利退出码 0，失败退出码 1。菜单 **Realm of Ink / Combat / Create missing lab assets** 只补缺失资源。
+上述命令只构建 CombatLab。普通双击进入手动模式，`-combatSmoke` 使用与 B 键相同的输入，胜利退出码 0，失败退出码 1。菜单 **Realm of Ink / Combat / Create missing lab assets** 只补缺失资源。
+
+以下命令单独构建集成版，包含 CombatJourney 和 MainGame，不改项目默认场景列表。
+
+```powershell
+$project = (Resolve-Path code).Path
+& $env:UNITY_EDITOR -batchmode -projectPath $project -runTests -testPlatform PlayMode -assemblyNames RealmOfInk.Combat.PlayMode -testResults "$PWD/journey-play.xml" -logFile "$PWD/journey-play.log" | Out-Host
+& $env:UNITY_EDITOR -batchmode -quit -projectPath $project -buildTarget Win64 -executeMethod RealmOfInk.Combat.Editor.JourneyAssets.Windows -logFile "$PWD/journey-build.log" | Out-Host
+& "$project/JourneyBuild/CombatJourney.exe" -journeySmoke -screen-width 1280 -screen-height 720 -screen-fullscreen 0 -force-d3d11 -logFile "$PWD/journey-smoke.log" | Out-Host
+```
 
 本机在工程副本中用 Unity 6000.3.15f1、URP 17.3.0、Test Framework 1.6.0 验证。没有提交副本的版本升级、共享设置、包锁或其他模块的资源。仓库指定版本仍需团队复测。
