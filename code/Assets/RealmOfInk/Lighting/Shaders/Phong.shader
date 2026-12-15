@@ -1,10 +1,10 @@
 Shader "RealmOfInk/Phong"
 {
     // Self-authored Blinn-Phong reflection model (module 03). Computes ambient,
-    // diffuse and specular manually; does not use the engine's lighting.
-    // _LightDir/_LightColor/_AmbientColor are global shader properties written by
-    // PhongLightController. _GOURAUD switches between per-vertex (Gouraud) and
-    // per-pixel (Phong shading) evaluation.
+    // diffuse and specular manually from our own light uniforms; does not use the
+    // engine's lighting. _LightDir/_LightColor/_AmbientColor are global shader
+    // properties written by PhongLightController. _GOURAUD switches between
+    // per-vertex (Gouraud) and per-pixel (Phong shading) evaluation.
     Properties
     {
         _BaseColor ("Base Color", Color) = (0.72, 0.72, 0.75, 1)
@@ -13,39 +13,48 @@ Shader "RealmOfInk/Phong"
     }
     SubShader
     {
-        Tags { "RenderType"="Opaque" }
-        LOD 200
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" }
 
         Pass
         {
-            CGPROGRAM
+            Name "UniversalForward"
+            Tags { "LightMode"="UniversalForward" }
+
+            HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile __ _GOURAUD
-            #include "UnityCG.cginc"
 
-            struct appdata
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            struct Attributes
             {
-                float4 vertex : POSITION;
-                float3 normal : NORMAL;
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
             };
 
-            struct v2f
+            struct Varyings
             {
-                float4 pos : SV_POSITION;
-                float3 worldNormal : TEXCOORD0;
-                float3 worldPos : TEXCOORD1;
+                float4 positionCS : SV_POSITION;
+                float3 normalWS : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
                 #ifdef _GOURAUD
                 float3 vertexLight : TEXCOORD2;
                 #endif
             };
 
-            float4 _BaseColor;
-            float4 _SpecularColor;
-            float _Shininess;
-            float4 _LightDir;     // global: direction FROM surface TO light
-            float4 _LightColor;   // global: light color (premultiplied intensity)
-            float4 _AmbientColor; // global: ambient term
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseColor;
+                float4 _SpecularColor;
+                float _Shininess;
+            CBUFFER_END
+
+            // Global light uniforms written by PhongLightController via
+            // Shader.SetGlobal*. Shared across materials, so they stay outside
+            // UnityPerMaterial.
+            float4 _LightDir;     // direction FROM surface TO light
+            float4 _LightColor;   // light color (premultiplied intensity)
+            float4 _AmbientColor; // ambient term
 
             float3 Evaluate(float3 normal, float3 toLight, float3 toView)
             {
@@ -65,30 +74,32 @@ Shader "RealmOfInk/Phong"
                 return _AmbientColor.rgb + _LightColor.rgb * (diffuse + specular);
             }
 
-            v2f vert (appdata v)
+            Varyings vert (Attributes IN)
             {
-                v2f o;
-                o.pos = UnityObjectToClipPos(v.vertex);
-                o.worldNormal = UnityObjectToWorldNormal(v.normal);
-                o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                Varyings OUT;
+                VertexPositionInputs posInputs = GetVertexPositionInputs(IN.positionOS.xyz);
+                VertexNormalInputs normInputs = GetVertexNormalInputs(IN.normalOS);
+                OUT.positionCS = posInputs.positionCS;
+                OUT.positionWS = posInputs.positionWS;
+                OUT.normalWS = NormalizeNormalPerVertex(normInputs.normalWS);
                 #ifdef _GOURAUD
-                float3 toView = normalize(_WorldSpaceCameraPos - o.worldPos);
-                o.vertexLight = Evaluate(o.worldNormal, _LightDir.xyz, toView);
+                float3 toView = GetWorldSpaceViewDir(OUT.positionWS);
+                OUT.vertexLight = Evaluate(OUT.normalWS, _LightDir.xyz, toView);
                 #endif
-                return o;
+                return OUT;
             }
 
-            fixed4 frag (v2f i) : SV_Target
+            half4 frag (Varyings IN) : SV_Target
             {
                 #ifdef _GOURAUD
-                return fixed4(i.vertexLight, 1);
+                return half4(IN.vertexLight, 1);
                 #else
-                float3 toView = normalize(_WorldSpaceCameraPos - i.worldPos);
-                return fixed4(Evaluate(i.worldNormal, _LightDir.xyz, toView), 1);
+                float3 nWS = NormalizeNormalPerPixel(IN.normalWS);
+                float3 toView = GetWorldSpaceViewDir(IN.positionWS);
+                return half4(Evaluate(nWS, _LightDir.xyz, toView), 1);
                 #endif
             }
-            ENDCG
+            ENDHLSL
         }
     }
-    FallBack "Diffuse"
 }
