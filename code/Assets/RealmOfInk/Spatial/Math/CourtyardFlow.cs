@@ -26,6 +26,7 @@ namespace RealmOfInk.Space
         public CourtyardWorld Target { get; private set; }
         public bool GateOpen { get { return SealActive && ActiveWorld == CourtyardWorld.Ink; } }
         public bool NearSeal { get { return Vector2.DistanceSquared(Position, Seal) <= 2.05f * 2.05f; } }
+        public Func<float, float, bool> HasFooting { get; set; }
         public event Action<CourtyardWorld> WorldChanged;
         public event Action GateOpened;
 
@@ -97,6 +98,7 @@ namespace RealmOfInk.Space
         private bool CanOccupy(Vector2 point)
         {
             if (Math.Abs(point.X) > 4.15f || point.Y < -7.3f || point.Y > 8.3f) return false;
+            if (HasFooting != null && !HasFooting(point.X, point.Y)) return false;
             return !InGate(point.Y) || (GateOpen && Math.Abs(point.X) <= 1.35f);
         }
 

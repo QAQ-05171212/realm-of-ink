@@ -9,13 +9,17 @@ namespace RealmOfInk.Spatial
 {
     public sealed class CourtyardTrialDriver : MonoBehaviour, IWorldEvents, ILevelEvents
     {
-        private static readonly Rect Hud = new Rect(16, 16, 435, 164);
+        private static Rect Hud => new Rect(10, 10, Mathf.Min(350, Screen.width - 20), 66);
+        private Font font;
+        private GUIStyle label;
+        private GUIStyle button;
         [SerializeField] private Transform playerStub;
         [SerializeField] private GameObject gateStub;
         [SerializeField] private Renderer sealStub;
         [SerializeField] private OrbitCamera rig;
         [SerializeField] private SpacePickerComponent picker;
         [SerializeField] private MonoBehaviour worldVisual;
+        private CourtyardBridge bridge;
         private CourtyardFlow run;
         private MaterialPropertyBlock sealProperties;
         private Camera trialCamera;
@@ -42,6 +46,8 @@ namespace RealmOfInk.Spatial
                 enabled = false;
                 return;
             }
+            bridge = GetComponent<CourtyardBridge>();
+            if (bridge) bridge.Initialize(rig, picker);
             trialCamera = picker.ViewCamera;
             garden = trialCamera.backgroundColor;
             sealProperties = new MaterialPropertyBlock();
@@ -51,7 +57,9 @@ namespace RealmOfInk.Spatial
 
         private void ResetTrial()
         {
+            if (bridge) bridge.ClearBridge();
             run = new CourtyardFlow();
+            if (bridge) run.HasFooting = bridge.HasFooting;
             run.WorldChanged += world => WorldChanged?.Invoke(Convert(world));
             run.GateOpened += () => GateOpened?.Invoke("courtyard-gate");
             picker.SetPlane(Vector3.zero, Vector3.up);
@@ -61,10 +69,28 @@ namespace RealmOfInk.Spatial
 
         private void Update()
         {
+            if (bridge && bridge.Drawing)
+            {
+                bridge.ReadStroke(new Rect(10, 10, Hud.width, 32));
+                if (!bridge.Drawing)
+                {
+                    sealStub.enabled = true;
+                    ApplyState();
+                }
+                return;
+            }
+            if (bridge && !run.Complete && !run.Transitioning && !CourtyardBridge.OverWater(run.Position.Y) && Input.GetKeyDown(KeyCode.B))
+            {
+                sealStub.enabled = false;
+                bridge.Begin();
+                return;
+            }
+            if (!sealStub.enabled) sealStub.enabled = true;
             if (!run.Complete) rig.ReadInput();
-            if (Input.GetKeyDown(KeyCode.E)) run.TryActivate(CourtyardFlow.Seal);
+            bool reachedBank = !bridge || run.Position.Y >= CourtyardBridge.FarBank + 0.2f;
+            if (reachedBank && Input.GetKeyDown(KeyCode.E)) run.TryActivate(CourtyardFlow.Seal);
             Vector2 pixel = Input.mousePosition;
-            if (Input.GetMouseButtonDown(0)
+            if (reachedBank && Input.GetMouseButtonDown(0)
                 && !Hud.Contains(new Vector2(pixel.x, Screen.height - pixel.y))
                 && picker.TryDrawPoint(pixel, out Vector3 hit))
                 run.TryActivate(new N.Vector2(hit.x, hit.z));
@@ -93,7 +119,8 @@ namespace RealmOfInk.Spatial
 
         private void ApplyState()
         {
-            playerStub.position = new Vector3(run.Position.X, 0.9f, run.Position.Y);
+            float surface = bridge ? bridge.Surface(run.Position.X, run.Position.Y) : 0f;
+            playerStub.position = new Vector3(run.Position.X, surface + 0.9f, run.Position.Y);
             gateStub.SetActive(!run.GateOpen);
             sealStub.GetPropertyBlock(sealProperties);
             sealProperties.SetColor("_BaseColor", run.SealActive ? new Color(0.21f, 0.53f, 0.44f) : new Color(0.94f, 0.69f, 0.31f));
@@ -104,22 +131,47 @@ namespace RealmOfInk.Spatial
             trialCamera.backgroundColor = Color.Lerp(garden, new Color(0.38f, 0.51f, 0.52f), blend);
         }
 
+        private string Objective()
+        {
+            if (run.Complete) return "庭院试炼完成！";
+            if (run.Transitioning) return "正在切换画境…";
+            if (bridge && bridge.Drawing) return bridge.Hint;
+            if (bridge && CourtyardBridge.OverWater(run.Position.Y)) return "沿木桥过河，走到对岸后可重新绘制";
+            if (bridge && !string.IsNullOrEmpty(bridge.Hint) && Time.time < bridge.HintUntil) return bridge.Hint;
+            if (bridge && !bridge.Built) return "按 B 俯视河面，画一座桥";
+            if (bridge && run.Position.Y < CourtyardBridge.NearBank) return "沿桥过河  ·  B 重新绘桥";
+            if (!run.SealActive) return "靠近金色机关，按 E 激活";
+            if (!run.GateOpen) return "按 R 进入画境，打开院门";
+            return "穿过院门，走到怀士堂前的终点";
+        }
+
         private void OnGUI()
         {
             if (run == null) return;
-            GUILayout.BeginArea(Hud, GUI.skin.box);
-            GUILayout.Label("Realm of Ink | Courtyard trial");
-            if (run.Complete) GUILayout.Label("Courtyard cleared.");
-            else if (run.Transitioning) GUILayout.Label("Changing world");
-            else if (!run.SealActive) GUILayout.Label("Approach the marker, then click it or press E.");
-            else if (!run.GateOpen) GUILayout.Label("Press R to open the route in Ink.");
-            else GUILayout.Label("Cross the gate and reach the exit.");
-            GUILayout.Label("WASD / arrows: move   Right drag: orbit   Wheel: zoom");
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Restart")) ResetTrial();
-            if (GUILayout.Button("SpaceLab")) SceneManager.LoadScene("SpaceLab");
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            if (label == null)
+            {
+                font = Font.CreateDynamicFontFromOSFont(new[] { "Arial Unicode MS", "Microsoft YaHei", "SimHei", "Noto Sans CJK SC" }, 16);
+                label = new GUIStyle(GUI.skin.label) { font = font, fontSize = 14, alignment = TextAnchor.MiddleLeft };
+                label.normal.textColor = Color.white;
+                button = new GUIStyle(GUI.skin.button) { font = font, fontSize = 12 };
+            }
+            bool drawing = bridge && bridge.Drawing;
+            var rect = Hud;
+            if (drawing) rect.height = 32;
+            var color = GUI.color;
+            GUI.color = new Color(0.035f, 0.11f, 0.13f, 0.88f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = color;
+            GUI.Label(new Rect(18, 11, rect.width - 14, 30), Objective(), label);
+            if (drawing) return;
+            GUI.Label(new Rect(18, 40, 190, 28), "WASD 移动  ·  右拖转向", label);
+            if (GUI.Button(new Rect(rect.xMax - 146, 42, 58, 25), "重开", button)) ResetTrial();
+            if (GUI.Button(new Rect(rect.xMax - 84, 42, 76, 25), "空间实验室", button)) SceneManager.LoadScene("SpaceLab");
+        }
+
+        private void OnDestroy()
+        {
+            if (font) Destroy(font);
         }
 
         private static WorldKind Convert(CourtyardWorld world)
