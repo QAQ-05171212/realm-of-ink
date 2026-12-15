@@ -106,3 +106,7 @@ Unity 6000.0.65f1 工程副本增加临时截图依赖 imageconversion，运行 
 ### 02 庭院景观 5.5（12 月 16 日）
 
 已移除建筑对比按钮及切换方法。Unity 6000.0.65f1 工程副本 GeometryLab Play 批处理退出码 0。[全景](../demo/geometry/garden.png)和[中轴](../demo/geometry/avenue.png)。新增景观合并网格 100910 顶点、37618 三角形，未检出退化面。程序调用近景往返及视图 1 → 2 后网格引用不变。X=0、Y=1、Z 从 -6.15 到 7.15 做半径 0.3 的球扫，忽略触发器后 0 命中。SealPlaceholder 保留停用及触发器设置。未验证实体键鼠、性能、MainGame 河岸、水墨或独立构建。
+
+### 02 合并与主楼试装（12 月 16 日）
+
+task02-geometry 本地合并 c55e475（main 3bd9716）。Unity 6000.0.65f1 工程副本编译、GeometryExperiments.Verify、GeometryLab 视图切换通过。CombatJourney 加载的 MainGame 使用 19336 顶点怀士堂、12936 顶点榕树，无 Kangleyuan Backdrop。独立复测先打开已保存的 SpaceLab 后生成 KangleyuanArt 展示场景（未保存空场景会阻止附加创建），仅在副本的 MainGame 加载回调挂载 HallPreview，两轮主楼均为 59640 顶点。基线及试装的 -journeySmoke 均通过过桥、开门、战败重试、胜利、重开再胜，桥面峰值 0.651，退出码 0。未替换仓库主场景。CampusLandscape 连续路面与河段 Z=-5.1 至 -2.55 重叠，不能原样移入。未验收试装的水墨画面、帧率或独立构建。
