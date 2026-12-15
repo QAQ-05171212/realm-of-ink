@@ -76,6 +76,10 @@ namespace RealmOfInk.Combat.Integration
             previous=trial.PlayerAnchor.position;
             var campus=Instantiate(campusPrefab);
             SceneManager.MoveGameObjectToScene(campus,courtyard);
+            int inkLayer=LayerMask.NameToLayer("InkWorld");
+            if(inkLayer>=0)
+                foreach(var renderer in campus.GetComponentsInChildren<Renderer>(true))
+                    renderer.gameObject.layer=inkLayer;
             // The seal, gate and physical occluders still belong to MainGame.
             foreach(var child in campus.GetComponentsInChildren<Collider>()) child.enabled=false;
             foreach(var item in campus.GetComponentsInChildren<Transform>())

@@ -6,10 +6,10 @@
 | 02 绘画实体与建模 | IDrawFactory、桥梁、木纹、校园模型与模型查看已合入，运行时 C# 独立编译通过 | [接线步骤](../code/Assets/RealmOfInk/Geometry/README.md)。下方保留 02 的 Unity 运行记录。06 已用预设桥和程序输入验证过桥、投影与战斗重开，实物鼠标待复核 |
 | 03 光照与着色 | URP Phong/Gouraud、自主阴影采样与联合场景已合入，附同模型对照图 | [运行与截图](../code/Assets/RealmOfInk/Lighting/README.md)。退化方向和光泽指数边界待修订，动态光源与统一工程回归待验证 |
 | 06 动画、物理与战斗 | [CombatJourney](../code/Assets/RealmOfInk/Combat/README.md) 叠加 MainGame，接入 02 实体、两阶段战斗和 BossDefeated 结算。模块 EditMode 15/15、PlayMode 2/2，解压包已通过战败、重试、胜利、重新游历、再胜 | [实录、实验数据与对照](../demo/combat/integration/README.md)。6000.3.15f1 下全量 78/80、3/4，基线 d6905d3 同样有两例射线和一例场景日志失败。指定版本待复测，默认入口未改 |
-| 空间数学 | Windows 和 GitHub Actions 各通过 47 项回归 | [测试报告](VERIFICATION.md)，Unity 参考对照待执行 |
+| 空间数学与流程 | Windows 独立回归通过 54 项，新增像素视口边界舍入检查 | [测试报告](VERIFICATION.md)，Unity 参考对照按指定编辑器版本复测 |
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
-| 水墨与世界过渡 | 04 原型源码、材质、宣纸纹理和 InkLab 已提交 | 实现 IWorldVisual；主场景、光照及阴影联合验证待执行 |
+| 水墨与世界过渡 | 04 RenderGraph 已接入 MainGame，保留现实材质并修正水墨纹理绑定、alpha 与描边步长 | 18 项 GPU 数学检查及四组 HLSL 独立编译通过；补充三项 Unity EditMode 测试，指定版本下场景、光照与阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，02 已提供 GeometryLab 导入与查看记录 |
 | 网页连续关卡 | 《康园归卷》五章流程已构建，Chrome 键鼠通关回归通过 | 文脉、铜印、两界回廊、透视/正交观测，接入 06 两阶段战斗；实际检查读档、战败重试、结算、重玩和手机布局，共 10 项。见[试玩入口](https://yytbit.github.io/realm-of-ink/adventure.html)与[验证记录](VERIFICATION.md) |
 | 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/) |

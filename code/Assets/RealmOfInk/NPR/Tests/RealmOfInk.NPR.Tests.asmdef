@@ -1,0 +1,6 @@
+{
+  "name": "RealmOfInk.NPR.Tests",
+  "references": ["RealmOfInk.NPR", "RealmOfInk.Shared"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
