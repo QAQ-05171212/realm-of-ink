@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/RealmOfInk/Scenes/SpaceLab.unity
     guid: bca255e24d5663744a7e600cfba85e93
+  - enabled: 1
+    path: Assets/RealmOfInk/Scenes/LightingShadowLab.unity
+    guid: 6bcd2347db2f7104c8b51672bb9dabb2
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

@@ -1,1 +1,6 @@
-{"name":"RealmOfInk.Lighting","rootNamespace":"RealmOfInk.Lighting","references":["RealmOfInk.Shared"]}
+{
+  "name": "RealmOfInk.Lighting",
+  "rootNamespace": "RealmOfInk.Lighting",
+  "references": ["RealmOfInk.LightingMath", "RealmOfInk.Shared"],
+  "autoReferenced": true
+}
