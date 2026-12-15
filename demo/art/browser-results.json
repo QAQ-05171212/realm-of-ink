@@ -1,0 +1,331 @@
+{
+  "checks": [
+    "All seven original 3D assets render with valid geometry",
+    "Wireframe, physical orbit input and reset work",
+    "Downloaded GLB preserves triangle count through actual GLTFLoader round-trip with embedded textures",
+    "Project root opens the rebuilt game",
+    "Cultural codex uses primary source links and unlocks through actual world switching",
+    "All three quality settings switch during play",
+    "Photo mode freezes gameplay, hides HUD and downloads the actual rendered canvas",
+    "390 px viewport exposes codex, quality and touch controls without horizontal overflow"
+  ],
+  "errors": [],
+  "models": [
+    {
+      "id": "huaishi",
+      "wireframe": false,
+      "model": {
+        "name": "HuaishiHall",
+        "vertices": 114123,
+        "triangles": 57109,
+        "meshes": 9,
+        "instances": 2208,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -15.369999885559082,
+            0,
+            -6.449999809265137
+          ],
+          "max": [
+            15.369999885559082,
+            14.164999961853027,
+            5.699999809265137
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "yinglong",
+      "wireframe": false,
+      "model": {
+        "name": "Yinglong",
+        "vertices": 107955,
+        "triangles": 50658,
+        "meshes": 19,
+        "instances": 620,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -14.041374206542969,
+            -0.865497350692749,
+            -5.7879271077420364
+          ],
+          "max": [
+            12.59621810913086,
+            9.164632892608642,
+            7.322919654846191
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "wenyao",
+      "wireframe": false,
+      "model": {
+        "name": "Wenyao",
+        "vertices": 9438,
+        "triangles": 3146,
+        "meshes": 5,
+        "instances": 5,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -2.377321243286133,
+            -0.3400000035762787,
+            -1.4025628566741943
+          ],
+          "max": [
+            2.3737802505493164,
+            0.4139006435871124,
+            1.1399999856948853
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "banyan",
+      "wireframe": false,
+      "model": {
+        "name": "Banyan_1924",
+        "vertices": 17664,
+        "triangles": 6662,
+        "meshes": 4,
+        "instances": 307,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -6.306112531898895,
+            -0.04489761218428612,
+            -6.3556530475616455
+          ],
+          "max": [
+            5.629930301253827,
+            8.702388048171997,
+            6.236276030540466
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "pavilion",
+      "wireframe": false,
+      "model": {
+        "name": "GardenPavilion",
+        "vertices": 21516,
+        "triangles": 7172,
+        "meshes": 5,
+        "instances": 5,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -3.5846526622772217,
+            -3.5762786065873797e-09,
+            -3.5846526622772217
+          ],
+          "max": [
+            3.5846526622772217,
+            6.730000019073486,
+            3.5846526622772217
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "scholar",
+      "wireframe": false,
+      "model": {
+        "name": "KangleyuanScholar",
+        "vertices": 9896,
+        "triangles": 16261,
+        "meshes": 35,
+        "instances": 35,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -0.5025635322619725,
+            0.015000000000000083,
+            -0.621159189601567
+          ],
+          "max": [
+            0.5025635322619725,
+            2.104,
+            1.4850000023841858
+          ]
+        }
+      },
+      "lastExport": null
+    },
+    {
+      "id": "guardian",
+      "wireframe": false,
+      "model": {
+        "name": "KapokGuardian",
+        "vertices": 52706,
+        "triangles": 19488,
+        "meshes": 61,
+        "instances": 61,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -1.7262783876088699,
+            0.06,
+            -2.073978900909424
+          ],
+          "max": [
+            1.7378613281250002,
+            3.4839796005518915,
+            2.2300000190734863
+          ]
+        }
+      },
+      "lastExport": null
+    }
+  ],
+  "downloadBytes": 3667536,
+  "render": {
+    "models": {
+      "scene": {
+        "name": "",
+        "vertices": 1878900,
+        "triangles": 735933,
+        "meshes": 546,
+        "instances": 10522,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -440,
+            -436.99902002637646,
+            -454.9580078425685
+          ],
+          "max": [
+            440,
+            443.00097997362354,
+            425.0419921574315
+          ]
+        }
+      },
+      "hall": {
+        "name": "HuaishiHall",
+        "vertices": 114123,
+        "triangles": 57109,
+        "meshes": 9,
+        "instances": 2208,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -15.369999885559082,
+            0,
+            81.55000019073486
+          ],
+          "max": [
+            15.369999885559082,
+            14.164999961853027,
+            93.69999980926514
+          ]
+        }
+      },
+      "dragon": {
+        "name": "Yinglong",
+        "vertices": 107955,
+        "triangles": 50658,
+        "meshes": 19,
+        "instances": 620,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -17.098333325145113,
+            13.745285164950571,
+            20.61007885148676
+          ],
+          "max": [
+            21.190154269457494,
+            28.555896281292355,
+            39.89522103630233
+          ]
+        }
+      },
+      "scholar": {
+        "name": "KangleyuanScholar",
+        "vertices": 9896,
+        "triangles": 16261,
+        "meshes": 35,
+        "instances": 35,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -0.5025635322619725,
+            0.07500000000000002,
+            -8.597923414396508
+          ],
+          "max": [
+            0.6507941588817322,
+            2.1639999999999997,
+            -6.606454986183979
+          ]
+        }
+      },
+      "guardian": {
+        "name": "KapokGuardian",
+        "vertices": 52706,
+        "triangles": 19488,
+        "meshes": 61,
+        "instances": 61,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -1.7378613281250002,
+            0.06,
+            67.76999998092651
+          ],
+          "max": [
+            1.7262783876088699,
+            3.4839796005518915,
+            72.07397890090942
+          ]
+        }
+      },
+      "fish": {
+        "name": "Wenyao",
+        "vertices": 9438,
+        "triangles": 3146,
+        "meshes": 5,
+        "instances": 5,
+        "invalid": 0,
+        "bounds": {
+          "min": [
+            -2.377321243286133,
+            -0.3400000035762787,
+            -1.4025628566741943
+          ],
+          "max": [
+            2.3737802505493164,
+            0.4139006435871124,
+            1.1399999856948853
+          ]
+        }
+      },
+      "quality": "balanced"
+    },
+    "renderer": {
+      "frame": 21397,
+      "calls": 451,
+      "triangles": 603501,
+      "points": 268,
+      "lines": 0
+    },
+    "programs": 48,
+    "quality": "balanced",
+    "camera": [
+      -7.963287123817529e-37,
+      3.000979973623517,
+      -14.958007842568495
+    ]
+  },
+  "browser": "158.0.8127.109"
+}

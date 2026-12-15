@@ -84,7 +84,7 @@ def run(url, browser_path, screenshot, game_screenshot):
         page.set_default_timeout(15_000)
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.on("console", lambda message: errors.append(message.text) if message.type == "error" else None)
-        visit_courtyard(page, url, game_screenshot)
+        visit_courtyard(page, urljoin(url, 'courtyard.html'), game_screenshot)
         response = page.goto(urljoin(url, "space-lab.html"), wait_until="domcontentloaded", timeout=30_000)
         assert response and response.ok, f"Page failed to load: {response}"
         app = page.locator("#app")

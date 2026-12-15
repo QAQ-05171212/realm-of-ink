@@ -3,20 +3,21 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#142c2c"><link rel="icon" href="data:,">
-  <meta name="description" content="循着中大康乐园的记忆，往返现实与画境，解开空间机关，完成红棉试炼。">
-  <title>山河入墨 · 康园归卷</title>
+  <meta name="description" content="红砖绿瓦之间，山海长卷苏醒。漫游中山大学康乐园的幻想庭院，寻访应龙与文鳐，执笔续写文脉。">
+  <title>山河入墨 · 康园山海</title>
 </head>
 <body>
   <main id="journey" data-ready="false" data-state="menu">
     <canvas id="journey-view" aria-label="康园归卷三维游戏场景"></canvas>
     <section id="journey-intro" class="curtain" aria-labelledby="journey-title">
       <div class="splash">
-        <p class="eyebrow">中山大学 · 康乐园</p><h1 id="journey-title">山河入墨</h1><p class="edition">康园归卷</p>
-        <p class="synopsis">数字画卷散落，康园的钟声沉入墨色。<br>执笔入园，寻回学、思、行，续上未竟的篇章。</p>
+        <p class="eyebrow">中山大学 · 康乐园</p><h1 id="journey-title">山河入墨</h1><p class="edition">康园山海</p>
+        <p class="synopsis">红砖绿瓦之间，山海长卷苏醒。<br>执笔入园，问道古今，续写人间文脉。</p>
         <div class="start-row"><button id="begin" class="gold" disabled>启程入园</button><button id="continue" hidden>续上旅程</button></div>
         <p id="journey-loading" role="status">正在铺开画卷</p>
-        <p class="intro-controls">WASD 移动 · E 交互 · R 往返两界<br>探索记忆、解开机关，再赴红棉试炼</p>
-        <a class="small-link" href="./index.html">庭院与技术实验室</a>
+        <p class="intro-controls">WASD 行走 · 右键环顾 · R 入画<br>寻访康园，辨明两界，再赴红棉试炼</p>
+        <div class="intro-links"><a class="small-link" href="./atelier.html">三维造物馆</a><a class="small-link" href="./space-lab.html">空间实验室</a><a class="small-link" href="./shadow-lab.html">光影实验室</a></div>
+        <p class="cover-note">中华文脉 · 岭南园林 · 山海异境</p>
       </div>
     </section>
     <div id="journey-hud" hidden>
@@ -24,7 +25,8 @@
         <p class="eyebrow" id="chapter-count"></p><h2 id="chapter-name"></h2><p id="quest" role="status"></p>
         <p class="subtle"><span id="realm"></span><span id="journey-time"></span></p>
       </section>
-      <div class="top-tools"><button id="journal">手札 <span id="journal-count">0</span></button><button id="pause">暂停</button></div>
+      <div class="top-tools"><button id="culture">图志 <span id="culture-count">1</span></button><button id="journal">手札 <span id="journal-count">0</span></button><button id="photo">留影</button><button id="pause">暂停</button></div>
+      <p id="location-name" aria-live="polite">康园 · 文脉初启</p>
       <canvas id="mini-map" width="180" height="180" aria-label="附近道路与目标示意"></canvas>
       <div id="boss-status" hidden><p id="boss-name">红棉镇灵兽</p><div class="track"><i id="boss-health"></i></div><p id="boss-phase"></p></div>
       <p id="combat-warning" hidden role="status"></p>
@@ -40,6 +42,8 @@
       <div class="journey-pad" aria-label="移动方向"><button data-control="w" aria-label="前进">↑</button><button data-control="a" aria-label="左移">←</button><button data-control="s" aria-label="后退">↓</button><button data-control="d" aria-label="右移">→</button></div>
       <p class="bottom-tip" id="bottom-tip">WASD 移动　右键拖动环绕　滚轮缩放　E 交互　R 两界切换　Tab 手札</p>
     </div>
+    <div class="photo-tools" id="photo-tools" hidden><p>康园留影 <span>右键环顾 · 滚轮取景 · F6 返回</span></p><button id="capture-photo">保存画面</button><button id="leave-photo">返回旅程</button></div>
+    <div class="quality-control"><label for="art-quality">画质</label><select id="art-quality" aria-label="画质"><option value="performance">流畅</option><option value="balanced" selected>均衡</option><option value="cinematic">精致</option></select></div>
     <dialog id="journey-dialog" aria-labelledby="dialog-title"><p class="eyebrow" id="dialog-kicker">康园手札</p><h2 id="dialog-title"></h2><div id="dialog-content"></div><div id="dialog-actions"></div></dialog>
   </main>
   <script type="module" src="/adventure.mjs"></script>

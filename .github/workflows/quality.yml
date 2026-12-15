@@ -38,6 +38,7 @@ jobs:
         with:
           python-version: '3.13'
       - run: python tools/verify_repo.py
+      - run: python tools/verify_art_assets.py
       - name: Reproduce the brush model
         run: |
           python tools/art/brush_study.py --output artifacts/art-check/brush-study.obj

@@ -1,0 +1,28 @@
+export const culture = [
+  {id:'huaishi',group:'康园建筑',title:'怀士堂 · 红砖绿瓦',subtitle:'中西合璧的校园记忆',
+    body:'怀士堂位于康乐园中轴线上。中山大学文献与文化遗产管理部的建筑介绍记录了其双塔、通高砖柱与哥特式立面，也指出了中式屋顶、琉璃瓦及岭南通花砖的结合。\n\n在这座建筑里，文化的生命力表现为吸收、转化与创造。游戏据此保留双塔与柱廊的辨识度，再将庭院延展为连接现实与山海的空间。模型尺寸、灯火和场景布局为游戏演绎。',
+    link:'https://wgb.sysu.edu.cn/article/194',source:'中山大学 · 中山印迹·怀士堂',unlock:()=>true},
+  {id:'motto',group:'中大文脉',title:'学 · 问 · 思 · 辨 · 行',subtitle:'把理解化作行动',
+    body:'中山大学十字校训出自《礼记·中庸》。五个环节既是求学方法，也提醒我们把认识落实到实践。\n\n旅程中的三页文脉与归卷铜印，将学、思、行化为可以亲自完成的次序。两界观察对应审问与明辨，试炼则让此前的理解在行动中得到检验。三页、机关与试炼是本作的叙事设计。',
+    link:'https://www.sysu.edu.cn/xxg/zdjj1.htm',source:'中山大学 · 校训介绍',unlock:s=>s.collected.length>0},
+  {id:'yinglong',group:'山海图志',title:'应龙 · 云水之间',subtitle:'古籍神话与原创形象',
+    body:'《山海经·大荒东经》将应龙与旱雨的叙事相连。郭璞注以有翼之龙解释应龙。经文与注释分别提供故事及形象线索。\n\n游戏中的青玉鳞甲、鹿角般的分枝双角、长须与金色翼骨为原创造型。应龙盘旋在康园上空，以水、云与生长连起现实花木和山海想象。它是画境的守望者。',
+    link:'https://zh.wikisource.org/zh-hans/山海經/大荒東經',source:'《山海经·大荒东经》及郭璞注',unlock:s=>s.ink||s.collected.includes('think')},
+  {id:'wenyao',group:'山海图志',title:'文鳐 · 鱼身鸟翼',subtitle:'让文字中的生命进入空间',
+    body:'《山海经·西山经》记文鳐为鱼身鸟翼、苍色纹理、白首赤喙的异鱼。文字同时描述了它跨海夜飞的想象。\n\n本作将鱼的流线躯体与鸟翼的层叠羽片结合，保留白首、赤喙的识别特征，让文鳐成群穿行在校园水庭上方。色彩、大小、路线与羽片细节为原创设计。',
+    link:'https://zh.wikisource.org/zh-hans/西山經',source:'《山海经·西山经》泰器之山',unlock:s=>s.ink||s.collected.includes('think')},
+  {id:'garden',group:'康园建筑',title:'园林 · 廊与庭',subtitle:'在行走中理解空间',
+    body:'中山大学关于南校园建筑的介绍将怀士堂、惺亭等建筑作为理解校园文化的路径。檐、柱、廊与庭共同组织了观看和行走的层次。\n\n游戏通过门洞、侧庭、水面与林荫，让空间在接近时逐段展开。远山、莲池和连续院门为幻想场景构图，亭子造型采用八角形式的原创演绎。',
+    link:'https://gp.sysu.edu.cn/article/3941',source:'中山大学 · 漫步康乐园·规划建筑视角',unlock:s=>s.relics.includes('tile')||s.ritual},
+  {id:'kapok',group:'岭南意象',title:'红棉 · 守护与新生',subtitle:'从花木记忆走向原创角色',
+    body:'红棉在本作中连接岭南的花木印象与校园中的个人记忆。花、石与藤蔓成为镇灵兽的造型线索。\n\n红棉镇灵兽是游戏原创角色。石甲与花冠对应凝固的记忆和重新生长的生命，玩家通过观察、克制与行动完成试炼。它与山海经应龙、文鳐分别建立角色条目，保留不同的来源。',
+    source:'本项目原创世界观',unlock:s=>s.relics.includes('kapok')||s.bossDefeated},
+  {id:'ink',group:'传统艺境',title:'水墨 · 浓淡与留白',subtitle:'让景物在两重观看中显现',
+    body:'水墨的浓淡与留白为本作提供观看方式。现实中的材质与灯火，在画境中转化为层次分明的墨色、纸面颗粒与轮廓。\n\n两界保留不同道路和线索。进入画境后再看同一处庭院，玩家会发现此前忽略的部分。传统视觉语言由此参与探索规则，成为可以操作、比较和体会的经验。',
+    source:'本项目的水墨与交互设计',unlock:s=>s.ink||s.collected.includes('think')},
+  {id:'digital',group:'时代续章',title:'AI 时代 · 续写文脉',subtitle:'文化自信来自理解与创造',
+    body:'数字建模使建筑细部、纹样和古籍想象获得新的表现形式。AI 可以参与草拟、生成与检查，史实核对、来源说明和审美判断仍是创作的一部分。\n\n本作选择将中大学子的学习方法放进玩法，以可追溯的文化内容为依据，用原创三维模型和实时交互续写传统。在最后的归卷中，玩家带走的既是修复的画卷，也是继续理解、保存和创造的行动。',
+    source:'本项目创作阐释',unlock:s=>s.relics.includes('brush')||s.calibrated},
+];
+
+export const unlockedCulture = state => culture.filter(entry => entry.unlock(state));

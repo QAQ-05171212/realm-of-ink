@@ -1,8 +1,10 @@
 # WebGL 与 GitHub Pages
 
-网页入口为 [康园归卷](https://yytbit.github.io/realm-of-ink/adventure.html)、[墨起康园](https://yytbit.github.io/realm-of-ink/)、[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) 与 [光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)。当前发布 `site/` 下的连续网页旅程、庭院原型、空间计算体验与 05 独立阴影原型。完整 Unity 项目使用 `code/` 构建 Windows 和 WebGL。
+项目根入口打开 [康园山海](https://yytbit.github.io/realm-of-ink/)。另有[三维造物馆](https://yytbit.github.io/realm-of-ink/atelier.html)、[原庭院原型](https://yytbit.github.io/realm-of-ink/courtyard.html)、[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html)与[光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)。当前发布 `site/` 的实时浏览器游戏与模型查看器。Unity 项目使用 `code/` 构建 Windows 和 WebGL。
 
 `Realm of Ink browser builds` 在主分支的网页源码更新后执行 Node 单元测试、静态构建、康园归卷及庭院通关回归与实验室操作检查，再发布到 Pages。康园归卷通过实际键鼠输入检查探索、读档、双世界机关、两种投影拾取、失败重试、两阶段战斗、结算和重新启程。光影实验室另行检查实际深度读回、接收阴影、光源与遮挡物移动、Bias、PCF 和深度编码端点。三维场景由浏览器实时渲染，运行截图及光影读回结果保存在 Actions 构建记录中。
+
+美术流水线另行重复生成七件 OBJ，并与交付文件逐字节比较。造物馆检查所有模型、网格模式、GLB 下载和实际回读；游戏检查图志来源、解锁、三档画质、手机布局及真实画面留影。软件渲染通关回归使用流畅档和 960 × 600 视口；均衡、精致效果由美术检查覆盖。所有检查通过后才发布当前提交。
 
 ## 本地验证
 

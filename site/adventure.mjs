@@ -4,13 +4,18 @@ import {basis,rayAt} from './space.mjs';
 import {STEP} from './combat-adapter.mjs';
 import {newJourney,chapter,pages,lanterns,relics,marks,obstacles,ARENA_Z,moveJourney,changeWorld,updateWorld,nearby,interact,sealOrder,align,finishFight,retry,save,restore} from './adventure-flow.mjs';
 import {buildWorld} from './adventure-world.mjs';
+import {blend} from './adventure-flow.mjs';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {createArtPipeline} from './art/postprocessing.mjs';
+import {culture,unlockedCulture} from './culture.mjs';
 
 const get=id=>document.getElementById(id),app=get('journey'),canvas=get('journey-view'),dialog=get('journey-dialog');
 const SLOT='realm-of-ink-journey-v1',titles=['拾回文脉','两界回廊','视界机关','红棉试炼','万象归元'];
 const elementNames=['金 · 穿甲','木 · 破甲','水 · 缓行','火 · 克生灵','土 · 双重结界'];
 let state=newJourney(),started=false,paused=true,seenCombat=false,ended=false,deathShown=false;
-let yaw=0,pitch=.44,cameraDistance=7.5,previous=performance.now(),accumulator=0,facing=0,noticeUntil=0,lastSave=0;
+let yaw=0,pitch=.26,cameraDistance=7.2,previous=performance.now(),accumulator=0,facing=0,noticeUntil=0,lastSave=0;
 let pointer=null,ritual=[],audio=null,muted=false,hurtUntil=0,walking=false;
+let photo=false,captureRequested=false;
 const keys=new Set(),pending={};
 const storage={get(){try{return localStorage.getItem(SLOT);}catch{return null;}},set(value){try{localStorage.setItem(SLOT,value);}catch{}}};
 const checkpoint=()=>storage.set(save(state));
@@ -35,6 +40,32 @@ function journal(){
   const a=document.createElement('a');a.href='https://www.sysu.edu.cn/xxg/zdjj1.htm';a.target='_blank';a.rel='noopener';a.textContent='校训出处 · 中山大学';line.append(a);get('dialog-content').append(line);
   if(state.relics.length){const p=document.createElement('p');p.textContent='藏品：'+relics.filter(r=>state.relics.includes(r.id)).map(r=>r.title).join('、');get('dialog-content').append(p);}
 }
+function cultureBook(){
+  if(photo)togglePhoto();
+  const entries=unlockedCulture(state);
+  modal('康园山海图志',`已寻访 ${entries.length} / ${culture.length} 篇。沿途收集文脉与藏品，续写你的图志。`,[['返回旅程',closeDialog]],'文脉 · 造物 · 新知');
+  const layout=document.createElement('div');layout.className='culture-layout';
+  const tabs=document.createElement('nav');tabs.className='culture-tabs';tabs.setAttribute('aria-label','图志篇目');
+  const article=document.createElement('article');article.className='culture-article';
+  const select=entry=>{
+    article.replaceChildren();
+    const group=document.createElement('p');group.className='eyebrow';group.textContent=entry.group;
+    const title=document.createElement('h3');title.textContent=entry.title;const subtitle=document.createElement('p');subtitle.className='culture-subtitle';subtitle.textContent=entry.subtitle;
+    const body=document.createElement('p');body.textContent=entry.body;const source=document.createElement(entry.link?'a':'p');source.textContent=entry.source;source.className='culture-source';
+    if(entry.link){source.href=entry.link;source.target='_blank';source.rel='noopener';}
+    article.append(group,title,subtitle,body,source);tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.entry===entry.id)));
+  };
+  entries.forEach(entry=>{const b=button(entry.title,()=>select(entry));b.dataset.entry=entry.id;tabs.append(b);});
+  layout.append(tabs,article);get('dialog-content').append(layout);dialog.classList.add('culture-dialog');select(entries[0]);
+}
+dialog.addEventListener('close',()=>dialog.classList.remove('culture-dialog'));
+function togglePhoto(){
+  if(!started||paused||dialog.open)return;
+  photo=!photo;app.dataset.photo=String(photo);get('photo-tools').hidden=!photo;keys.clear();Object.keys(pending).forEach(k=>delete pending[k]);
+  if(photo)checkpoint();
+}
+get('culture').addEventListener('click',cultureBook);get('photo').addEventListener('click',togglePhoto);get('leave-photo').addEventListener('click',togglePhoto);
+get('capture-photo').addEventListener('click',()=>{captureRequested=true;});
 function pauseMenu(){
   if(!started||ended||deathShown)return;
   modal('暂歇片刻','进度已保存。可从最近的章节节点继续。',[
@@ -42,10 +73,11 @@ function pauseMenu(){
     [muted?'开启声音':'关闭声音',()=>{muted=!muted;pauseMenu();}],['返回封面',()=>{dialog.close();started=false;paused=true;get('journey-intro').hidden=false;get('journey-hud').hidden=true;get('continue').hidden=false;}],
   ]);
 }
-function help(){modal('执笔入园','探索：WASD 或方向键移动，Shift 疾行；右键拖动镜头，滚轮缩放。靠近物件按 E，按 R 切换现实与画境。\n\n观测：进入视界观测台后，按提示点击场景中的字环；P 切换透视与正交。\n\n试炼：按住 J 连续挥笔，按住 F 蓄力后松开；空格闪避，Z 飞剑，X 结界，1–5 换元素。第一阶段用木破甲，第二阶段用火反击。红圈表示攻击落点。\n\nTab 查看手札，Esc 暂停。手机可使用屏幕按钮和方向键。');}
-function resetCamera(){yaw=0;pitch=.44;cameraDistance=7.5;accumulator=0;}
+function help(){modal('执笔入园','探索：WASD 或方向键移动，Shift 疾行；右键拖动镜头，滚轮缩放。靠近物件按 E，按 R 切换现实与画境。\n\n观测：进入视界观测台后，按提示点击场景中的字环；P 切换透视与正交。\n\n试炼：按住 J 连续挥笔，按住 F 蓄力后松开；空格闪避，Z 飞剑，X 结界，1–5 换元素。第一阶段用木破甲，第二阶段用火反击。红圈表示攻击落点。\n\nC 康园山海图志，Tab 手札，F6 留影，Esc 暂停。手机可使用屏幕按钮和方向键。');}
+function resetCamera(){yaw=0;pitch=.26;cameraDistance=7.2;accumulator=0;}
 function begin(resume=false){
   state=resume?restore(storage.get())||newJourney():newJourney();started=true;paused=false;ended=false;deathShown=false;seenCombat=false;
+  photo=false;app.dataset.photo='false';get('photo-tools').hidden=true;
   resetCamera();get('journey-intro').hidden=true;get('journey-hud').hidden=false;get('continue').hidden=true;
   if(window.AudioContext){audio??=new AudioContext();audio.resume();}
   checkpoint();previous=performance.now();announce(resume?'已回到最近的章节节点':'第一步：在两界间寻回三页文脉。按 R 往返观察。',5);
@@ -90,11 +122,13 @@ function key(event){
   if(!started)return;
   const k=aliases[event.key.toLowerCase()]||event.key.toLowerCase();
   if(event.type==='keyup'){keys.delete(k);return;}
-  if(k==='escape'){event.preventDefault();if(dialog.open){if(!ended&&!deathShown)closeDialog();}else if(state.observing)state.observing=false;else pauseMenu();return;}
+  if(k==='f6'){event.preventDefault();if(!event.repeat)togglePhoto();return;}
+  if(k==='escape'){event.preventDefault();if(photo)togglePhoto();else if(dialog.open){if(!ended&&!deathShown)closeDialog();}else if(state.observing)state.observing=false;else pauseMenu();return;}
   if(paused)return;
+  if(photo)return;
   if(['w','a','s','d','j','f',' ','z','x','e','r','p','tab','shift','1','2','3','4','5'].includes(k))event.preventDefault();
   down(k);if(event.repeat)return;
-  if(k==='e')use();if(k==='r')realm();if(k==='p')projection();if(k==='tab')journal();
+  if(k==='e')use();if(k==='r')realm();if(k==='p')projection();if(k==='tab')journal();if(k==='c')cultureBook();
   if(state.fight&&/^[1-5]$/.test(k))state.fight.affinity=Number(k)-1;
 }
 window.addEventListener('keydown',key);window.addEventListener('keyup',key);
@@ -106,15 +140,27 @@ window.addEventListener('blur',()=>{keys.clear();if(started&&!paused&&!ended&&!d
 document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpoint();keys.clear();if(started&&!paused&&!ended&&!deathShown)pauseMenu();}});
 
 function boot(){
+  const requestedQuality=new URLSearchParams(location.search).get('quality');
+  let quality=['cinematic','balanced','performance'].includes(requestedQuality)?requestedQuality:matchMedia('(max-width:650px)').matches?'performance':'balanced';
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.4));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
-  const scene=new T.Scene();scene.background=new T.Color(0xffe6bd);scene.fog=new T.Fog(scene.background,22,64);
-  const sun=new T.DirectionalLight(0xffe2b7,2.3);sun.castShadow=true;
-  Object.assign(sun.shadow.camera,{left:-15,right:15,top:16,bottom:-16,near:.1,far:80});sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.025;
-  scene.add(sun,sun.target,new T.HemisphereLight(0xe0f4f0,0x607460,2.1));
-  const world=buildWorld(scene);
-  const perspective=new T.PerspectiveCamera(53,1,.12,150),orthographic=new T.OrthographicCamera(-6,6,6,-6,.12,150);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.8));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
+  renderer.info.autoReset=false;
+  renderer.shadowMap.enabled=quality!=='performance';renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
+  const scene=new T.Scene();scene.background=new T.Color(0x82968b);scene.fog=new T.FogExp2(0x82968b,.009);
+  const pmrem=new T.PMREMGenerator(renderer),room=new RoomEnvironment();
+  const environmentMap=pmrem.fromScene(room,.04);scene.environment=environmentMap.texture;scene.environmentIntensity=.52;room.dispose();pmrem.dispose();
+  const sun=new T.DirectionalLight(0xffd4a0,3.1);sun.castShadow=true;
+  Object.assign(sun.shadow.camera,{left:-22,right:22,top:24,bottom:-24,near:.1,far:100});sun.shadow.mapSize.set(quality==='cinematic'?2048:1024,quality==='cinematic'?2048:1024);sun.shadow.normalBias=.035;
+  scene.add(sun,sun.target,new T.HemisphereLight(0xb2cfcc,0x3e4639,1.05));
+  const world=buildWorld(scene,quality);
+  const perspective=new T.PerspectiveCamera(53,1,.12,420),orthographic=new T.OrthographicCamera(-6,6,6,-6,.12,420);
+  const pipeline=createArtPipeline(renderer,scene,perspective,quality),inkCenter=new T.Vector2(.5,.45);
+  get('art-quality').value=quality;
+  get('art-quality').addEventListener('change',()=>{
+    quality=get('art-quality').value;renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.8));renderer.shadowMap.enabled=quality!=='performance';
+    const size=quality==='cinematic'?2048:1024;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);renderer.shadowMap.needsUpdate=true;
+    pipeline.setQuality(quality);world.setQuality(quality);resize();get('art-quality').blur();
+  });
   let camera=perspective,shadowTime=-1,lastHP=100,lastChapter=1;
   const aim=new T.Vector3(),destination=new T.Vector3(),cameraOffset=new T.Vector3(),cameraHit=new T.Vector3(),cameraBox=new T.Box3(),raycaster=new T.Raycaster(),cameraRay=new T.Raycaster();
   const map=get('mini-map'),ctx=map.getContext('2d');
@@ -123,15 +169,17 @@ function boot(){
     perspective.aspect=aspect;perspective.fov=aspect<.7?66:53;perspective.updateProjectionMatrix();
     const half=Math.max(4.2,5.5/aspect);orthographic.top=half;orthographic.bottom=-half;orthographic.left=-half*aspect;orthographic.right=half*aspect;orthographic.updateProjectionMatrix();
     renderer.setSize(w,h,false);
+    pipeline.resize(w,h);
   }
   function updateCamera(dt){
     camera=state.observing&&state.projection==='orthographic'?orthographic:perspective;
-    if(state.observing){destination.set(0,4.8,40);aim.set(0,1.4,49);camera.position.copy(destination);}
+    if(!started){const t=performance.now()*.000018;camera.position.set(-29+Math.sin(t)*1.2,12,-31);aim.set(-2,6,19);}
+    else if(state.observing){destination.set(0,4.8,40);aim.set(0,1.4,49);camera.position.copy(destination);}
     else{
       aim.set(state.x,1.25,state.z);
       if(state.fight&&!state.fight.finished)aim.lerp(new T.Vector3(state.fight.boss.x,1.6,ARENA_Z+state.fight.boss.z),.24);
       const horizontal=cameraDistance*Math.cos(pitch);
-      destination.set(state.x-Math.sin(yaw)*horizontal,1.15+cameraDistance*Math.sin(pitch),state.z-Math.cos(yaw)*horizontal);
+      destination.set(state.x-Math.sin(yaw)*horizontal,Math.max(.6,1.15+cameraDistance*Math.sin(pitch)),state.z-Math.cos(yaw)*horizontal);
       camera.position.lerp(destination,dt>=1?1:1-Math.exp(-10*dt));
       cameraOffset.copy(camera.position).sub(aim);
       const distance=cameraOffset.length();
@@ -165,7 +213,7 @@ function boot(){
   canvas.addEventListener('pointermove',event=>{
     if(!pointer||pointer.id!==event.pointerId)return;
     const dx=event.clientX-pointer.x,dy=event.clientY-pointer.y;pointer.moved ||= Math.hypot(dx,dy)>5;
-    if(pointer.moved){yaw=pointer.yaw-dx*.006;pitch=T.MathUtils.clamp(pointer.pitch+dy*.005,.24,1.1);}
+    if(pointer.moved){yaw=pointer.yaw-dx*.006;pitch=T.MathUtils.clamp(pointer.pitch+dy*.005,-.08,1.1);}
   });
   canvas.addEventListener('pointerup',event=>{if(pointer?.id===event.pointerId&&!pointer.moved&&pointer.button===0&&state.fight)pending.light=true;});
   canvas.addEventListener('lostpointercapture',()=>{pointer=null;});canvas.addEventListener('contextmenu',event=>event.preventDefault());
@@ -202,6 +250,7 @@ function boot(){
     get('chapter-count').textContent=`第 ${c} / 5 章`;get('chapter-name').textContent=titles[c-1];get('quest').textContent=quest();
     get('realm').textContent=state.ink?'水墨画境':'现实庭院';get('journey-time').textContent=`${Math.floor(state.elapsed/60)}:${String(Math.floor(state.elapsed%60)).padStart(2,'0')} · 藏品 ${state.relics.length}/3`;
     get('journal-count').textContent=state.collected.length;get('realm-button').textContent=state.ink?'R 还真':'R 入画';get('realm-button').hidden=active||state.observing;
+    get('culture-count').textContent=unlockedCulture(state).length;get('location-name').textContent=['康园 · 文脉初启','云水 · 两界回廊','观象 · 天地人和','红棉 · 镇灵试炼','归卷 · 山河新章'][c-1];
     get('projection-button').hidden=!state.observing;get('projection-button').textContent=state.projection==='perspective'?'P 切为正交':'P 切为透视';
     get('interact').hidden=!p||state.observing;get('interact').textContent=p?`E ${p.type==='lamp'?'点亮':p.type==='ritual'?'续卷':p.type==='observatory'?'开始观测':'查看'}`:'E 查看';
     get('near-label').textContent=p&&!state.observing?p.title:'';get('notice').hidden=now>noticeUntil;
@@ -218,7 +267,7 @@ function boot(){
   }
   function frame(now){
     const dt=Math.min(.12,Math.max(0,(now-previous)/1000));previous=now;walking=false;
-    if(started&&!paused&&!state.won){
+    if(started&&!paused&&!photo&&!state.won){
       updateWorld(state,dt);const d=direction();walking=Math.hypot(d.x,d.z)>.05;
       if(walking)facing=Math.atan2(d.x,d.z);
       if(state.fight&&!state.fight.finished){
@@ -240,17 +289,20 @@ function boot(){
       ],'第五章 · 康园归卷');}
       if(now-lastSave>4000){checkpoint();lastSave=now;}
     }
-    updateCamera(started?dt:1);world.update(state,dt,now/1000,walking,facing,camera.position);
-    sun.position.set(state.x-9,20,state.z-9);sun.target.position.set(state.x,0,state.z);sun.intensity=state.ink?1.35:2.3;
+    updateCamera(started?dt:1);world.update(state,dt,now/1000,walking,facing,camera.position,camera);
+    sun.position.set(state.x-16,26,state.z-8);sun.target.position.set(state.x,0,state.z);sun.intensity=state.ink?2:3.1;
     if(now-shadowTime>90){renderer.shadowMap.needsUpdate=true;shadowTime=now;}
-    ui(now);renderer.render(scene,camera);requestAnimationFrame(frame);
+    ui(now);renderer.info.reset();pipeline.render(camera,blend(state),now/1000,inkCenter);
+    if(captureRequested){captureRequested=false;canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='山河入墨-康园留影.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
+    requestAnimationFrame(frame);
   }
   // Read-only instrumentation, used by browser verification without bypassing controls.
   window.journey={snapshot:()=>({x:state.x,z:state.z,yaw,ink:state.ink,transition:state.transition?{...state.transition}:null,chapter:chapter(state),collected:[...state.collected],lamps:[...state.lamps],ritual:state.ritual,
     calibrated:state.calibrated,observing:state.observing,alignment:state.alignment,projection:state.projection,won:state.won,elapsed:state.elapsed,losses:state.losses,
     fight:state.fight?{player:{...state.fight.player},boss:{...state.fight.boss},state:state.fight.state,clock:state.fight.clock,warning:state.fight.warning,
       health:state.fight.health,hp:state.fight.hp,ward:state.fight.ward,ink:state.fight.ink,energy:state.fight.energy,second:state.fight.second,affinity:state.fight.affinity}:null}),
-    targets:()=>marks.map(p=>{const v=new T.Vector3(p.x,p.y,p.z).project(camera);return{id:p.id,x:(v.x+1)*app.clientWidth/2,y:(1-v.y)*app.clientHeight/2};})};
+    targets:()=>marks.map(p=>{const v=new T.Vector3(p.x,p.y,p.z).project(camera);return{id:p.id,x:(v.x+1)*app.clientWidth/2,y:(1-v.y)*app.clientHeight/2};}),
+    art:()=>({models:world.inspect(),renderer:renderer.info.render,programs:renderer.info.programs.length,quality,camera:camera.position.toArray()})};
   window.addEventListener('resize',resize);resize();updateCamera(1);get('begin').disabled=false;get('journey-loading').textContent='';
   const saved=restore(storage.get());get('continue').hidden=!saved||saved.won;if(saved&&!saved.won)get('begin').textContent='重新启程';app.dataset.ready='true';requestAnimationFrame(frame);
 }

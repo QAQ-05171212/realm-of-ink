@@ -7,6 +7,8 @@ on:
       - 'site/**'
       - 'tools/smoke_space_site.py'
       - 'tools/smoke_adventure_site.py'
+      - 'tools/smoke_art_site.py'
+      - 'tools/verify_art_assets.py'
       - 'tools/smoke_shadow_site.py'
       - 'tools/test_shadow_depth.py'
       - 'tools/smoke_webgl.py'
@@ -24,7 +26,7 @@ jobs:
   build:
     if: github.ref == 'refs/heads/main' && vars.WEBGL_DEPLOY_ENABLED != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -43,6 +45,10 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
+      - name: Reproduce reusable art models
+        run: |
+          node site/art/export-models.mjs --output artifacts/art-model-check
+          python tools/verify_art_assets.py --reproduce artifacts/art-model-check
       - name: Prepare Chromium
         run: python -m pip install playwright==1.51.0
       - name: Play through the courtyard and SpaceLab
@@ -51,6 +57,7 @@ jobs:
           "$chrome" --version
           python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png --game-screenshot artifacts/courtyard.png
           python tools/smoke_adventure_site.py --dist site/dist --browser "$chrome" --output artifacts/adventure --full
+          python tools/smoke_art_site.py --dist site/dist --browser "$chrome" --output artifacts/art
           python tools/smoke_shadow_site.py --dist site/dist --browser "$chrome" --output artifacts/shadow
           python tools/test_shadow_depth.py --browser "$chrome"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -60,6 +67,8 @@ jobs:
             artifacts/*.png
             artifacts/adventure/*.png
             artifacts/adventure/results.json
+            artifacts/art/*.png
+            artifacts/art/results.json
             artifacts/shadow/*.png
             artifacts/shadow/browser-results.json
             artifacts/shadow/depth-boundary.json

@@ -1,0 +1,135 @@
+newmtl stone
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 37
+d 1
+map_Kd Textures/stone_color.png
+map_Bump Textures/stone_normal.png
+
+newmtl brick
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 17
+d 1
+map_Kd Textures/brick_color.png
+map_Bump Textures/brick_normal.png
+
+newmtl window
+Kd 0.098044 0.172555 0.176476
+Ks .08 .08 .08
+Ns 85
+d 1
+
+newmtl wood
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 17
+d 1
+map_Kd Textures/wood_color.png
+map_Bump Textures/wood_normal.png
+
+newmtl jade
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 74
+d 1
+map_Kd Textures/jade_color.png
+map_Bump Textures/jade_normal.png
+
+newmtl gold
+Kd 0.788238 0.639220 0.392163
+Ks .45 .4 .3
+Ns 77
+d 1
+
+newmtl scale
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 74
+d 1
+map_Kd Textures/scale_color.png
+map_Bump Textures/scale_normal.png
+
+newmtl bone
+Kd 0.854904 0.788238 0.627456
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl dark
+Kd 0.082357 0.168633 0.176476
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl eye
+Kd 0.713729 0.909805 0.811767
+Ks .08 .08 .08
+Ns 102
+d 1
+
+newmtl wing_membrane
+Kd 0.192163 0.364712 0.345104
+Ks .08 .08 .08
+Ns 74
+d 1
+
+newmtl ivory
+Kd 0.909805 0.870590 0.780395
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl red
+Kd 0.654906 0.211771 0.168633
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl canopy
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 5
+d 1
+map_Kd Textures/canopy_color.png
+map_d Textures/canopy_color.png
+
+newmtl moss
+Kd 0.360791 0.423535 0.270594
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl leaf
+Kd 0.258830 0.392163 0.321575
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl cloth
+Kd 0.090201 0.180398 0.219614
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl robe
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 17
+d 1
+map_Kd Textures/robe_color.png
+map_Bump Textures/robe_normal.png
+
+newmtl skin
+Kd 0.819610 0.627456 0.501966
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl rock
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 17
+d 1
+map_Kd Textures/rock_color.png
+map_Bump Textures/rock_normal.png
