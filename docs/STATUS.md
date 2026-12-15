@@ -25,7 +25,7 @@
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
-| Shadow | 05、03 | 05 原型已提交，网页深度读回、接收点比较与编码端点检查通过 | [运行说明](../code/Assets/RealmOfInk/Shadow/README.md)与[验证记录](VERIFICATION.md)；Unity 编译、场景运行与 03 联调待执行 |
+| Shadow | 05、03 | 12/15 新增直接光合成、动态遮挡物注册及联合场景生成器。运行时 C# 独立编译、网页深度与接收点验证通过 | [接入与运行](../code/Assets/RealmOfInk/Shadow/README.md)和[网页验证](VERIFICATION.md)。Unity Editor 编译、场景实测、03 与 MainGame 联调待执行 |
 | Model import | 02 | 待实现 | 资源来源与导入 |
 | Mesh viewing | 02 | 待实现 | 法线与网格统计 |
 | 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |

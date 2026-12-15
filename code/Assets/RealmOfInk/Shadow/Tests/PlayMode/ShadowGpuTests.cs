@@ -10,12 +10,16 @@ namespace RealmOfInk.Shadow.Tests
     public class ShadowGpuTests
     {
         private GameObject root;
+        private RenderTexture receiverTarget;
+        private Material receiverMaterial;
 
         [UnityTearDown]
         public IEnumerator Cleanup()
         {
             if (root != null) Object.Destroy(root);
             yield return null;
+            if (receiverTarget != null) Object.Destroy(receiverTarget);
+            if (receiverMaterial != null) Object.Destroy(receiverMaterial);
         }
 
         [UnityTest]
@@ -39,20 +43,61 @@ namespace RealmOfInk.Shadow.Tests
             var map = root.AddComponent<CustomShadowMap>();
             Shader caster = Shader.Find("Hidden/RealmOfInk/ShadowDepth");
             Assert.That(caster != null && caster.isSupported, Is.True);
-            map.Configure(source, focus, new[] { ground.GetComponent<Renderer>(), blocker.GetComponent<Renderer>() }, caster);
+            var floor = ground.GetComponent<Renderer>();
+            var obstacle = blocker.GetComponent<Renderer>();
+            map.Configure(source, focus, new[] { floor }, caster);
+            Assert.That(map.RegisterCaster(obstacle), Is.True);
+            Assert.That(map.RegisterCaster(obstacle), Is.False);
+            Assert.That(map.RegisterCaster(null), Is.False);
+            IShadowProvider consumer = map;
+            Assert.That(consumer.TryGetFrame(out _), Is.False);
+
+            // Read an actual receiver pixel on the ground, beyond the cube footprint.
+            // The light ray through the cube at y=1.9 hits this point.
+            Vector3 ray = source.transform.forward;
+            Vector3 probe = Vector3.up * 1.9f - ray * (1.9f / ray.y);
+            var camera = new GameObject("Receiver pixel probe").AddComponent<Camera>();
+            camera.transform.SetParent(root.transform);
+            camera.transform.SetPositionAndRotation(probe + Vector3.up * 6, Quaternion.Euler(90, 0, 0));
+            camera.orthographic = true; camera.orthographicSize = .25f;
+            camera.cullingMask = 1 << 30;
+            receiverTarget = new RenderTexture(64, 64, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            camera.targetTexture = receiverTarget;
+            Shader receiver = Shader.Find("RealmOfInk/Shadow/Validation Receiver");
+            Assert.That(receiver != null && receiver.isSupported, Is.True);
+            receiverMaterial = new Material(receiver);
+            floor.sharedMaterial = receiverMaterial;
             Physics.SyncTransforms();
             yield return null; yield return null;
-            Assert.That(map.TryGetFrame(out ShadowFrame initial), Is.True);
+            Assert.That(consumer.TryGetFrame(out ShadowFrame initial), Is.True);
+            Assert.That(map.DrawCount, Is.EqualTo(2));
             Assert.That(initial.DepthDirection, Is.EqualTo(ShadowDepthDirection.NearZeroFarOne));
             Assert.That(map.Source.shadows, Is.EqualTo(LightShadows.None));
             AssertDepthMatchesCollider(initial, map.Source.transform.forward);
-            float before = ReadCentre(initial);
+            float before = ReadCentre((RenderTexture)initial.DepthTexture);
+            float dark = ReadCentre(receiverTarget);
+            Assert.That(dark, Is.GreaterThan(.02f), "Ambient light must survive occlusion.");
+            map.BypassSampling = true;
+            yield return null; yield return null;
+            Assert.That(ReadCentre(receiverTarget), Is.GreaterThan(dark + .15f));
+            Assert.That(consumer.TryGetFrame(out ShadowFrame bypassed), Is.True);
+            Assert.That(ReadCentre((RenderTexture)bypassed.DepthTexture), Is.EqualTo(before).Within(.001f));
+            map.BypassSampling = false;
+            Assert.That(map.UnregisterCaster(obstacle), Is.True);
+            Assert.That(map.UnregisterCaster(obstacle), Is.False);
+            yield return null; yield return null;
+            Assert.That(map.DrawCount, Is.EqualTo(1));
+            Assert.That(ReadCentre(receiverTarget), Is.GreaterThan(dark + .15f));
+            Assert.That(map.RegisterCaster(obstacle), Is.True);
+            yield return null; yield return null;
+            Assert.That(ReadCentre(receiverTarget), Is.EqualTo(dark).Within(.03f));
             blocker.transform.position += new Vector3(3, 0, 0);
             Physics.SyncTransforms();
             yield return null; yield return null;
             Assert.That(map.TryGetFrame(out ShadowFrame moved), Is.True);
             AssertDepthMatchesCollider(moved, map.Source.transform.forward);
-            Assert.That(Mathf.Abs(ReadCentre(moved) - before), Is.GreaterThan(.01f));
+            Assert.That(Mathf.Abs(ReadCentre((RenderTexture)moved.DepthTexture) - before), Is.GreaterThan(.01f));
+            Assert.That(ReadCentre(receiverTarget), Is.GreaterThan(dark + .15f));
             map.Source.transform.rotation = Quaternion.Euler(50, 80, 0);
             map.Bias = .005f; map.Resolution = 512;
             yield return null; yield return null;
@@ -61,6 +106,21 @@ namespace RealmOfInk.Shadow.Tests
             Assert.That(resized.TexelSize.x, Is.EqualTo(1f / 512));
             Assert.That(resized.DepthBias, Is.EqualTo(.005f));
             Assert.That(resized.WorldToShadowTexture, Is.Not.EqualTo(initial.WorldToShadowTexture));
+            AssertDepthMatchesCollider(resized, map.Source.transform.forward);
+            Assert.That(Vector3.Distance(resized.WorldToShadowTexture.MultiplyPoint(focus.position),
+                Vector3.one * .5f), Is.LessThan(.00001f));
+            source.enabled = false;
+            yield return null; yield return null;
+            Assert.That(consumer.TryGetFrame(out ShadowFrame missing), Is.False);
+            Assert.That(missing.DepthTexture, Is.Null);
+            Assert.That(Shader.GetGlobalFloat("_ROI_ShadowValid"), Is.Zero);
+            Assert.That(Shader.GetGlobalVector("_ROI_ShadowLightDirection"), Is.EqualTo(Vector4.zero));
+            Assert.That(Shader.GetGlobalColor("_ROI_ShadowLightColor"), Is.EqualTo(Color.clear));
+            Assert.That(ReadCentre(receiverTarget), Is.EqualTo(dark).Within(.03f), "Ambient only when the light is off.");
+            source.enabled = true;
+            yield return null; yield return null;
+            Assert.That(consumer.TryGetFrame(out _), Is.True);
+            Assert.That(ReadCentre(receiverTarget), Is.GreaterThan(dark + .15f));
             map.enabled = false;
             Assert.That(map.TryGetFrame(out _), Is.False);
             Assert.That(Shader.GetGlobalFloat("_ROI_ShadowValid"), Is.Zero);
@@ -83,21 +143,31 @@ namespace RealmOfInk.Shadow.Tests
         private static void AssertDepthMatchesCollider(ShadowFrame frame, Vector3 forward)
         {
             int size = frame.DepthTexture.width;
-            float uv = (size / 2 + .5f) / size;
-            Vector3 origin = frame.WorldToShadowTexture.inverse.MultiplyPoint(new Vector3(uv, uv, 0));
-            Assert.That(Physics.Raycast(origin, forward, out RaycastHit hit, 32, 1 << 30), Is.True);
-            float expected = frame.WorldToShadowTexture.MultiplyPoint(hit.point).z;
-            Assert.That(ReadCentre(frame), Is.EqualTo(expected).Within(.003f));
+            CheckPixel(size / 2, size / 2);
+            // Two off-centre samples catch a vertically mirrored render target.
+            CheckPixel(size * 3 / 8, size * 3 / 8);
+            CheckPixel(size * 3 / 8, size * 5 / 8);
+            void CheckPixel(int x, int y)
+            {
+                var uv = new Vector3((x + .5f) / size, (y + .5f) / size, 0);
+                Vector3 origin = frame.WorldToShadowTexture.inverse.MultiplyPoint(uv);
+                Assert.That(Physics.Raycast(origin, forward, out RaycastHit hit, 32, 1 << 30), Is.True);
+                float expected = frame.WorldToShadowTexture.MultiplyPoint(hit.point).z;
+                Assert.That(ReadPixel((RenderTexture)frame.DepthTexture, x, y),
+                    Is.EqualTo(expected).Within(.003f), $"Depth at texel {x}, {y}");
+            }
         }
-        private static float ReadCentre(ShadowFrame frame)
+        private static float ReadCentre(RenderTexture texture) => ReadPixel(texture, texture.width / 2, texture.height / 2);
+
+        private static float ReadPixel(RenderTexture texture, int x, int y)
         {
             RenderTexture previous = RenderTexture.active;
-            var copy = new Texture2D(1, 1, TextureFormat.RGBAFloat, false, true);
+            var format = texture.format == RenderTextureFormat.RFloat ? TextureFormat.RFloat : TextureFormat.RGBA32;
+            var copy = new Texture2D(1, 1, format, false, true);
             try
             {
-                var texture = (RenderTexture)frame.DepthTexture;
                 RenderTexture.active = texture;
-                copy.ReadPixels(new Rect(texture.width / 2, texture.height / 2, 1, 1), 0, 0);
+                copy.ReadPixels(new Rect(x, y, 1, 1), 0, 0);
                 copy.Apply(); return copy.GetPixel(0, 0).r;
             }
             finally { RenderTexture.active = previous; Object.Destroy(copy); }
