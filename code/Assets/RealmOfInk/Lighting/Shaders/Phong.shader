@@ -23,9 +23,14 @@ Shader "RealmOfInk/Phong"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma target 3.5
             #pragma multi_compile __ _GOURAUD
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            // Module 05's shared shadow sampling. Safe without a shadow provider:
+            // ROI_ShadowVisibility early-returns 1 (fully lit) when
+            // _ROI_ShadowValid < 0.5, so LightingLab still renders unchanged.
+            #include "../../Shadow/Shaders/ShadowSampling.hlsl"
 
             struct Attributes
             {
@@ -56,7 +61,9 @@ Shader "RealmOfInk/Phong"
             float4 _LightColor;   // light color (premultiplied intensity)
             float4 _AmbientColor; // ambient term
 
-            float3 Evaluate(float3 normal, float3 toLight, float3 toView)
+            // shadow is module 05's visibility factor (1 = lit, 0 = occluded). It
+            // scales the DIRECT light only, leaving the ambient term untouched.
+            float3 Evaluate(float3 normal, float3 toLight, float3 toView, float shadow)
             {
                 float3 n = normalize(normal);
                 float3 l = normalize(toLight);
@@ -71,7 +78,7 @@ Shader "RealmOfInk/Phong"
                 float ndoth = ndotl > 0 ? max(0, dot(n, h)) : 0;
                 float3 specular = _SpecularColor.rgb * pow(ndoth, _Shininess);
 
-                return _AmbientColor.rgb + _LightColor.rgb * (diffuse + specular);
+                return _AmbientColor.rgb + _LightColor.rgb * (diffuse + specular) * shadow;
             }
 
             Varyings vert (Attributes IN)
@@ -84,7 +91,8 @@ Shader "RealmOfInk/Phong"
                 OUT.normalWS = NormalizeNormalPerVertex(normInputs.normalWS);
                 #ifdef _GOURAUD
                 float3 toView = GetWorldSpaceViewDir(OUT.positionWS);
-                OUT.vertexLight = Evaluate(OUT.normalWS, _LightDir.xyz, toView);
+                float shadow = ROI_ShadowVisibility(OUT.positionWS, OUT.normalWS);
+                OUT.vertexLight = Evaluate(OUT.normalWS, _LightDir.xyz, toView, shadow);
                 #endif
                 return OUT;
             }
@@ -96,7 +104,8 @@ Shader "RealmOfInk/Phong"
                 #else
                 float3 nWS = NormalizeNormalPerPixel(IN.normalWS);
                 float3 toView = GetWorldSpaceViewDir(IN.positionWS);
-                return half4(Evaluate(nWS, _LightDir.xyz, toView), 1);
+                float shadow = ROI_ShadowVisibility(IN.positionWS, nWS);
+                return half4(Evaluate(nWS, _LightDir.xyz, toView, shadow), 1);
                 #endif
             }
             ENDHLSL
