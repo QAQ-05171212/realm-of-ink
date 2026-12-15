@@ -51,16 +51,21 @@ jobs:
           python tools/verify_art_assets.py --reproduce artifacts/art-model-check
       - name: Prepare Chromium
         run: python -m pip install playwright==1.51.0
-      - name: Play through the courtyard and SpaceLab
+      - name: Verify the courtyard and SpaceLab
         run: |
           chrome="$(command -v google-chrome)"
           "$chrome" --version
           python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png --game-screenshot artifacts/courtyard.png
-          python tools/smoke_adventure_site.py --dist site/dist --browser "$chrome" --output artifacts/adventure --full
-          python tools/smoke_art_site.py --dist site/dist --browser "$chrome" --output artifacts/art
-          python tools/smoke_shadow_site.py --dist site/dist --browser "$chrome" --output artifacts/shadow
-          python tools/test_shadow_depth.py --browser "$chrome"
+      - name: Play the complete journey with software rendering
+        run: python tools/smoke_adventure_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/adventure --full
+      - name: Verify models, GLB exports, cultural codex and photo mode
+        run: python tools/smoke_art_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/art
+      - name: Verify the shadow lab and depth boundaries
+        run: |
+          python tools/smoke_shadow_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/shadow
+          python tools/test_shadow_depth.py --browser "$(command -v google-chrome)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
         with:
           name: browser-verification
           path: |

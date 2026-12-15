@@ -21,7 +21,7 @@ export function createArtPipeline(renderer, scene, camera, quality) {
       vec3 wash=mix(dark,paper,smoothstep(.04,.78,gray)*.8+pigment*.2);wash=mix(wash,dark,edge*.8);
       float paperNoise=(roiGrain(floor(vUv/uTexel))-.5)*.025;wash+=paperNoise;
       float radius=uInk*1.35,dist=length((vUv-uCenter)*vec2(1.4,1.));float mask=uInk<=0.?0.:uInk>=1.?1.:1.-smoothstep(radius-.12,radius+.04,dist+paperNoise*.9);
-      color=mix(color,wash,mask);float vignette=smoothstep(.88,.2,length((vUv-.5)*vec2(1.,.85)));color*=.8+.2*vignette;
+      color=mix(color,wash,mask);float vignette=(1.-smoothstep(.2,.88,length((vUv-.5)*vec2(1.,.85))));color*=.8+.2*vignette;
       color+=(roiGrain(vUv+fract(uTime))-.5)*.003;gl_FragColor=vec4(color,source.a);}`});
   composer.addPass(render);composer.addPass(bloom);bloom.enabled=quality!=='performance';composer.addPass(ink);composer.addPass(new OutputPass());
   return {render(camera,progress,time,center){render.camera=camera;ink.uniforms.uInk.value=progress;ink.uniforms.uTime.value=time;if(center)ink.uniforms.uCenter.value.copy(center);composer.render();},

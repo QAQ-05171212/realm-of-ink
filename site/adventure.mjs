@@ -143,7 +143,7 @@ function boot(){
   const requestedQuality=new URLSearchParams(location.search).get('quality');
   let quality=['cinematic','balanced','performance'].includes(requestedQuality)?requestedQuality:matchMedia('(max-width:650px)').matches?'performance':'balanced';
   const renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.8));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.7));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.91;
   renderer.info.autoReset=false;
   renderer.shadowMap.enabled=quality!=='performance';renderer.shadowMap.type=T.PCFShadowMap;renderer.shadowMap.autoUpdate=false;
   const scene=new T.Scene();scene.background=new T.Color(0x82968b);scene.fog=new T.FogExp2(0x82968b,.009);
@@ -157,7 +157,7 @@ function boot(){
   const pipeline=createArtPipeline(renderer,scene,perspective,quality),inkCenter=new T.Vector2(.5,.45);
   get('art-quality').value=quality;
   get('art-quality').addEventListener('change',()=>{
-    quality=get('art-quality').value;renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.8));renderer.shadowMap.enabled=quality!=='performance';
+    quality=get('art-quality').value;renderer.setPixelRatio(Math.min(devicePixelRatio,quality==='cinematic'?1.8:quality==='balanced'?1.25:.7));renderer.shadowMap.enabled=quality!=='performance';
     const size=quality==='cinematic'?2048:1024;sun.shadow.map?.dispose();sun.shadow.map=null;sun.shadow.mapSize.set(size,size);renderer.shadowMap.needsUpdate=true;
     pipeline.setQuality(quality);world.setQuality(quality);resize();get('art-quality').blur();
   });
