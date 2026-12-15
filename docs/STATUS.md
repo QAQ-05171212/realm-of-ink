@@ -8,7 +8,7 @@
 | 集成场景 | MainGame、SpaceLab 序列化资源已提交 | [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1) 包含 Unity 生成的场景、渲染配置和包锁文件；集成回归待执行 |
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
 | 水墨与世界过渡 | 04 原型源码、材质、宣纸纹理和 InkLab 已提交 | 实现 IWorldVisual；主场景、光照及阴影联合验证待执行 |
-| 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，Unity 导入待验证 |
+| 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，02 已提供 GeometryLab 导入与查看记录 |
 | 网页连续关卡 | 《康园归卷》五章流程已构建，Chrome 键鼠通关回归通过 | 文脉、铜印、两界回廊、透视/正交观测，接入 06 两阶段战斗；实际检查读档、战败重试、结算、重玩和手机布局，共 10 项。见[试玩入口](https://yytbit.github.io/realm-of-ink/adventure.html)与[验证记录](VERIFICATION.md) |
 | 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/) |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
@@ -19,17 +19,39 @@
 |---|---|---|---|
 | Camera | 01 | 空间内核通过独立测试；交互相机待开发 | SpaceLab 与 Camera 对照 |
 | Line / Cube | 02 | 图元、Cube 平移旋转缩放与庭院灰盒已实现 | GeometryLab 两轮视图切换通过，[图元](../demo/geometry/primitives.png)与[庭院](../demo/geometry/courtyard.png) |
-| Bezier curve | 02 | 三次曲线采样与切线已实现 | ICurveSampler 已接入，IDrawFactory 待实现 |
+| Bezier curve | 02 | 三次曲线采样与切线已实现 | ICurveSampler 已接入，IDrawFactory 已实现，主场景待联调 |
 | Transformation | 02、01 | TRS 数学通过独立测试；交互面板待开发 | Unity TRS 对照 |
 | Phong lighting | 03 | 待接入 | LightingLab |
 | Gouraud shading | 03 | 待接入 | 同模型对照 |
 | Phong shading | 03 | 待接入 | 同模型对照 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
 | Shadow | 05、03 | 12/15 新增直接光合成、动态遮挡物注册及联合场景生成器。运行时 C# 独立编译、网页深度与接收点验证通过 | [接入与运行](../code/Assets/RealmOfInk/Shadow/README.md)和[网页验证](VERIFICATION.md)。Unity Editor 编译、场景实测、03 与 MainGame 联调待执行 |
-| Model import | 02 | 待实现 | 资源来源与导入 |
-| Mesh viewing | 02 | 待实现 | 法线与网格统计 |
+| Model import | 02 | 山河笔 OBJ/MTL 已导入 | GeometryLab 4，[实体](../demo/geometry/brush.png) |
+| Mesh viewing | 02 | 运行时网格统计和叠加显示 | GeometryLab 5，[线框](../demo/geometry/wire.png)、[顶点](../demo/geometry/vertices.png)、[法线](../demo/geometry/normals.png) |
 | 完整关卡 | 全模块 | 待集成 | 主场景、流程与重启 |
 | 技术演示 | 全模块 | 待集成 | 独立场景与实际结果 |
 | 发布构建 | 全模块 | 待验证 | Windows、WebGL 与课程包 |
 
 功能进度以对应源码、测试报告和运行结果更新。独立 C# 回归、Unity 测试、集成场景与发布构建分别记录。
+
+### 02 程序化桥梁（GeometryLab）
+
+Play 后按 3，选择 ProceduralBridge/BridgeMesh 调整参数。[实测画面](../demo/geometry/bridge.png)。Unity Play 模式直接调用视图切换，默认 32 段得到 272 顶点、260 三角形，中心向下射线命中桥面 Y=1.8。将高度设为 0、细分改为 8 后得到 80 顶点、68 三角形，命中 Y=0。切回图元及庭院后桥已隐藏，仅一台相机激活。键盘输入和角色行走待实测。
+
+GeometryLab 按 3 支持鼠标绘桥。Play 模式向 SetStroke 注入正反两条 S 形样本，中心射线均命中 Y=1.8，法线 Y≈1，宽度 2.6，长度 0.2 的笔迹被拒绝，复位后包围盒尺寸为 10 × 2.3 × 2.6。[样本截图](../demo/geometry/stroke.png)。实际鼠标拖动与主场景接口联调待验证。
+
+### 02 木板纹理验证
+
+GeometryLab Play 模式下，[默认桥](../demo/geometry/timber.png)及 [S 形样本](../demo/geometry/timber-curve.png)各 260 个三角形，中心线累计 U 分别为 10.806 和 12.598。检查所有面含端面，未发现 UV 零面积、绕序与法线方向冲突、非单位法线或切线与法线不正交。程序切换[纯色对照](../demo/geometry/timber-plain.png)，实体 T 键待人工复核。
+
+### 02 南校园庭院
+
+GeometryLab 已在 Play 模式验证[全景](../demo/geometry/campus.png)和[主楼](../demo/geometry/huaishi.png)切换逻辑，均为单相机。沿 X=0、Y=1、Z=-6.15 至 7.15 做半径 0.3 的球形扫掠，忽略触发器后无阻挡。实体 H 键与 MainGame 角色通行待联调。
+
+### 02 山河笔
+
+Play 实测导入 957 个渲染顶点、957 条法线、957 个 UV、1728 个三角形和 5 个材质槽。程序调用 1 → 2 → 3 → 5 → 4 → 2，均只有一台活动相机。截图为相机直接渲染，未包含 GUI。键鼠操作待人工复核。
+
+### 02 绘画实体工厂
+
+在临时 Unity 6000.0.65f1 工程以 origin/main c3798dd 叠加本地 Geometry 和 GeometryLab，批处理 Play 模式 13 项检查通过。01 SpacePickerComponent 的三次像素投影可生成桥，清空或修改调用端输入后中心射线命中 Y=1.8，渲染与碰撞共用网格。06 CombatLab.BindDrawing 接受 Sword、Shield，关闭传入碰撞体，连续重复 Sword 被拒绝并保留调用方所有权，灵力从 100 到 48。GeometryLab 连续重画及无效输入仅保留一座活动桥，切换庭院后隐藏。主场景鼠标输入、角色过桥及完整战斗回归待联合验证。接线说明见 [Geometry README](../code/Assets/RealmOfInk/Geometry/README.md)。
