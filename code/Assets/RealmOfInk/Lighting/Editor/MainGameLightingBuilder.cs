@@ -119,7 +119,7 @@ namespace RealmOfInk.Lighting.Editor
 
         private static void AttachShadow(Light light, Renderer[] casters, Shader depthShader)
         {
-            CustomShadowMap provider = Object.FindFirstObjectByType<CustomShadowMap>();
+            CustomShadowMap provider = UnityEngine.Object.FindFirstObjectByType<CustomShadowMap>();
             if (provider != null) return; // already integrated
 
             var holder = new GameObject("Custom shadow provider");
