@@ -61,7 +61,7 @@
 | Gouraud shading | 03 | 同模型切换与对照素材已合入 | 指定版本 Unity 中与 05 联合回归 |
 | Phong shading | 03 | 逐片元着色与对照素材已合入 | 指定版本 Unity 中与 05 联合回归 |
 | Texture mapping | 04、03 | 04 已提交底图与宣纸纹理采样原型 | InkLab 与主场景联调 |
-| Shadow | 05、03 | 12/15 新增直接光合成、动态遮挡物注册及联合场景生成器。运行时 C# 独立编译、网页深度与接收点验证通过 | [接入与运行](../code/Assets/RealmOfInk/Shadow/README.md)和[网页验证](VERIFICATION.md)。Unity Editor 编译通过，阴影专项场景和 03 与 MainGame 联调待验收 |
+| Shadow | 05、03 | 12/16 完成[深度图、Bias、PCF 和性能对照](../demo/shadow/README.md)。新增 F4 实验室控件与光向同步，运行时 C# 独立编译通过 | [复现及操作](../code/Assets/RealmOfInk/Shadow/README.md)。已有 Windows 联合场景深度读回记录。新控件、方向同步和 MainGame 接入待 Unity 实测 |
 | Model import | 02 | 山河笔 OBJ/MTL 已导入 | GeometryLab 4，[实体](../demo/geometry/brush.png) |
 | Mesh viewing | 02 | 运行时网格统计和叠加显示 | GeometryLab 5，[线框](../demo/geometry/wire.png)、[顶点](../demo/geometry/vertices.png)、[法线](../demo/geometry/normals.png) |
 | 完整关卡 | 全模块 | CombatJourney 已接通手绘桥、双世界与战斗；网页五章流程通过键鼠回归 | Unity Windows 独立构建、全量编辑器测试和主线自动回归通过 |

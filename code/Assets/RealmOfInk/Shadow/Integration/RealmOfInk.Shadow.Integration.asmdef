@@ -1,0 +1,5 @@
+{
+  "name": "RealmOfInk.Shadow.Integration",
+  "rootNamespace": "RealmOfInk.Shadow.Integration",
+  "references": ["RealmOfInk.Shadow", "RealmOfInk.Lighting", "RealmOfInk.Shared"]
+}

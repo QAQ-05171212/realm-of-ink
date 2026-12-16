@@ -1,6 +1,8 @@
 using System.Collections;
 using NUnit.Framework;
+using RealmOfInk.Lighting;
 using RealmOfInk.Shared;
+using RealmOfInk.Shadow.Integration;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -20,6 +22,93 @@ namespace RealmOfInk.Shadow.Tests
             yield return null;
             if (receiverTarget != null) Object.Destroy(receiverTarget);
             if (receiverMaterial != null) Object.Destroy(receiverMaterial);
+            if (SceneManager.GetActiveScene().name == "LightingShadowLab")
+            {
+                Shader.DisableKeyword("_GOURAUD");
+                yield return SceneManager.LoadSceneAsync("SpaceLab");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator F4LabUsesOneLightAndPreservesCubePlacement()
+        {
+            Assert.That(Application.CanStreamedLevelBeLoaded("LightingShadowLab"), Is.True);
+            yield return SceneManager.LoadSceneAsync("LightingShadowLab");
+            yield return null; yield return null;
+            var map = Object.FindFirstObjectByType<CustomShadowMap>();
+            Assert.That(map, Is.Not.Null);
+            Assert.That(map.GetComponent<JointShadowBinding>(), Is.Not.Null);
+            var ui = map.GetComponent<ShadowLabControls>();
+            Assert.That(ui, Is.Not.Null);
+            Assert.That(ui.DepthVisible, Is.True);
+            var preview = Resources.Load<Shader>("DepthPreview");
+            Assert.That(preview != null && preview.isSupported, Is.True);
+            Assert.That(map.Source, Is.Not.Null);
+            var light = map.Source.GetComponent<PhongLightController>();
+            Assert.That(light != null && light.isActiveAndEnabled, Is.True);
+            var cube = GameObject.Find("PhongCube").transform;
+            Assert.That(Vector3.Distance(cube.position, new Vector3(1.1f, 1.1f, 0)), Is.LessThan(.001f));
+            Assert.That(map.TryGetFrame(out var first), Is.True);
+            Assert.That(first.DepthTexture.width, Is.EqualTo(1024));
+            Assert.That(map.DrawCount, Is.EqualTo(3));
+            var origin = cube.position;
+
+            // Look straight down at a point outside the cube footprint, on the
+            // light ray through its upper half. Keep the actual 03 ground material.
+            Assert.That(GameObject.Find("Ground").GetComponent<Renderer>().sharedMaterial.shader.name,
+                Is.EqualTo("RealmOfInk/Phong"));
+            var ray = map.Source.transform.forward;
+            var inside = origin + Vector3.up * .4f;
+            var probe = inside - ray * (inside.y / ray.y);
+            Assert.That(probe.z, Is.GreaterThan(.8f));
+            root = new GameObject("Joint ground pixel probe");
+            var camera = root.AddComponent<Camera>();
+            camera.transform.SetPositionAndRotation(probe + Vector3.up * 6, Quaternion.Euler(90, 0, 0));
+            camera.orthographic = true;
+            camera.orthographicSize = .25f;
+            receiverTarget = new RenderTexture(64, 64, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            camera.targetTexture = receiverTarget;
+            yield return null; yield return null;
+            float shadowed = ReadCentre(receiverTarget);
+            Assert.That(shadowed, Is.GreaterThan(.02f), "Ambient light must survive.");
+            map.BypassSampling = true;
+            yield return null; yield return null;
+            float unshadowed = ReadCentre(receiverTarget);
+            Assert.That(unshadowed, Is.GreaterThan(shadowed + .15f), "03 must sample 05 on the actual floor.");
+            map.BypassSampling = false;
+            ui.BlockerOffset = 2;
+            yield return null; yield return null;
+            Assert.That(ReadCentre(receiverTarget), Is.EqualTo(unshadowed).Within(.04f));
+            ui.BlockerOffset = 0;
+            yield return null; yield return null;
+            Assert.That(ReadCentre(receiverTarget), Is.EqualTo(shadowed).Within(.04f));
+
+            ui.BlockerOffset = 1;
+            light.lightDirection = new Vector3(-.6f, .8f, .3f);
+            map.Bias = .003f;
+            map.FilterRadius = 2;
+            yield return null; yield return null;
+            Assert.That(Vector3.Distance(cube.position, origin + Vector3.right), Is.LessThan(.001f));
+            Assert.That(Vector3.Dot(-map.Source.transform.forward, light.lightDirection.normalized), Is.GreaterThan(.99999f));
+            Assert.That(map.TryGetFrame(out var second), Is.True);
+            Assert.That(second.WorldToShadowTexture, Is.Not.EqualTo(first.WorldToShadowTexture));
+            Assert.That(second.DepthBias, Is.EqualTo(.003f));
+            Assert.That(Shader.GetGlobalVector("_ROI_ShadowSettings").z, Is.EqualTo(2f));
+            light.lightDirection = Vector3.zero;
+            yield return null; yield return null;
+            Assert.That(Vector3.Dot(-map.Source.transform.forward, Vector3.up), Is.GreaterThan(.99999f));
+            yield return SceneManager.LoadSceneAsync("SpaceLab");
+            yield return null;
+            Assert.That(Object.FindFirstObjectByType<JointShadowBinding>(), Is.Null);
+            Assert.That(Shader.GetGlobalFloat("_ROI_ShadowValid"), Is.Zero);
+            yield return SceneManager.LoadSceneAsync("LightingShadowLab");
+            yield return null; yield return null;
+            var reloaded = Object.FindFirstObjectByType<CustomShadowMap>();
+            Assert.That(reloaded != null && reloaded.TryGetFrame(out _), Is.True);
+            Assert.That(reloaded.GetComponents<ShadowLabControls>().Length, Is.EqualTo(1));
+            Assert.That(reloaded.GetComponents<JointShadowBinding>().Length, Is.EqualTo(1));
+            Assert.That(Vector3.Distance(GameObject.Find("PhongCube").transform.position, origin), Is.LessThan(.001f));
+            LogAssert.NoUnexpectedReceived();
         }
 
         [UnityTest]
