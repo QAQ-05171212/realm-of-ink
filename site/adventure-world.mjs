@@ -151,7 +151,7 @@ export function buildWorld(scene, quality = 'balanced') {
   }
   setQuality(quality);
   const labelPosition=new T.Vector3();
-  return {hero,boss,cameraObstacles,marks:observatory.flatMap(p=>[p.mesh,p.orb]),
+  return {hero,boss,materials,cameraObstacles,marks:observatory.flatMap(p=>[p.mesh,p.orb]),
     setQuality,
     inspect:()=>({scene:stats(scene),hall:stats(hall),dragon:stats(dragon),scholar:stats(hero.root),guardian:stats(boss.root),fish:stats(fish),quality:currentQuality}),
     update(s,dt,time,walking,facing,cameraPosition,camera){

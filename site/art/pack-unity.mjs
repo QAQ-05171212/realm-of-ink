@@ -1,19 +1,22 @@
+import {buildHands} from './hands.mjs';
 import * as T from 'three';
 import {writeFile} from 'node:fs/promises';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {school,skyline,bronze} from './east-campus.mjs';
-import {buildScholar} from './creatures.mjs';
+import {buildScholar,buildGuardian} from './creatures.mjs';
 
 // Bake each joint in its own local space. The runtime supplies its own motion.
 // Per-vertex RGB stores sRGB pigments. Alpha marks emissive inlays.
 export async function packUnity(filename,m){
   const hero=buildScholar(m).root,body=hero.getObjectByName('Spine'),tree=bronze(m);
   const named=(parent,name)=>parent.children.filter(x=>x.name===name);
+  const beast=buildGuardian(m).root,spine=beast.getObjectByName('Spine');
   const joints=[body,body.getObjectByName('Head'),...named(hero,'Hip'),...named(body,'Shoulder'),
     body.getObjectByName('Wrist'),body.getObjectByName('Mantle'),body.getObjectByName('Golden Meridian'),
-    ...named(body,'Celadon wing'),school(m,false),skyline(m),tree.trunk,...tree.birds,tree.sun];
+    ...named(body,'Celadon wing'),school(m,false),skyline(m),tree.trunk,...tree.birds,tree.sun,
+    spine,spine.getObjectByName('Skull'),spine.getObjectByName('Kapok'),...named(spine,'Paw'),...buildHands(m)];
   hero.updateMatrixWorld(true);tree.root.updateMatrixWorld(true);
-  const chunks=[Buffer.from('KYG1')];
+  const chunks=[Buffer.from('KYG2')];
   const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);chunks.push(b);};
   u32(joints.length);
   for(const joint of joints){

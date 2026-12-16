@@ -78,8 +78,20 @@ def run(url, browser_path, output, full, native_gpu=False, quality='performance'
                 st=snapshot()
                 assert abs(pos[0]-st['x'])<.1 and abs(pos[1]-1.74-st['height'])<.1
                 page.screenshot(path=output / (label+'-eye.png'))
-                page.locator('#view-mode').click()
-                page.wait_for_function('journey.art().fov===53 && journey.art().heroVisible')
+                assert page.evaluate('journey.art().hands')
+                if label=='entry':
+                    page.mouse.move(461,310)
+                    page.wait_for_timeout(500)
+                    before=page.evaluate('journey.art()')
+                    page.mouse.move(536,346,steps=3)
+                    page.wait_for_function('(v)=>journey.art().forward[0]<v[0]-.05 && journey.art().forward[1]<v[1]-.025',arg=before['forward'])
+                    page.mouse.move(461,310,steps=3)
+                    page.keyboard.press('n')
+                    assert not page.evaluate('journey.art().bob')
+                    page.keyboard.press('n')
+                    checks.append('Mouse turns the eye camera on two axes without dragging, and N toggles bob')
+                page.keyboard.press('i')
+                page.wait_for_function('journey.art().fov<60 && journey.art().heroVisible && !journey.art().hands && !journey.art().locked')
             eye_view('entry')
             page.screenshot(path=output / 'campus.png')
             for j,(x,y) in enumerate([(0,0),(1,0),(0,1),(1,1)]):
