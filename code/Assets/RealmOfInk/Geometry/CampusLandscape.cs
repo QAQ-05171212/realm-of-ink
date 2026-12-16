@@ -13,7 +13,8 @@ namespace RealmOfInk.Geometry
             "664839","244E40","497E44","8EAD50","69924F","803C53","DB5042","E4AC4F",
             "A59F8E","CEC5AE","475553","346D62","A9664A","FFE4A1"
         };
-        private Mesh mesh;
+        private Mesh mesh, doorMesh;
+        private GameObject door;
         private Material[] materials;
         private Texture2D lawn;
         private Renderer oldCrown;
@@ -44,7 +45,31 @@ namespace RealmOfInk.Geometry
             }
             garden.GetComponent<MeshFilter>().sharedMesh=mesh;
             garden.GetComponent<MeshRenderer>().sharedMaterials=materials;
-            if (main) return;
+            if (main)
+            {
+                // Replace the primitive trees only in the gameplay instance.
+                foreach (Transform child in transform)
+                    if (child.name == "BanyanCanopy" || child.name.StartsWith("Tree_"))
+                        child.gameObject.SetActive(false);
+
+                foreach (var root in gameObject.scene.GetRootGameObjects())
+                {
+                    if (root.name != "GateStub") continue;
+                    var panels = new Builder();
+                    panels.Door();
+                    doorMesh = panels.Finish();
+                    door = new GameObject("朱门铜环", typeof(MeshFilter), typeof(MeshRenderer));
+                    // Author in courtyard units before the optional preview scales both roots.
+                    door.transform.SetParent(transform, false);
+                    door.transform.SetParent(root.transform, true);
+                    door.layer = root.layer;
+                    door.GetComponent<MeshFilter>().sharedMesh = doorMesh;
+                    door.GetComponent<MeshRenderer>().sharedMaterials =
+                        panels.Used.ConvertAll(t => materials[builder.Used.IndexOf(t)]).ToArray();
+                    break;
+                }
+                return;
+            }
 
             lawn=new Texture2D(128,128,TextureFormat.RGBA32,true) { name="Lawn · 5502" };
             var pixels=new Color32[128*128];
@@ -70,6 +95,8 @@ namespace RealmOfInk.Geometry
         {
             if (oldCrown) oldCrown.enabled=wasVisible;
             if (garden) Destroy(garden);
+            if (door) Destroy(door);
+            if (doorMesh) Destroy(doorMesh);
             if (mesh) Destroy(mesh);
             if (lawn) Destroy(lawn);
             if (materials!=null) foreach (var mat in materials) if (mat) Destroy(mat);
@@ -266,12 +293,107 @@ namespace RealmOfInk.Geometry
 
             public readonly List<Tone> Used = new();
 
-            // Keep the river, landing pads, seal, walking axis and existing banyans untouched.
-            private void MainGarden()
+            public void Door()
             {
                 foreach (int side in new[]{-1,1})
                 {
+                    for (int i=0;i<7;i++)
+                        Block(Tone.Brick,side*(.115f+i*.2f),1.13f,2.618f,.19f,2.18f,.038f);
+                    foreach (float y in new[]{.2f,1.14f,2.07f})
+                    {
+                        Block(Tone.Bark,side*.71f,y,2.58f,1.39f,.115f,.05f);
+                        for(int i=0;i<5;i++)
+                            Bush(new Vector3(side*(.18f+i*.26f),y,2.543f),.032f,.032f,Tone.Gold,Tone.Gold,5);
+                    }
+                    Block(Tone.Bark,side*.055f,1.13f,2.585f,.08f,2.22f,.05f);
+                    float x=side*.245f;
+                    Block(Tone.Gold,x,1.24f,2.54f,.11f,.13f,.045f);
+                    var center=new Vector3(x,1.115f,2.50f);
+                    Vector3 Arc(int i) => new Vector3(Cos(i*PI/12),Sin(i*PI/12),0);
+                    for(int i=0;i<24;i++)
+                    {
+                        var a=Arc(i); var b=Arc(i+1);
+                        Face(Tone.Gold,center+a*.095f,center+b*.095f,center+b*.122f,center+a*.122f);
+                    }
+                }
+            }
+
+            private void Portal()
+            {
+                for(int i=-15;i<=15;i++)
+                {
+                    float lift=.19f*Pow(Abs(i)/15f,4);
+                    for(int j=-3;j<=3;j++)
+                    {
+                        float y=2.79f+lift-.065f*Abs(j);
+                        Block(Tone.Jade,i*.13f,y,2.8f+j*.17f,.131f,.115f,.18f);
+                        Block(Tone.Pine,i*.13f,y+.065f,2.8f+j*.17f,.046f,.05f,.19f);
+                    }
+                    Block(Tone.Slate,i*.13f,2.84f+lift,2.8f,.132f,.19f,.14f);
+                }
+                Block(Tone.Gold,0,2.416f,2.395f,1.07f,.34f,.06f);
+                Block(Tone.Pine,0,2.416f,2.355f,1.014f,.29f,.04f);
+                for(int i=-1;i<=1;i++)
+                {
+                    float x=i*.23f;
+                    Block(Tone.Gold,x,2.41f,2.32f,.035f,i==0?.19f:.115f,.04f);
+                    Block(Tone.Gold,x,2.357f,2.32f,.166f,.028f,.04f);
+                }
+                foreach(int side in new[]{-1,1})
+                {
+                    float x=side*1.59f;
+                    Block(Tone.Stone,x,.15f,2.8f,.43f,.3f,.69f);
+                    Block(Tone.Bark,x,2.19f,2.55f,.49f,.15f,.53f);
+                    Block(Tone.Gold,x,2.03f,2.18f,.025f,.48f,.025f);
+                    Bush(new Vector3(x,1.84f,2.18f),.155f,.217f,Tone.Petal,Tone.Light,10);
+                    foreach(float y in new[]{1.65f,2.03f})
+                        Block(Tone.Gold,x,y,2.18f,.149f,.045f,.149f);
+                }
+            }
+
+            // Leave the full central road and both drawing pads clear.
+            private void Bank(int side,float edge,int inland)
+            {
+                for(int i=0;i<9;i++)
+                {
+                    float x=side*(1.6f+.31f*i);
+                    Block(i%3==0?Tone.Sand:Tone.Stone,x,.074f,edge+inland*.064f,.304f,.148f,.19f);
+                    if(i<2) continue;
+                    var p=new Vector3(x,.078f,edge-inland*Rand(.08f,.24f));
+                    Bush(p,Rand(.08f,.17f),Rand(.07f,.15f),Tone.Slate,Tone.Stone,6);
+                    for(int k=0;k<6;k++)
+                    {
+                        var dir=Radial(k*1.05f);
+                        var basePoint=p+dir*.065f;
+                        var tip=basePoint+dir*.105f+up*Rand(.14f,.43f);
+                        var w=Cross(dir,up)*.022f;
+                        Face(Tone.Grass,basePoint-w,basePoint+w,tip);
+                        Face(Tone.Leaf,basePoint+w,basePoint-w,tip);
+                    }
+                    if(i%2==0) continue;
+                    var pad=p-inland*forward*Rand(.29f,.58f);
+                    Bush(pad,.143f,.012f,Tone.Pine,Tone.Leaf,9);
+                    if(i==5) Bush(pad+up*.047f,.062f,.055f,Tone.Petal,Tone.Light,7);
+                }
+            }
+
+            private void MainGarden()
+            {
+                Portal();
+                foreach (int side in new[]{-1,1})
+                {
                     Gate(side);
+                    Wall(side);
+                    Bank(side,-5.1f,-1);
+                    Bank(side,-2.55f,1);
+                    foreach(float z in new[]{-6.4f,-1.18f,1.01f,4.72f}) Border(side,z);
+                    foreach(float z in new[]{-6.24f,.32f})
+                        Banyan(new Vector3(side*3.29f,0,z),Rand(.91f,1.07f));
+                    foreach(float z in new[]{-5.4f,-1.6f,2.9f,6.2f})
+                        Banyan(new Vector3(side*6.45f,0,z),Rand(1.16f,1.47f));
+                    Block(Tone.Slate,side*4.42f,1.53f,.45f,.49f,.083f,16.23f);
+                    for(int i=0;i<90;i++)
+                        Block(Tone.Jade,side*4.42f,1.59f,-7.55f+i*.18f,.55f,.073f,.12f);
                     Palm(new Vector3(side*4.96f,0,5.76f),5.03f);
                     for (int k=0;k<7;k++)
                         Bush(new Vector3(side*(1.98f+.336f*k),.216f,6.67f+Rand(-.13f,.13f)),
@@ -325,6 +447,11 @@ namespace RealmOfInk.Geometry
             {
                 if (main) MainGarden();
                 else LabGarden(yard);
+                return Finish();
+            }
+
+            public Mesh Finish()
+            {
                 var result=new Mesh { name="Garden · 5502",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32 };
                 result.SetVertices(vertices);
                 result.SetUVs(0,vertices.ConvertAll(p => new Vector2(p.x,p.z)*.42f));

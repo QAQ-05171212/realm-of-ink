@@ -5,6 +5,7 @@ namespace RealmOfInk.Spatial
     public sealed class CourtyardRiver : MonoBehaviour
     {
         private Material water;
+        private Texture2D wash;
         private Material gold;
         private Material foam;
         private readonly LineRenderer[] ripples = new LineRenderer[24];
@@ -25,7 +26,22 @@ namespace RealmOfInk.Spatial
             float halfLength = road.localScale.z * 0.5f;
             SetRoad(road, -halfLength, CourtyardBridge.NearBank);
             SetRoad(farRoad, CourtyardBridge.FarBank, halfLength);
-            water = Paint(new Color(0.09f, 0.43f, 0.46f));
+            water = Paint(Color.white);
+            // Stretch the noise along the current. The cube top maps the full river width.
+            wash = new Texture2D(512, 64, TextureFormat.RGBA32, true)
+                { name = "碧水", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[512 * 64];
+            for (int y = 0; y < 64; y++)
+            for (int x = 0; x < 512; x++)
+            {
+                float wave = Mathf.PerlinNoise(x * .045f, y * .29f);
+                float bank = Mathf.Abs(y / 31.5f - 1f);
+                pixels[y * 512 + x] = Color.Lerp(new Color(.055f,.29f,.33f),
+                    new Color(.35f,.69f,.61f), wave * .58f + bank * bank * .47f);
+            }
+            wash.SetPixels32(pixels);
+            wash.Apply(true, true);
+            water.mainTexture = wash;
             gold = Paint(new Color(1, 0.73f, 0.14f));
             foam = Paint(new Color(0.49f, 0.83f, 0.79f));
             var river = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -34,17 +50,18 @@ namespace RealmOfInk.Spatial
             river.GetComponent<Collider>().enabled = false;
             float depth = CourtyardBridge.FarBank - CourtyardBridge.NearBank;
             float center = (start.z + end.z) / 2;
-            river.transform.position = new Vector3(0, 0.034f, center);
+            river.transform.localPosition = new Vector3(0, 0.034f, center);
             river.transform.localScale = new Vector3(20, 0.068f, depth);
             river.GetComponent<Renderer>().sharedMaterial = water;
             var random = new System.Random(25);
             for (int i = 0; i < ripples.Length; i++)
             {
-                var line = Stroke(transform, foam, 0.022f, 2);
+                var line = Stroke(transform, foam, 0.012f + i % 3 * .004f, 7);
                 float x = (float)random.NextDouble() * 8 - 4;
                 float z = center + ((float)random.NextDouble() - 0.5f) * (depth - 0.2f);
-                line.SetPosition(0, new Vector3(x, 0.079f, z));
-                line.SetPosition(1, new Vector3(x + 0.14f + i % 5 * 0.09f, 0.079f, z));
+                for (int j = 0; j <= 6; j++)
+                    line.SetPosition(j, new Vector3(x + j * (.031f + i % 5 * .019f),
+                        .079f, z + .031f * Mathf.Sin(j + i)));
                 ripples[i] = line;
             }
             var pads = new GameObject("Bridge landings");
@@ -70,7 +87,7 @@ namespace RealmOfInk.Spatial
 
         private static LineRenderer Stroke(Transform parent, Material mat, float width, int count)
         {
-            var obj = new GameObject(count == 2 ? "Ripple" : "Landing");
+            var obj = new GameObject(count == 7 ? "Ripple" : "Landing");
             obj.transform.SetParent(parent, false);
             var line = obj.AddComponent<LineRenderer>();
             line.useWorldSpace = false;
@@ -88,6 +105,7 @@ namespace RealmOfInk.Spatial
 
         private void OnDestroy()
         {
+            Destroy(wash);
             Destroy(water);
             Destroy(gold);
             Destroy(foam);

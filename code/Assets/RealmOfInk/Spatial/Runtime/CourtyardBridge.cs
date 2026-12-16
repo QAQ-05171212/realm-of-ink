@@ -29,8 +29,11 @@ namespace RealmOfInk.Spatial
         public string Hint { get; private set; }
         public static bool OverWater(float z) => z > NearBank - 0.2f && z < FarBank + 0.2f;
 
-        public void Initialize(OrbitCamera orbit, SpacePickerComponent space)
+        private float scale = 1f;
+
+        public void Initialize(OrbitCamera orbit, SpacePickerComponent space, float campusScale = 1f)
         {
+            scale = campusScale;
             rig = orbit;
             picker = space;
             var obj = new GameObject("Bridge preview");
@@ -53,7 +56,7 @@ namespace RealmOfInk.Spatial
             var camera = picker.ViewCamera.transform;
             savedPosition = camera.position;
             savedRotation = camera.rotation;
-            camera.SetPositionAndRotation(new Vector3(0, 7.5f, -3.825f), Quaternion.Euler(90, 0, 0));
+            camera.SetPositionAndRotation(new Vector3(0, 7.5f, -3.825f) * scale, Quaternion.Euler(90, 0, 0));
             if (bridge.Root) bridge.Root.SetActive(false);
             Hint = "按住左键连接两岸金环，松手成桥  ·  Esc 取消";
         }
@@ -78,6 +81,7 @@ namespace RealmOfInk.Spatial
         public void Sample(Vector2 pixel)
         {
             if (!Drawing || !picker.TryDrawPoint(pixel, out var point)) return;
+            point /= scale;
             point.y = StartPad.y;
             if (stroke.Count == 0)
             {
@@ -91,7 +95,7 @@ namespace RealmOfInk.Spatial
             stroke.Add(point);
             ink.color = invalid ? new Color(1, 0.35f, 0.18f) : new Color(0.35f, 1, 0.87f);
             preview.positionCount = stroke.Count;
-            preview.SetPosition(stroke.Count - 1, point + Vector3.up * 0.14f);
+            preview.SetPosition(stroke.Count - 1, (point + Vector3.up * 0.14f) * scale);
         }
 
         private bool SnapStroke()
@@ -153,7 +157,8 @@ namespace RealmOfInk.Spatial
                 return false;
             }
             // Flatten the short crossing without changing the GeometryLab prototype.
-            next.Root.transform.localScale = new Vector3(1, 0.32f, 1);
+            next.Root.transform.position *= scale;
+            next.Root.transform.localScale = new Vector3(1, 0.32f, 1) * scale;
             ApplyInkLayer(next.Root);
             Physics.SyncTransforms();
             if (bridge.Root) Destroy(bridge.Root);
@@ -166,19 +171,19 @@ namespace RealmOfInk.Spatial
         public bool HasFooting(float x, float z)
         {
             if (!OverWater(z)) return true;
-            return OnDeck(x, z, out _) && OnDeck(x - 0.18f, z, out _) && OnDeck(x + 0.18f, z, out _);
+            return OnDeck(x, z, out _) && OnDeck(x - 0.18f / scale, z, out _) && OnDeck(x + 0.18f / scale, z, out _);
         }
 
         private bool OnDeck(float x, float z, out RaycastHit hit)
         {
             hit = default;
             return bridge.Collider && bridge.Collider.Raycast(
-                new Ray(new Vector3(x, 6, z), Vector3.down), out hit, 7) && hit.normal.y > 0.5f;
+                new Ray(new Vector3(x, 6, z) * scale, Vector3.down), out hit, 7 * scale) && hit.normal.y > 0.5f;
         }
 
         public float Surface(float x, float z)
         {
-            float road = Mathf.Abs(x) <= 1.4f ? 0.05f : 0;
+            float road = Mathf.Abs(x) <= 1.4f ? 0.05f * scale : 0;
             return OnDeck(x, z, out var hit) ? Mathf.Max(road, hit.point.y) : road;
         }
 
