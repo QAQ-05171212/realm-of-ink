@@ -1,4 +1,6 @@
 import './adventure.css';
+import {awaken} from './sky-rift.mjs';
+import {startFlight,advanceFlight,sketchBoard} from './sketch.mjs';
 import * as T from 'three';
 import {basis,rayAt} from './space.mjs';
 import {STEP} from './combat-adapter.mjs';
@@ -10,11 +12,12 @@ import {createArtPipeline} from './art/postprocessing.mjs';
 import {culture,unlockedCulture} from './culture.mjs';
 
 const get=id=>document.getElementById(id),app=get('journey'),canvas=get('journey-view'),dialog=get('journey-dialog');
-const SLOT='realm-of-ink-journey-v1',titles=['拾回文脉','两界回廊','视界机关','红棉试炼','万象归元'];
+const SLOT='realm-of-ink-journey-v1',titles=['天裂康园','一笔凌云','视界机关','红棉试炼','万象归元'];
 const elementNames=['金 · 穿甲','木 · 破甲','水 · 缓行','火 · 克生灵','土 · 双重结界'];
 let state=newJourney(),started=false,paused=true,seenCombat=false,ended=false,deathShown=false;
 let yaw=0,pitch=.26,cameraDistance=7.2,previous=performance.now(),accumulator=0,facing=0,noticeUntil=0,lastSave=0;
 let pointer=null,ritual=[],audio=null,muted=false,hurtUntil=0,walking=false;
+let graph=false,pencil=false;
 let photo=false,captureRequested=false;
 const keys=new Set(),pending={};
 const storage={get(){try{return localStorage.getItem(SLOT);}catch{return null;}},set(value){try{localStorage.setItem(SLOT,value);}catch{}}};
@@ -73,14 +76,25 @@ function pauseMenu(){
     [muted?'开启声音':'关闭声音',()=>{muted=!muted;pauseMenu();}],['返回封面',()=>{dialog.close();started=false;paused=true;get('journey-intro').hidden=false;get('journey-hud').hidden=true;get('continue').hidden=false;}],
   ]);
 }
-function help(){modal('执笔入园','探索：WASD 或方向键移动，Shift 疾行；右键拖动镜头，滚轮缩放。靠近物件按 E，按 R 切换现实与画境。\n\n观测：进入视界观测台后，按提示点击场景中的字环；P 切换透视与正交。\n\n试炼：按住 J 连续挥笔，按住 F 蓄力后松开；空格闪避，Z 飞剑，X 结界，1–5 换元素。第一阶段用木破甲，第二阶段用火反击。红圈表示攻击落点。\n\nC 康园山海图志，Tab 手札，F6 留影，Esc 暂停。手机可使用屏幕按钮和方向键。');}
+function help(){modal('执笔入园','守印人：按住 J 引雷，K 反击金星，L 召应龙。过门后按 B 手绘飞行路径，G 查看渲染数据，H 切换彩铅。\n\n探索：WASD 或方向键移动，Shift 疾行；右键拖动镜头，滚轮缩放。靠近物件按 E，按 R 切换现实与画境。\n\n观测：进入视界观测台后，按提示点击场景中的字环；P 切换透视与正交。\n\n试炼：按住 J 连续挥笔，按住 F 蓄力后松开；空格闪避，Z 飞剑，X 结界，1–5 换元素。第一阶段用木破甲，第二阶段用火反击。红圈表示攻击落点。\n\nC 康园山海图志，Tab 手札，F6 留影，Esc 暂停。手机可使用屏幕按钮和方向键。');}
+function sketch(){
+  if(paused||chapter(state)!==2||state.flight||state.transition)return;
+  if(state.z<13||state.z>15){announce('到第一道门北侧的金线处起笔，距院门一至三步。');return;}
+  modal('一笔凌云','用鼠标或手指画一条飞行曲线。横向是前进距离，纵向是飞行高度。松手后沿你的曲线飞越回廊。',[['返回庭院',closeDialog]],'中山大学计算机学院 · 自由手绘场景');
+  sketchBoard(get('dialog-content'),points=>{
+    if(!startFlight(state,points))return false;
+    closeDialog();yaw=0;graph=true;tone(523,.48);return true;
+  });
+}
+function togglePencil(){pencil=!pencil;announce(pencil?'彩铅分层 · 轮廓、明暗、排线':'恢复场景原色');}
+get('sketch').onclick=sketch;get('pencil').onclick=togglePencil;get('lab').onclick=()=>{graph=!graph;};
 function resetCamera(){yaw=0;pitch=.26;cameraDistance=7.2;accumulator=0;}
 function begin(resume=false){
   state=resume?restore(storage.get())||newJourney():newJourney();started=true;paused=false;ended=false;deathShown=false;seenCombat=false;
   photo=false;app.dataset.photo='false';get('photo-tools').hidden=true;
   resetCamera();get('journey-intro').hidden=true;get('journey-hud').hidden=false;get('continue').hidden=true;
   if(window.AudioContext){audio??=new AudioContext();audio.resume();}
-  checkpoint();previous=performance.now();announce(resume?'已回到最近的章节节点':'第一步：在两界间寻回三页文脉。按 R 往返观察。',5);
+  checkpoint();previous=performance.now();announce(resume?'已回到最近的章节节点':'应龙认你为守印人。按住 J 引雷，金星来时按 K。',5);
 }
 get('begin').addEventListener('click',()=>begin(false));get('continue').addEventListener('click',()=>begin(true));
 get('journal').addEventListener('click',journal);get('pause').addEventListener('click',pauseMenu);
@@ -116,7 +130,7 @@ function projection(){if(state.observing){state.projection=state.projection==='p
 get('projection-button').addEventListener('click',projection);
 get('element-button').addEventListener('click',()=>{if(state.fight)state.fight.affinity=(state.fight.affinity+1)%5;});
 const aliases={arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'};
-const actionKeys={' ':'dodge',z:'sword',x:'shield',j:'light'};
+const actionKeys={' ':'dodge',z:'sword',x:'shield',j:'light',k:'surge',l:'dragon'};
 function down(key){keys.add(key);if(actionKeys[key])pending[actionKeys[key]]=true;}
 function key(event){
   if(!started)return;
@@ -126,8 +140,9 @@ function key(event){
   if(k==='escape'){event.preventDefault();if(photo)togglePhoto();else if(dialog.open){if(!ended&&!deathShown)closeDialog();}else if(state.observing)state.observing=false;else pauseMenu();return;}
   if(paused)return;
   if(photo)return;
-  if(['w','a','s','d','j','f',' ','z','x','e','r','p','tab','shift','1','2','3','4','5'].includes(k))event.preventDefault();
+  if(['w','a','s','d','j','k','l','b','g','h','f',' ','z','x','e','r','p','tab','shift','1','2','3','4','5'].includes(k))event.preventDefault();
   down(k);if(event.repeat)return;
+  if(k==='b')sketch();if(k==='g')graph=!graph;if(k==='h')togglePencil();
   if(k==='e')use();if(k==='r')realm();if(k==='p')projection();if(k==='tab')journal();if(k==='c')cultureBook();
   if(state.fight&&/^[1-5]$/.test(k))state.fight.affinity=Number(k)-1;
 }
@@ -176,10 +191,10 @@ function boot(){
     if(!started){const t=performance.now()*.000018;camera.position.set(-29+Math.sin(t)*1.2,12,-31);aim.set(-2,6,19);}
     else if(state.observing){destination.set(0,4.8,40);aim.set(0,1.4,49);camera.position.copy(destination);}
     else{
-      aim.set(state.x,1.25,state.z);
+      aim.set(state.x,1.25+(state.height||0),state.z);
       if(state.fight&&!state.fight.finished)aim.lerp(new T.Vector3(state.fight.boss.x,1.6,ARENA_Z+state.fight.boss.z),.24);
       const horizontal=cameraDistance*Math.cos(pitch);
-      destination.set(state.x-Math.sin(yaw)*horizontal,Math.max(.6,1.15+cameraDistance*Math.sin(pitch)),state.z-Math.cos(yaw)*horizontal);
+      destination.set(state.x-Math.sin(yaw)*horizontal,Math.max(.6,1.15+cameraDistance*Math.sin(pitch))+(state.height||0),state.z-Math.cos(yaw)*horizontal);
       camera.position.lerp(destination,dt>=1?1:1-Math.exp(-10*dt));
       cameraOffset.copy(camera.position).sub(aim);
       const distance=cameraOffset.length();
@@ -225,7 +240,17 @@ function boot(){
   }
   function quest(){
     const c=chapter(state);
+    if(c===1&&(!state.collected.length||state.sky.started)){
+      const r=state.sky;
+      return '天隙 '+r.wave+'/3  ·  '+r.broken+'/6   '+(r.started?(r.window-r.age).toFixed(1)+' 秒':'')+'\n'+r.hint;
+    }
     if(c===1){const next=pages.find(p=>!state.collected.includes(p.id));return next?`寻回「${next.title}」 · ${next.ink?'画境':'现实'}\n沿小地图的金色标记寻找发光册页。`:'三页已齐。回到院门铜印，依序续卷。';}
+    if(c===2&&state.sky.clear){
+      if(state.flight)return '正在沿手绘曲线飞越两界回廊';
+      if(state.z<13)return '向前穿过院门，在金色起飞带按 B 画云路。';
+      if(state.z<=15)return '按 B 绘出云路，展翼飞越三道院墙。';
+      return '回门口按 B 飞越，或切换两界，用 J 引雷点亮两盏灯。';
+    }
     if(c===2)return state.lamps.includes('ink-lamp')?'寻找东侧现实灯。留意两界中不同的石墙。':'在画境点亮西侧灯盏，再去现实寻找另一盏。';
     if(c===3)return state.observing?`观测「${marks[state.alignment]?.title||'人'}」 · ${state.projection==='perspective'?'透视':'正交'}\n点击场景字环。P 切换投影，Esc 离开观测。`:'前往视界观测台，辨明天、地、人。';
     if(c===4)return state.fight?'观察预警，闪避或展开结界。第一阶段用木，第二阶段用火。':'穿过最后一道院门，进入红棉试炼。';
@@ -237,7 +262,7 @@ function boot(){
     ctx.strokeStyle='#749487';ctx.lineWidth=2;ctx.strokeRect(18,y(state.z+15),144,165);
     ctx.fillStyle='#c8b88a';ctx.fillRect(77,0,26,180);
     ctx.fillStyle='#615f51';obstacles.filter(b=>b.ink===state.ink).forEach(b=>ctx.fillRect(x(b.x1),y(b.z1),8*(b.x1-b.x0),Math.max(4,(b.z1-b.z0)*5.5)));
-    const targets=chapter(state)===1?pages.filter(p=>!state.collected.includes(p.id)):chapter(state)===2?lanterns.filter(p=>!state.lamps.includes(p.id)):[{x:0,z:chapter(state)===3?44:chapter(state)===4?62:78}];
+    const targets=chapter(state)===1&&!state.collected.length?[]:chapter(state)===1?pages.filter(p=>!state.collected.includes(p.id)):chapter(state)===2?lanterns.filter(p=>!state.lamps.includes(p.id)):[{x:0,z:chapter(state)===3?44:chapter(state)===4?62:78}];
     for(const p of targets){if(Math.abs(p.z-state.z)>15)continue;ctx.beginPath();ctx.arc(x(p.x),y(p.z),4,0,Math.PI*2);ctx.fillStyle='ink'in p&&p.ink!==state.ink?'#7596a4':'#ffdb8a';ctx.fill();}
     ctx.save();ctx.translate(x(state.x),90);ctx.rotate(yaw);ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(-5,5);ctx.closePath();ctx.fillStyle='#ffefe0';ctx.fill();ctx.restore();
     ctx.fillStyle='#b4d9cb';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('前',90,17);
@@ -250,18 +275,29 @@ function boot(){
     get('chapter-count').textContent=`第 ${c} / 5 章`;get('chapter-name').textContent=titles[c-1];get('quest').textContent=quest();
     get('realm').textContent=state.ink?'水墨画境':'现实庭院';get('journey-time').textContent=`${Math.floor(state.elapsed/60)}:${String(Math.floor(state.elapsed%60)).padStart(2,'0')} · 藏品 ${state.relics.length}/3`;
     get('journal-count').textContent=state.collected.length;get('realm-button').textContent=state.ink?'R 还真':'R 入画';get('realm-button').hidden=active||state.observing;
-    get('culture-count').textContent=unlockedCulture(state).length;get('location-name').textContent=['康园 · 文脉初启','云水 · 两界回廊','观象 · 天地人和','红棉 · 镇灵试炼','归卷 · 山河新章'][c-1];
+    get('culture-count').textContent=unlockedCulture(state).length;get('location-name').textContent=['计算机学院 · 应龙守印人','云水 · 两界回廊','观象 · 天地人和','红棉 · 镇灵试炼','归卷 · 山河新章'][c-1];
     get('projection-button').hidden=!state.observing;get('projection-button').textContent=state.projection==='perspective'?'P 切为正交':'P 切为透视';
     get('interact').hidden=!p||state.observing;get('interact').textContent=p?`E ${p.type==='lamp'?'点亮':p.type==='ritual'?'续卷':p.type==='observatory'?'开始观测':'查看'}`:'E 查看';
     get('near-label').textContent=p&&!state.observing?p.title:'';get('notice').hidden=now>noticeUntil;
+    get('super-actions').hidden=state.observing||!!state.flight||state.bossDefeated;
+    get('surge').textContent=(f?.surgeCooldown||state.dashCooldown)>0?'K '+(f?.surgeCooldown||state.dashCooldown).toFixed(1)+'s':'K 逐电';
+    get('dragon').textContent=active&&f.spirit<100?'L '+Math.floor(f.spirit)+'%':'L 应龙';
+    get('dragon').classList.toggle('gold',active?f.spirit>=100:!state.ritual&&state.sky.wave===3);
+    get('sketch').hidden=c!==2||state.z<13||state.z>15||!!state.flight;
+    get('graph').hidden=!graph;
+    if(graph)get('graph').textContent='中山大学计算机学院 · 图形学实验\n'+
+      '采样 '+(state.samples||0)+' 点   云路 '+(state.path?512:0)+' 三角形\n'+
+      '帧绘制 '+renderer.info.render.triangles.toLocaleString()+' 三角形\n'+
+      'H '+(pencil?'轮廓 + 明暗 + 排线':'彩铅着色')+'   C 研究图志\n高成英等 · SketchyCOCO / PencilArt';
     get('boss-status').hidden=!active;get('hero-status').hidden=!active;get('combat-actions').hidden=!active;
     if(f){
       get('hp').value=f.hp;get('energy').value=f.energy;get('ink').value=f.ink;get('affinity').textContent=elementNames[f.affinity]+'　1–5 切换';
-      get('boss-health').style.width=100*f.health/360+'%';get('boss-phase').textContent=(f.second?'生灵 · 火系反击':'镇山 · 木系破甲')+`　${Math.ceil(f.health)} / 360`;
+      get('boss-health').style.width=100*f.health/360+'%';get('boss-phase').textContent='连击 ×'+f.combo+'　'+(f.second?'生灵 · 火系反击':'镇山 · 木系破甲')+`　${Math.ceil(f.health)} / 360`;
       get('combat-warning').hidden=!active||!['Warn','Transform'].includes(f.state);
-      get('combat-warning').textContent=f.state==='Transform'?'石甲碎裂 · 生灵苏醒':`${f.second?'藤蔓将落在预警位置':'地震即将释放'} · ${(Math.max(0,f.warning-f.clock)).toFixed(1)}s`;
+      get('combat-warning').textContent=f.state==='Warn'&&f.warning-f.clock<=.34&&f.surgeCooldown<=0?'此刻按 K 反击 · 龙气充满':f.state==='Transform'?'石甲碎裂 · 生灵苏醒':`${f.second?'藤蔓将落在预警位置':'地震即将释放'} · ${(Math.max(0,f.warning-f.clock)).toFixed(1)}s`;
     }else get('combat-warning').hidden=true;
-    get('bottom-tip').textContent=active?'J 挥笔　F 蓄力　空格 闪避　Z 飞剑　X 结界　1–5 元素　Esc 暂停':'WASD 移动　右键拖动环绕　Shift 疾行　E 交互　R 两界切换　Tab 手札';
+    get('super-actions').firstElementChild.textContent=active?'J 连击':'J 引雷';
+    get('bottom-tip').textContent=active?'J 连击　K 突进 / 反击　L 应龙　F 蓄力　空格 闪避　Z 飞剑　X 结界　1–5 元素':'WASD 移动　右拖环视　Shift 疾行　E 交互　R 入画　G 实验　H 彩铅　C 图志';
     app.classList.toggle('hurt',now<hurtUntil);drawMap();
     if(c!==lastChapter){lastChapter=c;checkpoint();tone(587,.6);}
   }
@@ -273,7 +309,7 @@ function boot(){
       if(state.fight&&!state.fight.finished){
         const f=state.fight;accumulator+=dt;
         while(accumulator>=STEP&&!f.finished){
-          f.tick({direction:d,light:keys.has('j')||pending.light,charge:keys.has('f'),dodge:pending.dodge,sword:pending.sword,shield:pending.shield});
+          f.tick({direction:d,light:keys.has('j')||pending.light,charge:keys.has('f'),dodge:pending.dodge,surge:pending.surge,dragon:pending.dragon,sword:pending.sword,shield:pending.shield});
           Object.keys(pending).forEach(k=>delete pending[k]);accumulator-=STEP;
         }
         state.x=f.player.x;state.z=ARENA_Z+f.player.z;
@@ -282,9 +318,22 @@ function boot(){
         else if(f.hp<=0&&!deathShown){deathShown=true;modal('再执山河笔','试炼会保留此前的解谜进度。观察红圈与预警，第一阶段用木破甲，第二阶段切火反击。',[
           ['重返试炼',()=>{retry(state);lastHP=100;deathShown=false;resetCamera();closeDialog();checkpoint();}],
         ],'红棉试炼');}
-      }else moveJourney(state,d.x*(keys.has('shift')?6:4.2)*dt,d.z*(keys.has('shift')?6:4.2)*dt);
-      if(state.fight&&!seenCombat){seenCombat=true;lastHP=100;yaw=-.3;modal('红棉试炼','镇灵兽守在画卷尽头。\n\n按住 J 挥笔，F 蓄力重击，空格闪避。Z 飞剑，X 结界。\n第一阶段默认木系，破甲后反击；半血转为生灵，按 4 切火。\n预警圈会提示攻击落点，结界可挡伤害，闪避需要体力。', [['执笔应战',closeDialog]],'第四章');}
-      if(state.won&&!ended){ended=true;checkpoint();tone(880,1.5);modal('万象归元',`文脉已续，康园钟声再起。\n\n行旅用时 ${Math.floor(state.elapsed/60)} 分 ${Math.floor(state.elapsed%60)} 秒\n拾回文脉 ${state.collected.length}/3　藏品 ${state.relics.length}/3\n重返检查点 ${state.losses} 次　机关尝试失误 ${state.mistakes} 次\n\n传统由记忆走向创造，归卷之后，仍有新的篇章。`,[
+      }else if(state.flight){
+        advanceFlight(state,dt);
+        if(!state.flight){checkpoint();announce('双灯齐明。前方观测台已启动，按 E 校准投影。');}
+      }else {
+        const input=new Set(keys);
+        if(pending.surge)input.add('k');if(pending.dragon)input.add('l');if(pending.light)input.add('j');
+        pending.light=pending.surge=pending.dragon=false;
+        const event=awaken(state,Math.min(dt,.1),input,moveJourney,walking?d:{x:Math.sin(yaw),z:Math.cos(yaw)});
+        if(event==='thunder'){tone(330+state.sky.last*65,.2);noticeUntil=0;}
+        if(event==='dragon'){tone(110,1.2);tone(660,1);announce('应龙降世 · 天隙已合。按 W 穿门，金线上按 B。');checkpoint();}
+        if(event==='dash')tone(260,.2);
+        if(event?.endsWith('lamp')){tone(770,.4);announce('雷光入灯 · '+state.lamps.length+'/2');}
+        moveJourney(state,d.x*(keys.has('shift')?6:4.2)*dt,d.z*(keys.has('shift')?6:4.2)*dt);
+      }
+      if(state.fight&&!seenCombat){seenCombat=true;lastHP=100;yaw=-.3;modal('红棉试炼','K 突进，预警结束前按 K 可反击并充满龙气。L 召应龙。\n\n按住 J 挥笔，F 蓄力重击，空格闪避。Z 飞剑，X 结界。\n第一阶段默认木系，破甲后反击；半血转为生灵，按 4 切火。\n预警圈会提示攻击落点，结界可挡伤害，闪避需要体力。', [['执笔应战',closeDialog]],'第四章');}
+      if(state.won&&!ended){ended=true;checkpoint();tone(880,1.5);modal('万象归元',`文脉已续，康园钟声再起。\n\n行旅用时 ${Math.floor(state.elapsed/60)} 分 ${Math.floor(state.elapsed%60)} 秒\n最高连击 ${state.fight?.bestCombo||0}　手札 ${state.collected.length}/3　藏品 ${state.relics.length}/3\n重返检查点 ${state.losses} 次　机关尝试失误 ${state.mistakes} 次\n\n传统由记忆走向创造，归卷之后，仍有新的篇章。`,[
         ['再游康园',()=>{dialog.close();begin(false);}],['留步赏景',()=>{dialog.close();paused=false;}],
       ],'第五章 · 康园归卷');}
       if(now-lastSave>4000){checkpoint();lastSave=now;}
@@ -292,14 +341,14 @@ function boot(){
     updateCamera(started?dt:1);world.update(state,dt,now/1000,walking,facing,camera.position,camera);
     sun.position.set(state.x-16,26,state.z-8);sun.target.position.set(state.x,0,state.z);sun.intensity=state.ink?2:3.1;
     if(now-shadowTime>90){renderer.shadowMap.needsUpdate=true;shadowTime=now;}
-    ui(now);renderer.info.reset();pipeline.render(camera,blend(state),now/1000,inkCenter);
+    ui(now);renderer.info.reset();pipeline.render(camera,blend(state),now/1000,inkCenter,pencil);
     if(captureRequested){captureRequested=false;canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='山河入墨-康园留影.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
     requestAnimationFrame(frame);
   }
   // Read-only instrumentation, used by browser verification without bypassing controls.
-  window.journey={snapshot:()=>({x:state.x,z:state.z,yaw,ink:state.ink,transition:state.transition?{...state.transition}:null,chapter:chapter(state),collected:[...state.collected],lamps:[...state.lamps],ritual:state.ritual,
+  window.journey={snapshot:()=>({sky:{...state.sky},pencil,graph,height:state.height||0,flight:!!state.flight,samples:state.samples||0,x:state.x,z:state.z,yaw,ink:state.ink,transition:state.transition?{...state.transition}:null,chapter:chapter(state),collected:[...state.collected],lamps:[...state.lamps],ritual:state.ritual,
     calibrated:state.calibrated,observing:state.observing,alignment:state.alignment,projection:state.projection,won:state.won,elapsed:state.elapsed,losses:state.losses,
-    fight:state.fight?{player:{...state.fight.player},boss:{...state.fight.boss},state:state.fight.state,clock:state.fight.clock,warning:state.fight.warning,
+    fight:state.fight?{spirit:state.fight.spirit,combo:state.fight.combo,ascent:state.fight.ascent,descent:state.fight.descent,player:{...state.fight.player},boss:{...state.fight.boss},state:state.fight.state,clock:state.fight.clock,warning:state.fight.warning,
       health:state.fight.health,hp:state.fight.hp,ward:state.fight.ward,ink:state.fight.ink,energy:state.fight.energy,second:state.fight.second,affinity:state.fight.affinity}:null}),
     targets:()=>marks.map(p=>{const v=new T.Vector3(p.x,p.y,p.z).project(camera);return{id:p.id,x:(v.x+1)*app.clientWidth/2,y:(1-v.y)*app.clientHeight/2};}),
     art:()=>({models:world.inspect(),renderer:renderer.info.render,programs:renderer.info.programs.length,quality,camera:camera.position.toArray()})};

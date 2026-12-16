@@ -1,3 +1,4 @@
+import { SkyRift } from './sky-rift.mjs';
 import { Encounter } from './combat-adapter.mjs';
 
 export const VERSION = 1;
@@ -30,7 +31,7 @@ const near = (a,b,r=2) => Math.hypot(a.x-b.x,a.z-b.z)<=r;
 const inside = (x,z,b,pad=.35) => x>b.x0-pad&&x<b.x1+pad&&z>b.z0-pad&&z<b.z1+pad;
 const finite = Number.isFinite;
 export function newJourney() {
-  return { version:VERSION, x:0,z:-8,ink:false,transition:null, collected:[],relics:[],lamps:[],
+  return { sky:new SkyRift(),dash:0,dashCooldown:0,version:VERSION, x:0,z:-8,ink:false,transition:null, collected:[],relics:[],lamps:[],
     ritual:false,calibrated:false,alignment:0,projection:'perspective',observing:false,
     bossDefeated:false,fight:null,won:false,elapsed:0,losses:0,mistakes:0,checkpoint:0 };
 }
@@ -46,7 +47,7 @@ export function canOccupy(s,x,z,ink=s.ink) {
   return !obstacles.some(b=>b.ink===ink&&inside(x,z,b));
 }
 export function moveJourney(s,dx,dz) {
-  if(s.won||s.transition||s.observing||s.fight&&!s.fight.finished||!finite(dx)||!finite(dz)) return;
+  if(s.won||s.flight||s.transition||s.observing||s.fight&&!s.fight.finished||!finite(dx)||!finite(dz)) return;
   const length=Math.hypot(dx,dz), scale=length>30?30/length:1;
   const count=Math.max(1,Math.ceil(Math.min(length,30)/.12));
   for(let i=0;i<count;i++) {
@@ -59,11 +60,12 @@ export function moveJourney(s,dx,dz) {
   if(s.bossDefeated&&s.z>=78&&Math.abs(s.x)<2) s.won=true;
 }
 export function changeWorld(s) {
-  if(s.won||s.transition||s.fight&&!s.fight.finished||s.observing||!canOccupy(s,s.x,s.z,!s.ink)) return false;
+  if(s.won||s.flight||s.transition||s.fight&&!s.fight.finished||s.observing||!canOccupy(s,s.x,s.z,!s.ink)) return false;
   s.transition={target:!s.ink,progress:0};return true;
 }
 export function updateWorld(s,dt) {
   if(!finite(dt)||dt<=0||s.won) return;
+  s.dash=Math.max(0,s.dash-dt);s.dashCooldown=Math.max(0,s.dashCooldown-dt);
   s.elapsed+=Math.min(dt,.1);
   if(s.transition) {
     s.transition.progress=Math.min(1,s.transition.progress+dt/.75);
@@ -73,11 +75,11 @@ export function updateWorld(s,dt) {
 }
 export const blend = s => s.transition?(s.transition.target?s.transition.progress:1-s.transition.progress):Number(s.ink);
 export function nearby(s) {
-  if(s.won||s.transition||s.fight&&!s.fight.finished) return null;
+  if(s.won||s.flight||s.transition||s.fight&&!s.fight.finished) return null;
   const entries=[...pages.filter(p=>!s.collected.includes(p.id)&&p.ink===s.ink).map(p=>({...p,type:'page'})),
     ...relics.filter(p=>!s.relics.includes(p.id)).map(p=>({...p,type:'relic'})),
     ...lanterns.filter(p=>!s.lamps.includes(p.id)&&p.ink===s.ink).map(p=>({...p,type:'lamp'}))];
-  if(!s.ritual) entries.push({id:'ritual',title:'归卷铜印',type:'ritual',x:0,z:9.4});
+  if(!s.ritual && s.collected.length===3) entries.push({id:'ritual',title:'归卷铜印',type:'ritual',x:0,z:9.4});
   if(s.ritual&&s.lamps.length===2&&!s.calibrated) entries.push({id:'observatory',title:'视界观测台',type:'observatory',x:0,z:44});
   return entries.filter(p=>near(s,p)).sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z))[0]||null;
 }
@@ -107,12 +109,14 @@ export function finishFight(s) {
   s.bossDefeated=true;s.checkpoint=4;return true;
 }
 export function retry(s) {
+  if(!s.ritual)s.sky=new SkyRift();
+  s.flight=null;s.height=0;s.path=null;s.dash=s.dashCooldown=0;
   s.losses++;s.fight=null;s.transition=null;s.observing=false;s.ink=false;
   [s.x,s.z]=[[0,-8],[0,10],[0,36],[0,51],[0,75]][s.checkpoint];
 }
 export function save(s) {
   const {collected,relics,lamps,ritual,calibrated,bossDefeated,elapsed,losses,mistakes,won}=s;
-  return JSON.stringify({version:VERSION,collected,relics,lamps,ritual,calibrated,bossDefeated,elapsed,losses,mistakes,won});
+  return JSON.stringify({version:VERSION,awakened:s.sky.clear,collected,relics,lamps,ritual,calibrated,bossDefeated,elapsed,losses,mistakes,won});
 }
 export function restore(text) {
   try {
@@ -122,7 +126,8 @@ export function restore(text) {
       if(!Array.isArray(d[key])) return null;
       s[key]=[...new Set(d[key].filter(id=>values.some(p=>p.id===id)))];
     }
-    s.ritual=d.ritual===true&&s.collected.length===3;
+    if(d.awakened===true && d.ritual===true)s.sky.wave=4;
+    s.ritual=d.ritual===true&&(s.collected.length===3||s.sky.clear);
     if(!s.ritual)s.lamps=[];
     s.calibrated=d.calibrated===true&&s.lamps.length===2;
     s.bossDefeated=d.bossDefeated===true&&s.calibrated;

@@ -2,7 +2,7 @@
 
 项目根入口打开新版 `adventure.html`。美术层拆分到 `art/geometry.mjs`、`materials.mjs`、`campus.mjs`、`creatures.mjs`、`environment.mjs` 和 `postprocessing.mjs`。七件原创模型、园林与山海环境接入同一游戏坐标；章节、存档和战斗规则由原流程继续驱动。
 
-`atelier.html` 是同套生成器的模型查看器，支持环绕、网格和 GLB 导出。导出的 GLB 经 GLTFLoader 实际回读，核对三角面和数值。`culture.mjs` 提供八篇带来源的探索图志，C 阅读，F6 留影，右下角实时选择画质。留影暂停玩法并保存当前渲染画面。
+`atelier.html` 是同套生成器的模型查看器，支持环绕、网格和 GLB 导出。导出的 GLB 经 GLTFLoader 实际回读，核对三角面和数值。`culture.mjs` 提供十一篇带来源的探索图志，C 阅读，F6 留影，右下角实时选择画质。留影暂停玩法并保存当前渲染画面。
 
 资源结构、Unity 复用、模型统计与实测范围见[美术说明](../docs/art/VISUAL_UPGRADE.md)。
 

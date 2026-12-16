@@ -14,6 +14,7 @@ namespace RealmOfInk.Editor
 {
     public static class ProjectBootstrap
     {
+        public const string JourneyScene="Assets/RealmOfInk/Combat/CombatJourney.unity";
         public const string MainScene="Assets/RealmOfInk/Scenes/MainGame.unity";
         public const string LabScene="Assets/RealmOfInk/Scenes/SpaceLab.unity";
         private const string Settings="Assets/RealmOfInk/Settings";
@@ -53,11 +54,12 @@ namespace RealmOfInk.Editor
         {
             var scenes = new List<EditorBuildSettingsScene>
             {
+                new EditorBuildSettingsScene(JourneyScene, true),
                 new EditorBuildSettingsScene(MainScene, true),
                 new EditorBuildSettingsScene(LabScene, true)
             };
             foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-                if (scene.path != MainScene && scene.path != LabScene)
+                if (scene.path != JourneyScene && scene.path != MainScene && scene.path != LabScene)
                     scenes.Add(scene);
             EditorBuildSettings.scenes = scenes.ToArray();
         }

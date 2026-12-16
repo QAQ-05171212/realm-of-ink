@@ -30,6 +30,7 @@ namespace RealmOfInk.Spatial
         // Optional host (e.g. CombatJourney) can observe the current trial and supply its own HUD.
         public CourtyardFlow CurrentTrial => run;
         public Transform PlayerAnchor => playerStub;
+        public bool AwaitingAwakening { get; set; }
         public bool ShowHud { get; set; } = true;
 
         public event Action<WorldKind> WorldChanged;
@@ -151,6 +152,7 @@ namespace RealmOfInk.Spatial
 
         private void Update()
         {
+            if (AwaitingAwakening) return;
             if (bridge && bridge.Drawing)
             {
                 bridge.ReadStroke(new Rect(10, 10, Hud.width, 32));
@@ -182,7 +184,7 @@ namespace RealmOfInk.Spatial
             float vertical = Input.GetAxisRaw("Vertical");
             Vector3 worldDirection = rig.Forward * vertical + Vector3.Cross(Vector3.up, rig.Forward) * horizontal;
             if (worldDirection.sqrMagnitude > 1) worldDirection.Normalize();
-            worldDirection *= 3.9f * Mathf.Min(Time.deltaTime, 0.06f);
+            worldDirection *= (Input.GetKey(KeyCode.LeftShift) ? 8f : 3.9f) * Mathf.Min(Time.deltaTime, 0.06f);
             run.Move(new N.Vector2(worldDirection.x, worldDirection.z) / campusScale);
             bool updateVisual = run.Transitioning;
             run.Tick(Time.deltaTime);

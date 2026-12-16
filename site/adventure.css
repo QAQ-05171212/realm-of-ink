@@ -13,3 +13,22 @@ dialog.culture-dialog{width:min(930px,93vw)}.culture-layout{display:grid;grid-te
 @media(max-width:1000px){#location-name{display:none}.chapter-card{width:51vw}#boss-status{top:170px;width:60vw}#combat-warning{top:271px}.bottom-tip{max-width:70vw;font-size:.66rem}#mini-map{width:110px;height:110px}}
 @media(max-width:650px){:root{font-size:13px}.chapter-card{top:14px;left:12px;padding:9px 12px;width:64vw}.chapter-card h2{font-size:1.3rem}.chapter-card #quest{font-size:.78rem}.top-tools{right:10px;top:14px;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.top-tools button{padding:.35em .6em;font-size:.72rem}#mini-map{top:112px;right:12px;width:76px;height:76px}.world-actions{bottom:83px;right:12px}.world-actions button{padding:.45em .65em}.bottom-tip{display:none}.interaction{bottom:140px;width:85vw}.interaction button{padding:.6em 1em}#notice{bottom:210px;width:88vw;font-size:.85rem;padding:8px 15px}#hero-status{left:12px;bottom:110px;width:145px;padding:8px;font-size:.74rem}#hero-status meter{width:85px}#combat-actions{bottom:125px;right:12px;grid-template-columns:repeat(2,1fr);gap:5px}#combat-actions button{padding:.4em .55em;font-size:.75rem;min-height:36px}#boss-status{top:185px;width:88vw}#combat-warning{top:280px;font-size:.76rem;padding:6px 12px}dialog{padding:22px}.splash{margin-left:7vw}.splash h1{letter-spacing:.06em}.edition{margin:1.2em 0 .5em}.synopsis{margin:1.2em 0 1.7em;line-height:2.3}.intro-controls{margin:1.6em 0}.intro-links{gap:1.3em}.cover-note{margin-top:2.4em;font-size:11px}.start-row{gap:10px}.start-row button{padding:.7em 1.1em}.journey-pad{position:absolute;left:12px;bottom:18px;display:grid;grid-template-columns:repeat(3,38px);gap:4px}.journey-pad button{height:38px;padding:0}.journey-pad button:first-child{grid-column:2}.journey-pad button:nth-child(2){grid-column:1}.subtle{gap:10px;font-size:.66rem}.quality-control{bottom:26px;right:12px;gap:6px}.photo-tools{bottom:30px;max-width:95vw;padding:7px 10px;gap:8px}.photo-tools span{display:none}.culture-layout{grid-template-columns:1fr;gap:20px}.culture-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:3px}.culture-tabs button{font-size:12px;padding:.4em .6em}.culture-article h3{font-size:1.5rem}}
 @media(max-height:520px){.splash h1{font-size:3.2rem}.edition{margin:.6em 0 .3em}.synopsis{margin:.6em 0 1em;font-size:.95rem}.intro-controls{margin:1em 0;font-size:.7rem}.cover-note{display:none}#mini-map{display:none}.chapter-card{top:12px}#boss-status{top:12px}#combat-warning{top:110px}.top-tools{top:12px}#hero-status{bottom:60px}.interaction{bottom:85px}#notice{bottom:145px}.world-actions{bottom:55px}#combat-actions{bottom:94px}dialog{padding:20px}.bottom-tip{font-size:.6rem;max-width:70vw}.quality-control{bottom:15px}}
+
+#super-actions{position:absolute;display:flex;gap:7px;bottom:78px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#super-actions button{min-width:86px;border-radius:24px;box-shadow:0 3px 18px #04272777}
+#sketch{position:absolute;bottom:135px;left:50%;transform:translateX(-50%);background:#e2bf80;color:#14363a;font-weight:bold}
+#graph{position:absolute;left:28px;top:32%;padding:14px 19px;background:#0d232ceb;color:#e8ce93;white-space:pre-line;font:12px/1.9 Consolas,'Microsoft YaHei',sans-serif;border-left:2px solid #e2bf80}
+.sketch-board{display:block;touch-action:none;width:100%;margin-top:1em;cursor:crosshair}
+#journey[data-state=combat] .chapter-card,#journey[data-state=combat] #mini-map{display:none}
+#journey[data-state=combat] #boss-status{top:50px}
+#journey[data-state=combat] #combat-warning{top:156px}
+@media(max-width:650px){
+  #super-actions{bottom:70px;right:10px;left:auto;transform:none;gap:4px}
+  #super-actions button{min-width:0;padding:.5em .66em;font-size:12px}
+  #graph{top:26%;left:12px;font-size:10px}
+  .world-actions{bottom:120px}#mini-map{top:135px}
+  #journey[data-state=combat] #boss-status{top:116px}
+  #journey[data-state=combat] #combat-warning{top:213px}
+  #notice{bottom:260px}#sketch{bottom:176px}#hero-status{bottom:139px}
+  #journey[data-state=combat] .top-tools{grid-template-columns:repeat(3,1fr)}
+}

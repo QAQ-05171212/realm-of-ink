@@ -110,12 +110,12 @@ function joint(parent,name,x=0,y=0,z=0){const g=new T.Group();g.name=name;g.posi
 export function buildScholar(materials) {
   const root=new T.Group();root.name='KangleyuanScholar';const sphere=new T.SphereGeometry(1,20,16),body=joint(root,'Spine',0,.97),legs=[],arms=[];
   part(body,materials,robeGeometry(.68,.25,.44),'cloth',0,0,0);
-  part(body,materials,robeGeometry(.57,.255,.4),'robe',0,.02,.025);
+  part(body,materials,robeGeometry(.57,.255,.4),'scale',0,.02,.025);
   part(body,materials,sphere,'robe',0,.28,0,.28,.37,.18);
   const sash=part(body,materials,new T.TorusGeometry(.255,.032,8,48),'gold',0,.04,0,1,.78,1);sash.rotation.x=Math.PI/2;
   for(const side of [-1,1]){
     const leg=joint(root,'Hip',side*.15,.67);legs.push(leg);
-    part(leg,materials,sphere,'cloth',0,-.25,0,.095,.34,.095);part(leg,materials,sphere,'wood',0,-.57,.06,.115,.085,.19);
+    part(leg,materials,sphere,'cloth',0,-.25,0,.095,.34,.095);part(leg,materials,sphere,'dark',0,-.57,.06,.115,.085,.19);
     const arm=joint(body,'Shoulder',side*.29,.44);arms.push(arm);
     const sleeve=part(arm,materials,new T.CylinderGeometry(.12,.17,.51,18),'robe',0,-.19,0);sleeve.rotation.z=-side*.19;
     part(arm,materials,new T.TorusGeometry(.148,.018,6,24),'gold',side*.04,-.43,0).rotation.x=Math.PI/2;
@@ -145,7 +145,75 @@ export function buildScholar(materials) {
   for(let i=0;i<cloakPosition.count;i++){const x=cloakPosition.getX(i),y=cloakPosition.getY(i);cloakPosition.setZ(i,-.24*Math.min(1,-y)+Math.cos(x*28)*.012*Math.min(1,-y));}
   cloakGeometry.computeVertexNormals();
   const cloak=part(cape,materials,cloakGeometry,'ivory',0,0,0);cloak.material=materials.ivory.clone();cloak.material.side=T.DoubleSide;cape.rotation.x=.13;
-  return actor(root,body,legs,arms[1],wrist,head,cape,false);
+  // A pierced sun disc, paired antlers, scale pauldrons and articulated kingfisher wings.
+  const sun=joint(body,'Golden Meridian',0,.42,-.53);
+  const rays=kit(materials,'Solar filigree');
+  for(const r of [.405,.465])rays.mesh(new T.TorusGeometry(r,.009,6,72),r<.44?'eye':'gold');
+  for(let i=0;i<24;i++){
+    const a=i*Math.PI/12;
+    rays.mesh(new T.OctahedronGeometry(1),i%3?'gold':'glow',.47*Math.sin(a),.47*Math.cos(a),0,.017,i%3?.044:.106,.012,0,0,-a);
+  }
+  sun.add(rays.finish());
+  const helm=kit(materials,'Dragon crown'),mail=kit(materials,'Lamellar cuirass'),wings=[];
+  helm.orb('eye',0,.104,.187,.026,.048,.017);
+  for(const side of [-1,1]){
+    helm.path('gold',[[0,.08,.19],[side*.16,.15,.12],[side*.235,.28,-.04],[side*.29,.48,-.23]],t=>.04*(1-t)+.003,18);
+    helm.path('bone',[[side*.21,.23,.015],[side*.34,.30,-.05],[side*.405,.37,-.16]],t=>.022*(1-t)+.002,12);
+    helm.path('gold',[[0,.02,.207],[side*.156,.08,.14],[side*.22,.145,.015]],.011,12);
+    helm.path('dark',[[side*.12,.21,.09],[side*.18,.04,.096],[side*.184,-.17,.07],[side*.22,-.32,0]],t=>.043*(1-t)+.002,16);
+    helm.path('red',[[side*.06,.27,-.08],[side*.22,.23,-.27],[side*.39,.12,-.32],[side*.58,-.06,-.44]],t=>.022*(1-t)+.004,16);
+    for(let j=0;j<3;j++){
+      mail.mesh(new T.OctahedronGeometry(1,1),'scale',side*(.325+.034*j),.515-j*.059,0,.222,.107,.218,0,0,side*.27);
+      mail.path('gold',[[side*.19,.44-.065*j,.09],[side*.37,.46-.06*j,.19],[side*(.54+.028*j),.57-.055*j,0],[side*.37,.46-.06*j,-.19],[side*.19,.44-.065*j,-.09]],.012,18);
+      mail.path('gold',[[0,.19+.088*j,.208],[side*.14,.24+.08*j,.181],[side*.235,.31+.08*j,.102]],.012,14);
+    }
+    const wing=joint(body,'Celadon wing',side*.185,.33,-.31),plumes=kit(materials,'Flight feathers');
+    wings.push(wing);
+    for(let j=0;j<12;j++){
+      const u=j/11;
+      const point=t=>[side*(.17*u+t*(1.52-.82*u)),.14*u+(.19-.5*u)*Math.sin(Math.PI*t)+t*(1.01-1.67*u),-.36*t-.1*u];
+      const center=Array.from({length:8},(_,k)=>point(k/7));
+      const quill=sweep(center,t=>.006+.116*Math.sin(Math.PI*t)**.75*(1-.52*t),18,8);
+      const v=quill.attributes.position;
+      for(let k=0;k<v.count;k++){
+        const z=point(Math.floor(k/9)/18)[2];v.setZ(k,z+(v.getZ(k)-z)*.38);
+      }
+      quill.computeVertexNormals();
+      plumes.mesh(quill,j%3===0?'jade':'scale');
+      for(const sign of [-1,1]){
+        plumes.path(j%4===0?'eye':'gold',center.map(([x,y,z],i)=>[x,y,z+sign*(.043*Math.sin(Math.PI*i/7)+.006)]),t=>.009*(1-t)+.003,15,5);
+      }
+      const tip=point(.96);
+      plumes.mesh(new T.OctahedronGeometry(1),j%4===0?'glow':'gold',...tip,.03,.089,.025,0,0,-side*(.9+u*1.6));
+    }
+    for(let j=0;j<7;j++)plumes.mesh(new T.OctahedronGeometry(1,1),j%2?'gold':'jade',side*(.23+.036*j),.22-j*.067,-.21,.122,.295,.064,0,0,-side*(.75+j*.24));
+    wing.add(plumes.finish());
+  }
+  mail.orb('gold',0,.34,.2,.069,.104,.032);mail.orb('eye',0,.34,.23,.04,.069,.024);
+  // Faceted lower visor with inlaid crest and swept eye bezels.
+  helm.mesh(new T.OctahedronGeometry(1,1),'scale',0,-.111,.137,.188,.144,.099);
+  for(const s of [-1,1]){
+    helm.path('gold',[[0,-.043,.228],[s*.085,-.061,.213],[s*.174,-.021,.103]],.008,12);
+    helm.path('dark',[[s*.025,.014,.202],[s*.078,.027,.197],[s*.155,.051,.153]],.012,10);
+    helm.path('eye',[[s*.033,.003,.203],[s*.075,.009,.199],[s*.117,.018,.178]],.009,10);
+    helm.path('gold',[[0,-.235,.15],[s*.122,-.171,.157],[s*.174,-.021,.103]],.007,12);
+    for(let i=0;i<3;i++)helm.path('gold',[[s*.012,-.1-i*.03,.239-.011*i],[s*(.088-.014*i),-.086-i*.03,.218-.009*i]],.004,6);
+    mail.mesh(new T.OctahedronGeometry(1,1),'scale',s*.118,.261,.153,.162,.22,.054,0,0,-s*.19);
+    mail.path('gold',[[0,.056,.241],[s*.116,.125,.218],[s*.28,.085,.106]],.016,14);
+    mail.path('red',[[s*.17,.036,.13],[s*.28,-.188,.214],[s*.37,-.54,.24],[s*.54,-.8,.136]],t=>.042*(1-t)+.006,18);
+    mail.path('gold',[[s*.087,.018,.225],[s*.105,-.22,.264],[s*.132,-.56,.33]],.012,18);
+    mail.path('gold',[[0,-.548,.343],[s*.27,-.544,.258],[s*.39,-.54,.02]],.012,12);
+  }
+  mail.mesh(new T.OctahedronGeometry(1),'gold',0,.037,.272,.085,.09,.039);
+  mail.mesh(new T.OctahedronGeometry(1),'jade',0,.037,.293,.065,.07,.037);
+  head.add(helm.finish());body.add(mail.finish());
+  const hero=actor(root,body,legs,arms[1],wrist,head,cape,false);
+  hero.awaken=(time,power)=>{
+    wings.forEach((wing,i)=>{const sign=i===0?-1:1;wing.rotation.set(0,sign*(.44+.09*Math.sin(time*3)-power*.34),sign*(-.27+.55*power));wing.scale.setScalar(.78+.42*power);});
+    sun.rotation.z=time*.23+power*1.35;
+    if(power>0)arms[1].rotation.x=T.MathUtils.lerp(arms[1].rotation.x,-1.2,power);
+  };
+  return hero;
 }
 
 export function buildGuardian(materials) {

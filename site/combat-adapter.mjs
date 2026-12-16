@@ -23,7 +23,7 @@ export class Encounter {
       affinity: 1, swordElement: 1, action: 'Idle', state: 'Pursue', hp: 100, energy: 100, ink: 100,
       health: 360, motion: 0, clock: 0, ward: 0, flight: 0, exposed: 0, rooted: 0, second: false,
       locked: true, dash: vec(), velocity: vec(), recoil: vec(), connected: false, struck: false,
-      slow: 0, charge: 0, poise: 0, wardPower: 0, attackElement: 1, victories: 0, hits: 0, damageTaken: 0 });
+      slow: 0, charge: 0, poise: 0, wardPower: 0, attackElement: 1, victories: 0, hits: 0, damageTaken: 0, spirit:50, ascent:0, descent:0, surgeCooldown:0, combo:0, bestCombo:0, chainTime:0 });
   }
   get finished() { return this.health <= 0 || this.hp <= 0; }
   get warning() { return this.second ? .82 : 1.08; }
@@ -34,7 +34,7 @@ export class Encounter {
   get strikePoint() { return add(this.player, mul(this.facing, this.heavy ? 1.55 : 1.25)); }
   get duration() { return this.heavy ? .86 : .48; }
   get active() { return this.swing && this.motion >= (this.heavy ? .31 : .13) && this.motion < (this.heavy ? .5 : .26); }
-  get invincible() { return this.action === 'Dodge' && this.motion < .31; }
+  get invincible() { return this.ascent>0 || this.descent>0 || (this.action === 'Dodge' && this.motion < .31); }
   pose(action) {
     if (this.action === action) return;
     this.action = action; this.motion = 0; this.connected = false; this.attackElement = this.affinity;
@@ -56,9 +56,24 @@ export class Encounter {
   tick(input = {}) {
     if (this.finished) return;
     this.motion = f(this.motion + STEP); this.clock = f(this.clock + STEP);
-    for (const key of ['exposed', 'rooted', 'slow', 'ward']) this[key] = f(Math.max(0, this[key] - STEP));
+    for (const key of ['exposed', 'rooted', 'slow', 'ward', 'surgeCooldown', 'ascent', 'descent', 'chainTime']) this[key] = f(Math.max(0, this[key] - STEP));
     this.ink = f(Math.min(100, this.ink + STEP * 6));
     if (!['Dodge', 'Charge', 'Heavy'].includes(this.action)) this.energy = f(Math.min(100, this.energy + STEP * 19));
+    if(this.chainTime<=0)this.combo=0;
+    if(this.state!=='Transform' && this.action!=='Hurt' && this.descent<=0){
+      if(input.dragon && this.spirit>=100){
+        this.spirit=0;this.descent=1.15;this.rooted=0;this.pose('Idle');
+        this.hit(68,this.second?3:0,5);
+      }else if(input.surge && this.surgeCooldown<=0){
+        const counter=this.state==='Warn' && this.warning-this.clock<=.34;
+        this.surgeCooldown=counter?.65:2.6;this.ascent=.46;this.rooted=0;
+        this.facing=norm(sub(this.boss,this.player));
+        this.player=cap(sub(this.boss,mul(this.facing,2.35)),10.55);
+        this.pose('Idle');this.hit(counter?44:24,1,counter?5:2);
+        if(counter)this.spirit=100;
+      }
+    }
+    if(this.finished)return;
     this.act(input);
     if (this.active && !this.connected && touch(this.strikePoint, this.reach, this.boss, 1.72)) {
       this.connected = true;
@@ -114,6 +129,8 @@ export class Encounter {
     if (!this.second && this.exposed <= 0 && element !== 0) amount *= .55;
     if (this.second && element === 3) amount *= 1.65;
     this.health = f(Math.max(this.second ? 0 : 180, this.health - amount)); this.hits++;
+    this.combo++;this.bestCombo=Math.max(this.combo,this.bestCombo);this.chainTime=2.5;
+    this.spirit=Math.min(100,this.spirit+(force>=5?0:10+force*5));
     if (this.health <= 0) {
       this.enter('Dead'); this.pose('Idle'); this.ward = this.flight = 0; this.victories++;
     } else if (!this.second && this.health <= 180) {
@@ -139,7 +156,7 @@ export class Encounter {
           if (!this.invincible && this.ward > 0) { if (--this.wardPower <= 0) this.ward = 0; }
           else if (!this.invincible) {
             const damage = Math.min(this.hp, this.second ? 19 : 24);
-            this.hp -= damage; this.damageTaken += damage;
+            this.hp -= damage; this.combo=0; this.damageTaken += damage;
             if (this.second) this.rooted = 1.1;
             this.recoil = mul(norm(sub(this.player, this.boss)), this.second ? 2 : 8);
             this.pose(this.hp <= 0 ? 'Dead' : 'Hurt');

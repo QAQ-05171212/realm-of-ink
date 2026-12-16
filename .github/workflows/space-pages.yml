@@ -57,7 +57,7 @@ jobs:
           "$chrome" --version
           python tools/smoke_space_site.py --dist site/dist --browser "$chrome" --screenshot artifacts/space-lab.png --game-screenshot artifacts/courtyard.png
       - name: Play the complete journey with software rendering
-        run: python tools/smoke_adventure_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/adventure --full
+        run: python tools/smoke_adventure_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/adventure --full --awakening
       - name: Verify models, GLB exports, cultural codex and photo mode
         run: python tools/smoke_art_site.py --dist site/dist --browser "$(command -v google-chrome)" --output artifacts/art
       - name: Verify the shadow lab and depth boundaries

@@ -28,7 +28,7 @@ def run(url, browser_path, output, textures=None):
             info = page.evaluate('atelier.snapshot()')
             assert info['id'] == model and info['model']['invalid'] == 0
             models.append(info)
-            if model in ['huaishi', 'yinglong', 'guardian', 'banyan']:
+            if model in ['huaishi', 'yinglong', 'guardian', 'banyan', 'scholar']:
                 page.screenshot(path=output / f'{model}.png')
         checks.append('All seven original 3D assets render with valid geometry')
 

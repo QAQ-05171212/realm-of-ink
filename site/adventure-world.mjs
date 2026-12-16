@@ -1,3 +1,4 @@
+import {awakening} from './art/awakening.mjs';
 import * as T from 'three';
 import { pages, lanterns, relics, marks, obstacles, ARENA_Z, blend, gates } from './adventure-flow.mjs';
 import { kit, seeded, TAU, stats } from './art/geometry.mjs';
@@ -58,6 +59,7 @@ export function buildWorld(scene, quality = 'balanced') {
   }
   const lantern=buildLantern(materials);
   for(const side of [-1,1])for(let z=-8;z<81;z+=6.6){const lamp=lantern.clone();lamp.position.set(side*7.9,0,z);architecture.add(lamp);}
+  for(let i=0;i<3;i++)k.box('glow',0,.061,13.25+.65*i,3.7,.016,.048);
   const doors=[];
   for(const [i,z] of [12,38,54].entries()){
     const gate=buildGate(materials,['学 · 思 · 行','两 界 回 廊','红 棉 试 炼'][i]);gate.position.z=z;architecture.add(gate);
@@ -126,6 +128,7 @@ export function buildWorld(scene, quality = 'balanced') {
   scene.add(k.finish());
   const hero=buildScholar(materials),boss=buildGuardian(materials);scene.add(hero.root,boss.root);boss.root.position.set(0,0,ARENA_Z+4);boss.root.rotation.y=Math.PI;
   const dragon=buildYinglong(materials);dragon.position.set(3,15,29);dragon.scale.setScalar(1.42);scene.add(dragon);
+  const powers=awakening(scene,materials,dragon);
   const fish=buildWenyao(materials),flying=[];
   for(let i=0;i<7;i++){const f=fish.clone();const scale=.52+i*.065;f.scale.setScalar(scale);scene.add(f);flying.push(f);}
   let previousInk=-1,currentQuality=quality;
@@ -158,7 +161,7 @@ export function buildWorld(scene, quality = 'balanced') {
       walls.forEach(({root,mesh},i)=>{root.visible=mesh.visible=obstacles[i].ink===s.ink;});
       tokens.forEach(({p,group,gem})=>{group.visible=!(s.collected.includes(p.id)||s.lamps.includes(p.id)||s.relics.includes(p.id))&&(!('ink'in p)||p.ink===s.ink);gem.position.y=1.15+.08*Math.sin(time*1.8+p.x);gem.rotation.y=time*.24;});
       observatory.forEach(({node,mesh},i)=>{node.visible=!s.calibrated;mesh.rotation.z=time*(i%2?-.14:.14);mesh.material.color.setHex(i<s.alignment?0x94efb4:i===s.alignment?0xffdb88:0x668390);});
-      const fight=s.fight;hero.root.position.set(s.x,.06,s.z);hero.animate(fight,dt,time,walking,facing);
+      const fight=s.fight;hero.root.position.set(s.x,.06,s.z);hero.animate(fight,dt,time,walking,facing);powers(s,time,hero,cover);
       if(fight){boss.root.position.set(fight.boss.x,.06,ARENA_Z+fight.boss.z);boss.animate(fight,dt,time);}
       boss.root.visible=!s.bossDefeated||Boolean(fight);
       const warn=fight&&['Warn','Strike'].includes(fight.state);warning.visible=fill.visible=Boolean(warn);

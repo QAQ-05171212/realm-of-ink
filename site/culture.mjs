@@ -23,6 +23,15 @@ export const culture = [
   {id:'digital',group:'时代续章',title:'AI 时代 · 续写文脉',subtitle:'文化自信来自理解与创造',
     body:'数字建模使建筑细部、纹样和古籍想象获得新的表现形式。AI 可以参与草拟、生成与检查，史实核对、来源说明和审美判断仍是创作的一部分。\n\n本作选择将中大学子的学习方法放进玩法，以可追溯的文化内容为依据，用原创三维模型和实时交互续写传统。在最后的归卷中，玩家带走的既是修复的画卷，也是继续理解、保存和创造的行动。',
     source:'本项目创作阐释',unlock:s=>s.relics.includes('brush')||s.calibrated},
+  {id:'cse',group:'计算机学院',title:'东校园 · 计算与想象',subtitle:'从计算机科学系到跨学科计算',
+    body:'中山大学计算机学院位于广州校区东校园，办学历史可追溯到 1979 年。学院与国家超级计算广州中心、计算科学交叉研究中心一体化建设。计算数学、人工智能与高性能计算在这里相遇。\n\n游戏设定中，你在东校园编写的渲染程序连接了康乐园的数字场景。两地借一张曲面相连。按 G 观察送入渲染器的三角形数量，按 H 比较不同着色结果。',
+    link:'https://cse.sysu.edu.cn/about',source:'中山大学计算机学院 · 学院概况',unlock:s=>s.elapsed>0},
+  {id:'sketch',group:'计算机图形学',title:'一笔成景 · 草图控制',subtitle:'高成英等 · SketchyCOCO · CVPR 2020',
+    body:'高成英为这篇论文的第一作者。研究从包含多个物体的自由手绘场景草图出发，用 EdgeGAN 等方法生成图像，使绘画者可以通过草图表达构图意图。\n\n本作把这种控制关系用在三维空间。云路的横坐标表示旅程进度，纵坐标控制飞行高度。系统将你的采样点平滑为 65 个截面，生成可飞越院墙的曲面。这里运行的是几何算法。',
+    link:'https://openaccess.thecvf.com/content_CVPR_2020/papers/Gao_SketchyCOCO_Image_Generation_From_Freehand_Scene_Sketches_CVPR_2020_paper.pdf',source:'CVF · SketchyCOCO 论文',unlock:s=>s.elapsed>0},
+  {id:'pencil',group:'非真实感渲染',title:'彩铅 · 三层笔触',subtitle:'高成英等 · PencilArt · Computer Graphics Forum 2018',
+    body:'高成英为该论文第一作者。研究将彩铅绘制中的结构轮廓、色调映射和纹理表现分别处理，使照片呈现彩铅画的质感。\n\n按 H 时，实时着色器从相邻像素的亮度变化找轮廓，再将色彩向纸色调和，最后按明暗叠加两组方向不同的排线。转动镜头，比较怀士堂的砖墙与檐口。游戏以实时着色近似呈现这种分层思路。',
+    link:'https://doi.org/10.1111/cgf.13334',source:'Wiley · PencilArt 论文',unlock:s=>s.elapsed>0},
 ];
 
 export const unlockedCulture = state => culture.filter(entry => entry.unlock(state));

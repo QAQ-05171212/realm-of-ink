@@ -123,26 +123,26 @@
     },
     {
       "name": "KangleyuanScholar",
-      "vertices": 9703,
-      "triangles": 16261,
-      "meshes": 9,
-      "instances": 9,
+      "vertices": 27603,
+      "triangles": 43701,
+      "meshes": 14,
+      "instances": 14,
       "invalid": 0,
       "bounds": {
         "min": [
-          -0.4959999918937683,
+          -1.7139160633087158,
           0.014999999664723873,
-          -0.6196628212928772
+          -0.7806000113487244
         ],
         "max": [
-          0.4959999918937683,
-          2.1040000915527344,
+          1.7139160633087158,
+          2.348736524581909,
           1.4850000143051147
         ]
       },
       "file": "Scholar.obj",
-      "sha256": "51335ce33d5dabe1cba3f447323614fbf39e612c863acfabd580f36079ce7bb0",
-      "bytes": 1417172
+      "sha256": "f0723c2bdb0aaf903594beeb13ae033512ccd316bd3e4d778775167db53f7dc8",
+      "bytes": 4282822
     },
     {
       "name": "KapokGuardian",

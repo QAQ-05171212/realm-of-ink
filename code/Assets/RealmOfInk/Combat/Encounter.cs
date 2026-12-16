@@ -11,7 +11,7 @@ namespace RealmOfInk.Combat
     public struct Command
     {
         public Vector3 Direction;
-        public bool Light, Charge, Dodge, Sword, Shield;
+        public bool Light, Charge, Dodge, Sword, Shield, Surge, Dragon;
     }
 
     // Ground-plane simulation. Both the lab and the tests advance the same fixed step.
@@ -52,7 +52,14 @@ namespace RealmOfInk.Combat
         public Vector3 StrikePoint => Player + Facing * (Heavy ? 1.55f : 1.25f);
         public float Duration => Heavy ? .86f : .48f;
         public bool Active => Swing && Motion >= (Heavy ? .31f : .13f) && Motion < (Heavy ? .5f : .26f);
-        public bool Invincible => Action == Move.Dodge && Motion < .31f;
+        public float Spirit { get; private set; } = 50;
+        public float SurgeCooldown { get; private set; }
+        public float Ascent { get; private set; }
+        public float Descent { get; private set; }
+        public int Combo { get; private set; }
+        public int BestCombo { get; private set; }
+        public bool Invincible => Ascent > 0 || Descent > 0 || (Action == Move.Dodge && Motion < .31f);
+        float chainTime;
         public bool Locked = true;
         Vector3 dash, velocity, recoil;
         bool connected, struck;
@@ -130,6 +137,35 @@ namespace RealmOfInk.Combat
             Ink = Mathf.Min(100, Ink + Step * 6);
             if (Action != Move.Dodge && !Heavy && Action != Move.Charge)
                 Energy = Mathf.Min(100, Energy + Step * 19);
+            SurgeCooldown = Mathf.Max(0, SurgeCooldown - Step);
+            Ascent = Mathf.Max(0, Ascent - Step);
+            Descent = Mathf.Max(0, Descent - Step);
+            chainTime = Mathf.Max(0, chainTime - Step);
+            if (chainTime <= 0) Combo = 0;
+            if (State != Beast.Transform && Action != Move.Hurt && Descent <= 0)
+            {
+                if (input.Dragon && Spirit >= 100)
+                {
+                    Spirit = 0;
+                    Descent = 1.15f;
+                    Rooted = 0;
+                    Pose(Move.Idle);
+                    Hit(68, Second ? Element.Fire : Element.Metal, 5);
+                }
+                else if (input.Surge && SurgeCooldown <= 0)
+                {
+                    bool counter = State == Beast.Warn && Warning - Clock <= .34f;
+                    SurgeCooldown = counter ? .65f : 2.6f;
+                    Ascent = .46f;
+                    Rooted = 0;
+                    Facing = (Boss - Player).normalized;
+                    Player = Vector3.ClampMagnitude(Boss - Facing * 2.35f, Arena - PlayerRadius);
+                    Pose(Move.Idle);
+                    Hit(counter ? 44 : 24, Element.Wood, counter ? 5 : 2);
+                    if (counter) Spirit = 100;
+                }
+            }
+            if (Finished) return;
             Act(input);
             if (Active && !connected && Touch(StrikePoint, Reach, Boss, BossRadius))
             {
@@ -217,6 +253,10 @@ namespace RealmOfInk.Combat
             if (Second && element == Element.Fire) amount *= 1.65f;
             float prior = Health;
             Health = Mathf.Max(Second ? 0 : MaxBoss / 2, Health - amount);
+            Combo++;
+            BestCombo = Math.Max(BestCombo, Combo);
+            chainTime = 2.5f;
+            Spirit = Mathf.Min(100, Spirit + (force >= 5 ? 0 : 10 + force * 5));
             Damaged?.Invoke(true, prior - Health, element);
             if (Health <= 0)
             {
@@ -269,6 +309,7 @@ namespace RealmOfInk.Combat
                         {
                             float damage = Mathf.Min(HP, Second ? 19 : 24);
                             HP -= damage;
+                            Combo = 0;
                             if(HP<=0) Ward = Flight = 0;
                             if (Second) Rooted = 1.1f;
                             recoil = (Player - Boss).normalized * (Second ? 2 : 8);

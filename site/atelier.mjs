@@ -15,7 +15,7 @@ const get=id=>document.getElementById(id),materials=makeMaterials(),models=[
   {id:'wenyao',front:1,title:'文鳐',category:'山海 · 飞羽',description:'鱼身鸟翼，苍文、白首与赤喙。\n层叠羽片和流线躯体进入同一造型。\n依据《山海经·西山经》原创设计。',create:()=>buildWenyao(materials)},
   {id:'banyan',title:'榕树',category:'岭南 · 园林',description:'曲线枝干、板根、气根与分层叶簇。\n叶面使用原创程序化透明纹理。\n相同种子可重复生成相同树形。',create:()=>buildBanyan(materials)},
   {id:'pavilion',title:'八角亭',category:'康园 · 庭院',description:'八角台基、朱柱与曲面攒尖顶。\n以岭南园林和校园建筑为设计线索。\n本作为幻想庭院制作的原创亭子。',create:()=>buildPavilion(materials)},
-  {id:'scholar',front:1,title:'执笔学子',category:'康园 · 行旅',description:'青衣、白披风、束发与山河笔。\n衣褶、束带、袖缘与面部独立建模。\n原游戏关节动作驱动新外观。',create:()=>buildScholar(materials).root},
+  {id:'scholar',front:1,title:'应龙守印人',category:'康园 · 行旅',description:'金冠、玉羽、红绫与山河笔。\n重叠翼羽、肩甲和日轮分层建模。\n原游戏关节动作驱动新外观。',create:()=>buildScholar(materials).root},
   {id:'guardian',front:1,title:'红棉镇灵兽',category:'原创 · 守护',description:'石甲、花冠、分枝角与藤尾。\n红棉和传统镇守石兽组成原创角色。\n外观接入既有两阶段战斗状态。',create:()=>buildGuardian(materials).root},
 ];
 const renderer=new T.WebGLRenderer({canvas:get('model-view'),antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.96;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap;

@@ -39,6 +39,8 @@ namespace RealmOfInk.Combat
         }
 
         Studio art;
+        DragonBurst burst;
+        Transform surgeRing;
         Transform arena, lab, left, right, blade, bubble, vines;
         LineRenderer area, fill, playerDisc, bossDisc, melee;
         bool debug, paused, dragging, smoke;
@@ -53,6 +55,8 @@ namespace RealmOfInk.Combat
             art=new Studio(pigment);
             arena=Joint(transform,"Combat");
             art.Court(arena);
+            burst=new DragonBurst(art,arena);
+            surgeRing=art.Circle(arena,Teal,1,.096f).transform;
             student.Build(art);
             guardian.Build(art);
             area=art.Circle(arena,Red,1,.085f);
@@ -325,7 +329,9 @@ namespace RealmOfInk.Combat
                     }
                     pending.Direction=Quaternion.Euler(0,yaw,0)*new Vector3(
                         Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
-                    pending.Light|=Input.GetMouseButtonDown(0);
+                    pending.Light|=Input.GetMouseButtonDown(0) || Input.GetKey(KeyCode.J);
+                    pending.Surge|=Input.GetKeyDown(KeyCode.K);
+                    pending.Dragon|=Input.GetKeyDown(KeyCode.L);
                     pending.Dodge|=Input.GetKeyDown(KeyCode.Space);
                     pending.Charge=Input.GetKey(KeyCode.F);
                     pending.Sword|=Input.GetKeyDown(KeyCode.Z);
@@ -338,7 +344,7 @@ namespace RealmOfInk.Combat
                 var command=Playback?Demo():pending;
                 CastFromCommand(ref command);
                 f.Tick(command);
-                pending.Light=pending.Dodge=pending.Sword=pending.Shield=false;
+                pending.Surge=pending.Dragon=pending.Light=pending.Dodge=pending.Sword=pending.Shield=false;
                 Steps++;
                 accumulator-=Encounter.Step;
             }
@@ -355,6 +361,9 @@ namespace RealmOfInk.Combat
             {
                 Follow(f);
             }
+            burst.Show(f.Boss, f.Finished ? 0 : f.Descent);
+            Show(surgeRing,f.Ascent>0 && !f.Finished,f.Player+Vector3.up*.19f);
+            surgeRing.localScale=Vector3.one*(.45f+(.46f-f.Ascent)*8);
             Effects(f);
         }
 

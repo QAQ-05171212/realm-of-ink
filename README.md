@@ -1,20 +1,38 @@
 # 山河入墨 · Realm of Ink
 
-康园山海 · 中山大学康乐园的幻想漫游
+康园山海 · 应龙守印人
 
-《山河入墨》以中山大学康乐园为场景原型，将红砖绿瓦、岭南园林与《山海经》的想象编入同一幅三维长卷。怀士堂双塔之上，应龙穿云，文鳐掠水；执笔学子在现实庭院与水墨画境间寻访文脉，解开机关，完成红棉试炼。项目以文化传承和文化自信为立意，探索 AI 时代传统文化的数字表达。
+一名中山大学计算机学院的学生在东校园调试渲染程序，屏幕里的康乐园忽然下起了陨星雨。你画下的线变成应龙的双翼。截住落向怀士堂的陨星，画出穿越院墙的云路，唤醒红棉镇灵兽。
 
-项目以实时计算机图形学为技术主线，将空间变换、参数曲线、网格生成、光照着色、阴影与动画组织为可独立验证的模块。
+[开始游戏](https://yytbit.github.io/realm-of-ink/) · [三维造物馆](https://yytbit.github.io/realm-of-ink/atelier.html?model=scholar) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) · [光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)
 
-[开始游戏 · 康园山海](https://yytbit.github.io/realm-of-ink/) · [三维造物馆](https://yytbit.github.io/realm-of-ink/atelier.html) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) · [光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)
+![浏览器实机画面，按手绘曲线飞越康乐园](demo/art/flight.png)
 
-![康园山海实时场景](demo/art/cover.png)
+## 开始游戏
 
-网页旅程串联文脉收集、铜印解谜、双世界回廊、投影观测与红棉试炼。三处可选藏品、章节存档、战败重试和通关重玩贯穿旅程。八篇图志随探索解锁，分别说明校园建筑、校训、山海异兽、水墨意境及数字传承的来源和创作。空间、相机与流程由 01 集成，两阶段战斗沿用已合入的 06 模块规则，新角色外观由美术生成器建立。
+**Unity** 用 6000.0.65f1 打开 `code`，在 `Assets/RealmOfInk/Combat/CombatJourney.unity` 按 Play。构建从这个场景开始，自动加载 MainGame。F8 可演示主线。
 
-怀士堂、应龙、文鳐、榕树、八角亭、执笔学子与红棉镇灵兽均为原创程序化模型。造物馆支持三维环绕、网格查看和带贴图的 GLB 导出；同套 OBJ、材质和贴图位于 Unity 工程的 [Art/Kangleyuan](code/Assets/RealmOfInk/Art/Kangleyuan)。[美术与复现说明](docs/art/VISUAL_UPGRADE.md)记录建模结构、资源来源和两端验证。
+**开场** 按住 J 截击赤星，遇到金星按 K 反击，第三波按 L 召唤应龙。WASD 移动，Shift 疾行，右键拖动环视。
 
-WASD 移动，Shift 疾行，右键拖动镜头，E 交互，R 切换两界，C 打开图志，F6 留影。观测台用 P 切换投影；试炼中按住 J 挥笔、F 蓄力，空格闪避，Z 飞剑，X 结界，1–5 切换元素。Tab 手札，Esc 暂停；手机提供屏幕按钮，画质可实时切换。浏览器版本与 Unity 工程的构建验证分别记录在[功能进度](docs/STATUS.md)。
+| 操作 | Unity | 浏览器 |
+|---|---|---|
+| B 手绘造景 | 连接两岸金环，生成实体桥和远山 | 穿过第一道门，在金线上画弧线，展翼飞越回廊 |
+| E 与 R | 过桥后激活机关，切入画境，穿门前往怀士堂 | 交互与切换世界。观测台按 E，透视点天、P 正交点地、P 透视点人 |
+| G 与 H | 实时检查笔迹和桥面网格，切换角色及战场彩铅着色 | 查看采样和绘制统计，切换全屏彩铅着色 |
+| 红棉试炼 | J 连击，K 逐电，L 应龙降世，E 手绘，T 重试 | J 连击，K 逐电，L 应龙降世，战败可从关前重试 |
+
+首领出招前最后 0.34 秒按 K 可反击并充满龙气。连击也能蓄气。F 蓄力，空格闪避，Z 飞剑，X 结界，1 至 5 切换五行。网页还保留收集册页、解铜印的探索路线。C 打开图志，F6 留影，Esc 暂停。
+
+## 图形学与康乐园
+
+[中山大学计算机学院](https://cse.sysu.edu.cn/about)位于东校园。故事以图形学实验连接东校园与康乐园，将岭南建筑、《山海经》、传统水墨和数字造物放在同一个交互场景中。以可操作的创作过程理解文化传承与文化自信。
+
+两项设计取材于[高成英老师](https://cse.sysu.edu.cn/teacher/GaoChengying)的第一作者研究。游戏采用自主编写的几何算法与实时着色器，论文中的神经网络与训练数据不随游戏分发。
+
+- [SketchyCOCO，CVPR 2020](https://openaccess.thecvf.com/content_CVPR_2020/papers/Gao_SketchyCOCO_Image_Generation_From_Freehand_Scene_Sketches_CVPR_2020_paper.pdf)研究手绘场景草图对图像生成的控制。Unity 将一笔映射到近处桥面和远方山脊。网页把笔迹重采样为 65 个截面，构成 512 个三角形，飞行轨迹与网格共享高度数据。
+- [PencilArt，Computer Graphics Forum 2018](https://doi.org/10.1111/cgf.13334)分析轮廓、色调和纹理在彩铅绘制中的作用。H 可在同一视角对比原色与分层着色。Unity 从表面法线和深度变化提取轮廓，网页用邻域亮度差，两者均按明暗叠加方向不同的排线。
+
+怀士堂、应龙、文鳐、榕树、八角亭、守印人与红棉镇灵兽的 [OBJ 和贴图](code/Assets/RealmOfInk/Art/Kangleyuan)可独立查看。Unity 实战角色使用关节驱动的程序化装束，网页版使用造物馆的分层模型。[美术说明](docs/art/VISUAL_UPGRADE.md) · [验证记录](docs/STATUS.md)
 
 ## 技术架构
 

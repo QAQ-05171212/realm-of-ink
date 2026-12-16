@@ -25,6 +25,11 @@ namespace RealmOfInk.Spatial
         private GameObject pads;
         private bool invalid;
         public bool Built => bridge.Root;
+        public int Samples => Drawing ? stroke.Count : acceptedSamples;
+        public int Vertices => bridge.Mesh ? bridge.Mesh.vertexCount : 0;
+        public ulong Triangles => bridge.Mesh ? bridge.Mesh.GetIndexCount(0)/3 : 0;
+        public event System.Action<Vector3[]> StrokeAccepted;
+        int acceptedSamples;
         public float HintUntil { get; private set; }
         public string Hint { get; private set; }
         public static bool OverWater(float z) => z > NearBank - 0.2f && z < FarBank + 0.2f;
@@ -148,6 +153,7 @@ namespace RealmOfInk.Spatial
         public bool Finish()
         {
             if (!Drawing) return false;
+            var input=stroke.ToArray();
             if (!SnapStroke() || !(factoryComponent is IDrawFactory factory)
                 || !factory.TryCreate(DrawKind.Bridge, stroke, out var next))
             {
@@ -163,6 +169,8 @@ namespace RealmOfInk.Spatial
             Physics.SyncTransforms();
             if (bridge.Root) Destroy(bridge.Root);
             bridge = next;
+            acceptedSamples=input.Length;
+            StrokeAccepted?.Invoke(input);
             Cancel();
             pads.SetActive(false);
             return true;
@@ -209,6 +217,7 @@ namespace RealmOfInk.Spatial
                 Destroy(bridge.Root);
             }
             bridge = default;
+            acceptedSamples=0;
             Hint = null;
             pads.SetActive(!Built);
         }

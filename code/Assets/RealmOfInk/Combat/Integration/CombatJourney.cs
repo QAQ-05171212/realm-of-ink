@@ -10,7 +10,7 @@ using V2 = System.Numerics.Vector2;
 
 namespace RealmOfInk.Combat.Integration
 {
-    // Opt-in host. No scene-load callback is installed in the team's regular build.
+    // The player build enters here. Opening MainGame directly keeps the standalone lab.
     public sealed class CombatJourney : MonoBehaviour
     {
         public CombatLab battle;
@@ -30,6 +30,10 @@ namespace RealmOfInk.Combat.Integration
         Scene courtyard;
         CombatRig walker;
         Studio art;
+        SkyRift rift;
+        SkyRiftView sky;
+        SketchLandscape landscape;
+        bool showGraph, pencil;
         CourtyardBridge crossing;
         Vector3 previous;
         bool opened, smoke, lostOnce;
@@ -59,6 +63,8 @@ namespace RealmOfInk.Combat.Integration
             if(courtyard.isLoaded)
             {
                 trial.GateOpened-=OnGate;
+                crossing.StrokeAccepted-=landscape.Rebuild;
+                landscape.Dispose();
                 yield return SceneManager.UnloadSceneAsync(courtyard);
             }
             opened=false;
@@ -80,6 +86,11 @@ namespace RealmOfInk.Combat.Integration
             walker.gameObject.SetActive(true);
             SceneManager.MoveGameObjectToScene(walker.gameObject,courtyard);
             walker.Build(art);
+            rift=new SkyRift();
+            sky=new SkyRiftView(art,walker.transform);
+            landscape=new SketchLandscape(art,courtyard);
+            crossing.StrokeAccepted+=landscape.Rebuild;
+            trial.AwaitingAwakening=true;
             Change(Phase.Courtyard);
         }
 
@@ -125,11 +136,26 @@ namespace RealmOfInk.Combat.Integration
             elapsed+=Time.unscaledDeltaTime;
             if(smoke && elapsed>85) { Fail("timeout"); return; }
             if(State==Phase.Loading) return;
+            if(Input.GetKeyDown(KeyCode.G)) showGraph=!showGraph;
+            if(Input.GetKeyDown(KeyCode.H))
+            {
+                pencil=!pencil;
+                Shader.SetGlobalFloat("_KangyuanPencil",pencil?1:0);
+            }
             if(State==Phase.Courtyard)
             {
                 if(crossing.Drawing) return;
                 if(Input.GetKeyDown(KeyCode.F8)) Automatic=true;
                 var run=trial.CurrentTrial;
+                bool autoCast=Automatic && stateTime>.65f;
+                if(!rift.Clear || rift.Flash>0)
+                {
+                    if(rift.Advance(Mathf.Min(.1f,Time.deltaTime),autoCast || Input.GetKey(KeyCode.J),
+                        autoCast || Input.GetKey(KeyCode.K),autoCast || Input.GetKey(KeyCode.L)) && rift.Clear)
+                        Debug.Log("Journey awakening complete");
+                    trial.AwaitingAwakening=!rift.Clear || rift.Flash>0;
+                    if(trial.AwaitingAwakening) return;
+                }
                 if(!Automatic || run==null || stateTime<.65f) return;
                 if(!crossing.Built && !crossing.BuildDemoBridge())
                 {
@@ -184,7 +210,8 @@ namespace RealmOfInk.Combat.Integration
             Peak=Mathf.Max(Peak,feet.y);
             var delta=anchor-previous;
             delta.y=0;
-            walker.Travel(feet,delta,stateTime,Time.deltaTime);
+            walker.Travel(feet,delta,stateTime,Time.deltaTime,Mathf.Clamp01(rift.Flash*5));
+            sky.Render(rift,stateTime);
             previous=anchor;
             if(!opened || !trial.CurrentTrial.Complete) return;
             Debug.Log($"Journey exit bridgePeak={Peak:F3} playerY={feet.y:F3}");
@@ -205,6 +232,9 @@ namespace RealmOfInk.Combat.Integration
 
         void OnDestroy()
         {
+            Shader.SetGlobalFloat("_KangyuanPencil",0);
+            if(crossing && landscape!=null) crossing.StrokeAccepted-=landscape.Rebuild;
+            landscape?.Dispose();
             if(trial) trial.GateOpened-=OnGate;
             if(battle)
             {
@@ -232,7 +262,7 @@ namespace RealmOfInk.Combat.Integration
 
         void OnGUI()
         {
-            if(Event.current.type!=EventType.Repaint || State==Phase.Battle || battle.Comparing) return;
+            if(Event.current.type!=EventType.Repaint || battle.Comparing) return;
             if(style==null)
             {
                 font=RealmOfInk.Shared.ChineseHudFont.Create(26);
@@ -250,13 +280,24 @@ namespace RealmOfInk.Combat.Integration
             else if(State==Phase.Courtyard && trial.CurrentTrial!=null)
             {
                 var run=trial.CurrentTrial;
+                if(trial.AwaitingAwakening)
+                {
+                    Band(310,26,660,100);
+                    Text(34,rift.Clear?"应龙降世    /    康园得守":$"康园守印人    /    天裂 {rift.Wave} · {rift.Broken}/6",25,gold);
+                    Text(76,rift.Hint+(rift.Started && !rift.Clear ? $"    {rift.Window-rift.Age:F1} 秒" : ""),20,paper);
+                    Band(0,657,1280,63);
+                    Text(671,"中山大学计算机学院  ·  东校园图形学实验  /  康乐园天隙    G 算法    H 彩铅    F8 演示",19,paper);
+                }
+                else
+                {
                 Band(390,26,500,91);
                 Text(34,"墨起康园    /    "+(run.GateOpen?"山海画境":"康园庭院"),24,gold);
                 Text(75,trial.Objective(),19,paper);
                 Band(0,657,1280,63);
-                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":"WASD 移动     右键转动视角     E 激活     R 切换世界     B 绘桥     F8 自动演示",20,paper);
+                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":"WASD 移动   Shift 疾行   右拖环视   B 一笔成景   E 激活   R 入画   G 算法   H 彩铅   F8 演示",20,paper);
+                }
             }
-            else if(stateTime>.52f)
+            else if(State!=Phase.Battle && stateTime>.52f)
             {
                 bool won=State==Phase.Cleared;
                 Band(330,227,620,250);
@@ -265,6 +306,18 @@ namespace RealmOfInk.Combat.Integration
                     battle.Fight.Second?"离开预警红圈，闪避藤蔓后用火系反击":"气血耗尽，闪避或结界可以抵挡地震",21,paper);
                 Text(369,$"战斗 {battle.Steps/60f:F1} 秒     命中 {battle.Strikes} 次     受击 {battle.Wounds} 次     挑战 {Attempts} 次",18,gold);
                 Text(418,"回车  重新游历       T  重试战斗       B  自动挑战",19,paper);
+            }
+            if(showGraph && crossing)
+            {
+                Band(18,287,415,202);
+                style.alignment=TextAnchor.MiddleLeft;
+                Text(294,"     中山大学计算机学院  ·  图形学实验",20,gold);
+                Text(330,"      草图采样 "+crossing.Samples+" 点    →    近桥与远山",17,paper);
+                Text(359,$"      桥面网格 {crossing.Vertices} 顶点   {crossing.Triangles} 三角形",17,paper);
+                Text(388,"      H  彩铅分层    "+(pencil?"轮廓 + 明暗 + 排线":"原色"),17,paper);
+                Text(421,"      研究启发    高成英等（第一作者）",16,gold);
+                Text(447,"      SketchyCOCO · CVPR 2020    PencilArt · 2018",16,paper);
+                style.alignment=TextAnchor.MiddleCenter;
             }
             GUI.matrix=matrix;
         }

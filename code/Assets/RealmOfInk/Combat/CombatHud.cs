@@ -87,7 +87,9 @@ namespace RealmOfInk.Combat
                 Label(44,203,215,"青  角色     白  镇灵兽",16,Paper);
                 Label(44,229,215,f.Active?"攻击生效  ·  青圈":f.Invincible?"闪避无敌":"攻击准备或收招  ·  金圈",16,Aqua);
             }
-            if(f.State==Beast.Warn || f.Rooted>0 || f.State==Beast.Transform)
+            if(f.State==Beast.Warn && f.Warning-f.Clock<=.34f && f.SurgeCooldown<=0)
+                Label(446,137,388,"此刻按 K 逆鳞反击 · 龙气充满",21,Aqua,true);
+            else if(f.State==Beast.Warn || f.Rooted>0 || f.State==Beast.Transform)
             {
                 Panel(446,133,388,43,Night);
                 Label(446,137,388,f.State==Beast.Transform?"石甲碎裂   ·   生灵苏醒":
@@ -101,7 +103,9 @@ namespace RealmOfInk.Combat
             }
             Panel(0,h-74,1280,74,Night);
             Label(0,h-72,1280,"WASD 移动     左键 轻击     按住 F 蓄力     空格 闪避     Q 锁定     解锁后右键转向     E 绘画     Z 飞剑     X 结界",18,Paper,true);
-            Label(0,h-40,1280,"C 判定圈       V 插值实验       B 自动演示       T 重新挑战",17,Amber,true);
+            string surge=f.SurgeCooldown>0?$"{f.SurgeCooldown:F1}s":"就绪";
+            string skill=f.Descent>0?"应龙降世":f.Spirit>=100?"L 应龙降世":$"龙气 {f.Spirit:F0}/100";
+            Label(0,h-40,1280,$"J 连击 ×{f.Combo}     K 逐电 {surge}     {skill}     C 判定圈     V 插值实验     B 自动演示     T 重试",17,Amber,true);
             if(Mode==Shared.InputMode.Drawing)
             {
                 Panel(332,h-149,616,48,Night);

@@ -11,11 +11,11 @@
     <canvas id="journey-view" aria-label="康园归卷三维游戏场景"></canvas>
     <section id="journey-intro" class="curtain" aria-labelledby="journey-title">
       <div class="splash">
-        <p class="eyebrow">中山大学 · 康乐园</p><h1 id="journey-title">山河入墨</h1><p class="edition">康园山海</p>
-        <p class="synopsis">红砖绿瓦之间，山海长卷苏醒。<br>执笔入园，问道古今，续写人间文脉。</p>
+        <p class="eyebrow">中山大学计算机学院 · 康乐园</p><h1 id="journey-title">山河入墨</h1><p class="edition">康园山海</p>
+        <p class="synopsis">东校园的最后一次渲染，撕开了康乐园的夜空。<br>你写下的第一条曲线，成了应龙的双翼。</p>
         <div class="start-row"><button id="begin" class="gold" disabled>启程入园</button><button id="continue" hidden>续上旅程</button></div>
         <p id="journey-loading" role="status">正在铺开画卷</p>
-        <p class="intro-controls">WASD 行走 · 右键环顾 · R 入画<br>寻访康园，辨明两界，再赴红棉试炼</p>
+        <p class="intro-controls">J 引雷 · K 逐电 · L 应龙降世<br>B 手绘云路 · H 彩铅渲染 · G 图形学实验</p>
         <div class="intro-links"><a class="small-link" href="./atelier.html">三维造物馆</a><a class="small-link" href="./space-lab.html">空间实验室</a><a class="small-link" href="./shadow-lab.html">光影实验室</a></div>
         <p class="cover-note">中华文脉 · 岭南园林 · 山海异境</p>
       </div>
@@ -25,7 +25,7 @@
         <p class="eyebrow" id="chapter-count"></p><h2 id="chapter-name"></h2><p id="quest" role="status"></p>
         <p class="subtle"><span id="realm"></span><span id="journey-time"></span></p>
       </section>
-      <div class="top-tools"><button id="culture">图志 <span id="culture-count">1</span></button><button id="journal">手札 <span id="journal-count">0</span></button><button id="photo">留影</button><button id="pause">暂停</button></div>
+      <div class="top-tools"><button id="culture">图志 <span id="culture-count">1</span></button><button id="journal">手札 <span id="journal-count">0</span></button><button id="lab">G 实验</button><button id="photo">留影</button><button id="pause">暂停</button></div>
       <p id="location-name" aria-live="polite">康园 · 文脉初启</p>
       <canvas id="mini-map" width="180" height="180" aria-label="附近道路与目标示意"></canvas>
       <div id="boss-status" hidden><p id="boss-name">红棉镇灵兽</p><div class="track"><i id="boss-health"></i></div><p id="boss-phase"></p></div>
@@ -34,8 +34,13 @@
       <div class="interaction"><p id="near-label"></p><button id="interact" hidden><kbd>E</kbd> 查看</button></div>
       <p id="notice" hidden role="status"></p>
       <div class="world-actions"><button id="realm-button"><kbd>R</kbd> 入画</button><button id="projection-button" hidden><kbd>P</kbd> 正交</button></div>
+      <div id="super-actions">
+        <button data-control="j">J 引雷</button><button data-control="k" id="surge">K 逐电</button><button data-control="l" id="dragon">L 应龙</button>
+      </div>
+      <button id="sketch" hidden>B 画出云路</button>
+      <aside id="graph" hidden></aside>
       <div id="combat-actions" hidden>
-        <button data-control="j"><kbd>J</kbd> 挥笔</button><button data-control="f"><kbd>F</kbd> 蓄力</button><button data-control=" ">闪避</button>
+        <button id="pencil">H 彩铅</button><button data-control="f"><kbd>F</kbd> 蓄力</button><button data-control=" ">闪避</button>
         <button data-control="z"><kbd>Z</kbd> 飞剑</button><button data-control="x"><kbd>X</kbd> 结界</button>
         <button id="element-button">换元素</button>
       </div>

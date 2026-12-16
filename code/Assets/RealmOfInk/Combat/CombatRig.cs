@@ -12,6 +12,7 @@ namespace RealmOfInk.Combat
         Transform trunk, arm, wrist, mask, flower, flash;
         readonly Transform[] legs = new Transform[4];
         float pulse;
+        DragonMantle mantle;
         public void Build(Studio art)
         {
             trunk=Joint(transform,"Spine",0,guardian?1.36f:.94f);
@@ -29,6 +30,7 @@ namespace RealmOfInk.Combat
             art.Part(trunk,Gold,0,.03f,0,.53f,.1f,.46f,8);
             art.Part(trunk,Pale,0,.49f,0,.8f,.19f,.5f,8,.73f);
             var head=Joint(trunk,"Head",0,.79f,0);
+            mantle=new DragonMantle(art,trunk,head);
             art.Part(head,"F4B07D",0,0,0,.38f,.41f,.4f,8);
             art.Part(head,Ink,0,.11f,-.046f,.47f,.34f,.46f,8,.85f);
             art.Part(head,Ink,0,.32f,-.06f,.2f,.16f,.22f,7);
@@ -87,16 +89,19 @@ namespace RealmOfInk.Combat
 
         public void Flash() { pulse=.17f; }
 
-        public void Travel(Vector3 point, Vector3 direction, float seconds, float dt)
+        public void Travel(Vector3 point, Vector3 direction, float seconds, float dt, float power=0)
         {
             transform.position=point;
+            mantle.Pose(seconds,power);
+            trunk.localPosition=Vector3.up*(.94f+.46f*power);
+            trunk.localRotation=Quaternion.Euler(-power*12,0,0);
             bool moving=direction.sqrMagnitude>.000001f;
             if(moving) transform.rotation=Rotation.ShortArc(transform.rotation,
                 Quaternion.LookRotation(direction),1-Mathf.Exp(-18*dt));
             float stride=moving?Mathf.Sin(seconds*12):0;
             legs[0].localRotation=Quaternion.Euler(34*stride,0,0);
             legs[1].localRotation=Quaternion.Euler(-34*stride,0,0);
-            arm.localRotation=Quaternion.Euler(stride*25,0,14);
+            arm.localRotation=Quaternion.Euler(stride*25-80*power,0,14+40*power);
             wrist.localRotation=Quaternion.Euler(-36,15,0);
             flash.gameObject.SetActive(false);
         }
@@ -135,7 +140,9 @@ namespace RealmOfInk.Combat
             }
             else
             {
-                Quaternion shoulder=Quaternion.Euler(step*31,0,16);
+                float power=Mathf.Clamp01(Mathf.Max(e.Ascent,e.Descent)*4);
+                mantle.Pose(Time.time,power);
+                Quaternion shoulder=Quaternion.Euler(step*31-65*power,0,16+power*55);
                 Quaternion hand=Quaternion.Euler(-32,14,0);
                 if(e.Swing)
                 {
@@ -153,6 +160,7 @@ namespace RealmOfInk.Combat
             }
             bool down=guardian?e.State==Beast.Dead:e.Action==Move.Dead;
             float y=down?(guardian?.72f:.21f):(guardian?1.36f:.94f)+Mathf.Abs(step)*.07f+.025f*Mathf.Sin(time*4);
+            if(!guardian && !down) y+=.64f*Mathf.Sin(Mathf.PI*e.Descent/1.15f)+.34f*Mathf.Sin(Mathf.PI*e.Ascent/.46f);
             trunk.localPosition=Vector3.Lerp(trunk.localPosition,Vector3.up*y,blend);
             trunk.localRotation=Rotation.ShortArc(trunk.localRotation,pose,down?blend*.23f:blend);
         }
