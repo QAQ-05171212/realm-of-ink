@@ -78,3 +78,43 @@ Unity 6000.0.65f1 编辑器批处理实测通过。用投影坐标模拟采样�
 组员已完成集成版手测。Mac 上缺少微软雅黑导致提示空白，改为从已安装字体中检查中文字形。Unity 6000.0.65f1 在 macOS 选用 Arial Unicode MS，修复后的自动演示完成过桥、开门、战斗和胜利结算。首次载入的早期帧出现亮青色，上桥时材质正常。Windows 和独立构建待验证。
 
 [角色过桥](../demo/geometry/journey-cross.png) · [水墨切换](../demo/geometry/journey-ink.png) · [红棉试炼](../demo/geometry/journey-battle.png)
+
+### 02 曲线采样与桥梁细分（12 月 15 日）
+
+Unity 6000.0.65f1 临时工程导入 Geometry 与 Shared 源码，编辑器编译及 GeometryExperiments.Verify 批处理通过（退出码 0）。[12 行实测数据](../demo/geometry/sampling.csv)覆盖 4 至 128 段，两组最大同参数偏差逐档下降，桥梁顶点与三角形计数、抛物线偏差均通过校验。[操作与方法](../code/Assets/RealmOfInk/Geometry/README.md)。仅增加编辑器实验，本轮未实测窗口交互、主工程集成及独立构建。
+
+### 02 桥梁网格验证 4.3（12 月 15 日）
+
+Unity 6000.0.65f1 临时工程 Geometry + Shared 编译、GeometryExperiments.Verify 批处理通过（退出码 0）。[直桥与固定 S 形 SetStroke 各六档](../demo/geometry/bridge-audit.csv)均通过索引、退化面、单位法线、绕序、外向法线和 UV 面积检查。异常副本触发六项检测。32 段 S 形桥的五种三维视图和六个 UV 分面通过 CPU 非空绘制检查。4.1、4.2 数据与上次一致。[复现说明](../code/Assets/RealmOfInk/Geometry/README.md)。未人工确认窗口交互或棋盘格拉伸，未运行主工程、游戏回归或构建。
+
+### 02 中文几何实验室 4.5（12 月 15 日）
+
+[中文操作说明](../code/Assets/RealmOfInk/Geometry/README.md)。Unity 6000.0.65f1 临时工程编辑器自动打开窗口，在 560 × 620 和 820 × 740 下程序切换三个页签和六个网格视图，均记录到重绘。字体 Arial Unicode MS，字形“桥”检查通过。Verify 复测退出码 0，两份 CSV 共 24 行数据与原记录一致。未逐像素检查排版，未手测点击、剪贴板或主工程游戏流程，未构建。
+
+### 02 建模技术与来源 4.4（12 月 15 日）
+
+[建模说明](GEOMETRY_MODELING.md)及[资源台账](ASSET_LICENSES.md#geometry-02)已补齐。Python 临时重导出山河笔，OBJ、MTL 与展示及 Unity 导入副本的 SHA-256 分别一致。OBJ 有 866 个位置、957 组唯一索引组合、1728 个三角形。读取三份校园 Mesh 资产共 37888 顶点、35280 三角形。此次为文档和资源核查，沿用已有 Unity 导入记录，未重新烘焙、运行主场景或构建。组员参考照片未见单独转载授权记录。
+
+### 02 实验交付 4.6（12 月 15 日）
+
+Unity 6000.0.65f1 独立临时工程由编辑器脚本切换中文窗口，选取 13 张 1560 × 1320 实验截图。Verify 输出与两份 CSV 一致。加入 3 张现有项目画面，制成 [64 秒中文无声演示](../demo/geometry/geometry-demo.mp4)，H.264、1280 × 720、24 fps。已本地解码检查 16 个画面。[截图索引与复现清单](../demo/geometry/README.md)。未录制连续鼠标操作，未手测剪贴板、主工程或独立构建。
+
+### 02 怀士堂独立预览 5.1–5.4（12 月 15 日）
+
+Unity 6000.0.65f1 工程副本增加临时截图依赖 imageconversion，运行 GeometryLab Play 测试退出码 0。主楼新网格 59640 顶点、25992 三角形、11 子网格。逐三角形检查空间叉积模小于 1e-8 和 UV 叉积模小于 1e-9 的计数均为 0。程序调用原版、精细版切换验证网格引用恢复。相机直接渲染[正面](../demo/geometry/huaishi-front.png)、[斜视](../demo/geometry/huaishi-angle.png)、[近景](../demo/geometry/huaishi-detail.png)，不含 GUI。未手测按钮、性能、MainGame 或水墨联调。保留原预制体、场景、碰撞及主项目包配置。
+
+### 02 庭院景观 5.5（12 月 16 日）
+
+已移除建筑对比按钮及切换方法。Unity 6000.0.65f1 工程副本 GeometryLab Play 批处理退出码 0。[全景](../demo/geometry/garden.png)和[中轴](../demo/geometry/avenue.png)。新增景观合并网格 100910 顶点、37618 三角形，未检出退化面。程序调用近景往返及视图 1 → 2 后网格引用不变。X=0、Y=1、Z 从 -6.15 到 7.15 做半径 0.3 的球扫，忽略触发器后 0 命中。SealPlaceholder 保留停用及触发器设置。未验证实体键鼠、性能、MainGame 河岸、水墨或独立构建。
+
+### 02 合并与主楼试装（12 月 16 日）
+
+task02-geometry 本地合并 c55e475（main 3bd9716）。Unity 6000.0.65f1 工程副本编译、GeometryExperiments.Verify、GeometryLab 视图切换通过。CombatJourney 加载的 MainGame 使用 19336 顶点怀士堂、12936 顶点榕树，无 Kangleyuan Backdrop。独立复测先打开已保存的 SpaceLab 后生成 KangleyuanArt 展示场景（未保存空场景会阻止附加创建），仅在副本的 MainGame 加载回调挂载 HallPreview，两轮主楼均为 59640 顶点。基线及试装的 -journeySmoke 均通过过桥、开门、战败重试、胜利、重开再胜，桥面峰值 0.651，退出码 0。未替换仓库主场景。CampusLandscape 连续路面与河段 Z=-5.1 至 -2.55 重叠，不能原样移入。未验收试装的水墨画面、帧率或独立构建。
+
+### 02 主游戏接入 5.6（12 月 16 日）
+
+Unity 6000.0.65f1 工程副本，MainGame 主楼 59640 顶点、25992 三角形。南庭花木 2768 三角形，局部 Z 最小约 2.43，无新增碰撞。原榕树保留。未改场景、预制体或渲染设置。[操作和截图](../code/Assets/RealmOfInk/Geometry/README.md)。
+
+- 无桥移动被拦，投影采样连接两岸金环，桥中有支撑、桥侧无支撑，无效重画保留原桥。接入前后俯视 PNG 字节一致。主楼与花木均在 InkWorld 层，切换经过中间进度并开门。固定机位画境门窗对比偏低、灌木部分朝光面偏白。
+- GeometryLab 和几何实验回归通过。CombatJourney 加载 MainGame 两次，均为精细版主楼。过桥峰值 0.651，战败、重试、胜利、重开、再胜通过，自动检查错误数 0。
+- Apple M5，编辑器批处理，临时副本增加 imageconversion 供截图。相机位于 (0,2.3,3.34)，朝向 (0,2.5,8)，视场角 72°，1280×720。每种状态预热后测 180 次 Camera.Render 加单像素同步回读，毫秒中位数 / P95。现实从 1.04 / 2.96 到 0.73 / 1.94，画境从 1.11 / 2.33 到 1.18 / 1.76。单轮固定视角数据有波动，不代表整帧、独立构建 FPS 或场景加载开销。未手测键鼠。

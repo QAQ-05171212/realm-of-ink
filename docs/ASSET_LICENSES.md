@@ -17,10 +17,29 @@
 | 康园山海图志 | site/culture.mjs 原创撰写，引用中山大学官方建筑与校训资料及公有领域古籍 | 各条目附直接出处，建筑和异兽造型按游戏进行艺术演绎；详见 docs/art/VISUAL_UPGRADE.md |
 | 宣纸纹理 | 本项目程序化生成，生成源位于 code/Assets/RealmOfInk/NPR/Scripts/Editor/XuanPaperGenerator.cs | InkWash 材质纸纹，资产位于 NPR/Textures/XuanPaper_Seamless.asset |
 
-山河笔样件以米为单位，笔尖在本地原点，笔杆沿 +Y。默认高度 0.741 m，32 个周向分段，共 866 个顶点、1,728 个三角面及五种材质。OBJ 检查覆盖面索引、UV 范围、单位法线、封闭边与一致绕序，重复导出字节一致。
+山河笔样件以米为单位，笔尖端面位于本地 Y = 0，端面中心沿 X 偏移 0.004 m，笔杆沿 +Y。默认高度 0.741 m，32 个周向分段，共 866 个顶点、1,728 个三角面及五种材质。OBJ 检查覆盖面索引、UV 范围、单位法线、封闭边与一致绕序，重复导出字节一致。
 
 新增原创模型记录作者或生成脚本、参数、单位、法线、UV、三角面统计和导入结果。第三方资源记录直接来源、许可版本和署名要求。程序化建模脚本集中放在 tools/art。
 
 02 桥梁木纹由本项目 Geometry/BridgeTimber.cs 在运行时生成。512 × 512，随机种子 2026，每周期四块板，使用 URP Lit、Repeat 和多级纹理。
 
 02 南校园庭院采用原创程序化建模，参考[中山大学新闻网对怀士堂的建筑介绍](https://www.sysu.edu.cn/news/info/2171/528891.htm)，按组员提供的参考照片重构双山墙、中央柱廊与两侧低翼，照片仅供造型参考。tools/art/CampusBuilder.cs 使用 Unity 内建图元，1 单位按 1 米设计，尺寸按关卡调整。主楼 19336 顶点、13752 三角形，庭院装饰 5616 顶点、2808 三角形，树冠与枝干 12936 顶点、18720 三角形。
+
+<a id="geometry-02"></a>
+## 02 几何模块模型与参考来源
+
+[建模技术、统计口径与复现步骤](GEOMETRY_MODELING.md) · [Geometry 模块](../code/Assets/RealmOfInk/Geometry)
+
+| 资源 | 可追溯来源 | 使用范围与许可记录 |
+|---|---|---|
+| 怀士堂、庭院装饰、榕树 | [CampusBuilder.cs](../tools/art/CampusBuilder.cs)，仓库引入提交 f2544b0。造型参考见上文校方文章及组员照片 | 项目组合建模，使用 Unity 内建图元。参考照片未作为纹理打包。现有记录未列照片作者及转载授权，交付材料使用项目画面 |
+| 山河笔及五种材质 | [brush_study.py](../tools/art/brush_study.py)，仓库引入提交 6044749，生成 [OBJ](../demo/models/brush-study.obj) 与 [MTL](../demo/models/brush-study.mtl) | 项目已有程序化样件，02 在 GeometryLab 中导入与查看。生成源和导入工作分别记录，未引入下载模型或外部贴图 |
+| 拱桥与木纹 | [ProceduralBridge.cs](../code/Assets/RealmOfInk/Geometry/ProceduralBridge.cs)、[BridgeTimber.cs](../code/Assets/RealmOfInk/Geometry/BridgeTimber.cs) | 项目运行时生成 Mesh 和纹理，使用工程 URP 材质 |
+| 绘画实体与实验叠加层 | [DrawnEffect.cs](../code/Assets/RealmOfInk/Geometry/DrawnEffect.cs)、[BrushViewer.cs](../code/Assets/RealmOfInk/Geometry/BrushViewer.cs)、[BridgeAudit.cs](../code/Assets/RealmOfInk/Geometry/BridgeAudit.cs) | 实体网格、辅助线和棋盘格由代码生成，无外部模型文件 |
+| 实验窗口中文字体 | [ChineseHudFont.cs](../code/Assets/RealmOfInk/Shared/ChineseHudFont.cs) 选择设备已安装字体 | 本机记录为 Arial Unicode MS，项目不分发字体文件 |
+
+上表记录项目内来源与使用方式。未给项目自制资源另行指定对外发行许可证。引用其他模块成果时保留各模块已有署名记录。
+
+02 怀士堂精细版（5.1–5.4）由 HallGeometry.cs、HallFacade.cs 在 GeometryLab 运行时生成，四张材质纹理均由代码计算。用户提供的建筑照片仅作比例与构件参考，未作为贴图或交付图片收录。huaishi-front、huaishi-angle、huaishi-detail 为项目 Unity 相机渲染。
+
+02 庭院景观由 Geometry/CampusLandscape.cs 程序生成，参考用户提供的校园树木和灌木外观。花窗、花坛与铺地为场景设计，未使用照片贴图。garden、avenue、gardenSide、hallgarden 为 Unity 相机截图。

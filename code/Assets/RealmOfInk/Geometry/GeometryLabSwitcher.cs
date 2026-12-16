@@ -48,6 +48,9 @@ namespace RealmOfInk.Geometry
             demo.overviewNear = demo.courtyardCamera.GetComponent<Camera>().nearClipPlane;
             demo.overviewPosition = demo.courtyardCamera.transform.position;
             demo.overviewRotation = demo.courtyardCamera.transform.rotation;
+            var hall = demo.courtyard.transform.Find("HuaishiHall");
+            if (hall) hall.gameObject.AddComponent<HallPreview>();
+            demo.courtyard.AddComponent<CampusLandscape>();
             demo.ShowView(2);
         }
 
