@@ -54,7 +54,7 @@ def verify(reproduce=None):
     if reproduce:
         for record in manifest['models']:
             assert (FOLDER / record['file']).read_bytes() == (reproduce / record['file']).read_bytes(), record['file']
-        for name in ['Kangleyuan.mtl', 'model-manifest.json']:
+        for name in ['Kangleyuan.mtl', 'model-manifest.json','Resources/Kangyuan.bytes']:
             assert (FOLDER / name).read_bytes() == (reproduce / name).read_bytes(), name
     print(json.dumps({'models': checks, 'textures': len(list((FOLDER / 'Textures').glob('*.png')))}, indent=2))
 

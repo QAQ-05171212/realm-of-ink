@@ -43,3 +43,7 @@
 02 怀士堂精细版（5.1–5.4）由 HallGeometry.cs、HallFacade.cs 在 GeometryLab 运行时生成，四张材质纹理均由代码计算。用户提供的建筑照片仅作比例与构件参考，未作为贴图或交付图片收录。huaishi-front、huaishi-angle、huaishi-detail 为项目 Unity 相机渲染。
 
 02 庭院景观由 Geometry/CampusLandscape.cs 程序生成，参考用户提供的校园树木和灌木外观。花窗、花坛与铺地为场景设计，未使用照片贴图。garden、avenue、gardenSide、hallgarden 为 Unity 相机截图。
+
+## 东校园与第十日
+
+学院楼、青铜神树、神鸟、未来天际线与守印人的头部曲面和关节几何由项目代码生成。东校园建筑参考 [2016 年会议手册第 22 个 PDF 页面](https://icdh2016.github.io/ICDH2016/pages/content/uploads/media/programme_book_1129.pdf#page=22)中的院楼外观。三层九枝参考[三星堆博物馆研究人员访谈](https://www.chinanews.com/gn/2024/07-23/10255975.shtml)。场景采用原创几何、程序化材质和游戏内实时渲染截图。AI 识印权重由项目内矢量笔迹训练脚本生成。

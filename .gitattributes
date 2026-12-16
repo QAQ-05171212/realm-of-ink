@@ -20,3 +20,4 @@
 *.jpg binary
 *.fbx binary
 *.blend binary
+*.bytes binary

@@ -1,3 +1,23 @@
+newmtl brick
+Kd 1 1 1
+Ks .08 .08 .08
+Ns 17
+d 1
+map_Kd Textures/brick_color.png
+map_Bump Textures/brick_normal.png
+
+newmtl glass
+Kd 0.078436 0.156868 0.239222
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl desk
+Kd 1.000000 0.811767 0.509810
+Ks .08 .08 .08
+Ns 17
+d 1
+
 newmtl stone
 Kd 1 1 1
 Ks .08 .08 .08
@@ -6,13 +26,17 @@ d 1
 map_Kd Textures/stone_color.png
 map_Bump Textures/stone_normal.png
 
-newmtl brick
-Kd 1 1 1
+newmtl pulse
+Kd 1.000000 0.200006 0.400006
 Ks .08 .08 .08
 Ns 17
 d 1
-map_Kd Textures/brick_color.png
-map_Bump Textures/brick_normal.png
+
+newmtl ion
+Kd 0.000000 0.968628 1.000000
+Ks .08 .08 .08
+Ns 17
+d 1
 
 newmtl window
 Kd 0.098044 0.172555 0.176476
@@ -112,16 +136,62 @@ Ks .08 .08 .08
 Ns 17
 d 1
 
-newmtl robe
-Kd 1 1 1
+newmtl porcelain
+Kd 0.894119 0.666671 0.545103
 Ks .08 .08 .08
 Ns 17
 d 1
-map_Kd Textures/robe_color.png
-map_Bump Textures/robe_normal.png
 
-newmtl skin
-Kd 0.819610 0.627456 0.501966
+newmtl ear
+Kd 0.686279 0.396085 0.333340
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl sclera
+Kd 0.862747 0.760788 0.686279
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl lash
+Kd 0.129417 0.090201 0.113730
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl amber
+Kd 0.341183 0.188241 0.125495
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl lip
+Kd 0.647063 0.388241 0.325496
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl rose
+Kd 0.768631 0.509810 0.411771
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl smile
+Kd 0.423535 0.196084 0.196084
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl hair
+Kd 0.070593 0.078436 0.137260
+Ks .08 .08 .08
+Ns 17
+d 1
+
+newmtl silk
+Kd 0.113730 0.133339 0.196084
 Ks .08 .08 .08
 Ns 17
 d 1

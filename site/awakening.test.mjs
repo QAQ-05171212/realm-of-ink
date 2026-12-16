@@ -64,3 +64,23 @@ test('last instant counter charges a single dragon strike, transform and defeat 
   for(let i=0;i<2000;i++)f.tick();
   assert.equal(f.hp,0);f.tick({surge:true,dragon:true});assert.equal(f.health,180);
 });
+
+import {recognize} from './sigil.mjs';
+import {readFileSync} from 'node:fs';
+const net=JSON.parse(readFileSync(new URL('../code/Assets/RealmOfInk/Combat/Resources/KangyuanSigil.json',import.meta.url),'utf8'));
+test('local MLP reads all seals in both directions at different offsets and scales',()=>{
+  const gestures=[[[0,0],[120,0],[0,120],[120,120]],[[0,0],[60,120],[120,0]],
+    Array.from({length:25},(_,i)=>[80*Math.cos(i*Math.PI/12),80*Math.sin(i*Math.PI/12)])];
+  gestures.forEach((stroke,index)=>{
+    for(const points of [stroke,[...stroke].reverse().map(([x,y])=>[120+x*.6,40+y*.8])]){
+      const result=recognize(points,net);
+      assert.equal(result.index,index);
+      assert.equal(result.hidden.length,12);
+      assert.ok(Math.abs(result.scores.reduce((x,y)=>x+y)-1)<1e-6);
+    }
+  });
+});
+test('a tap, a short scratch, a non-finite stroke and a straight line never cast',()=>{
+  for(const p of [[],[[1,2]],[[0,0],[5,7],[9,1]],[[0,0],[NaN,1],[1,60]],[[0,0],[50,50],[100,100]]])
+    assert.equal(recognize(p,net),null);
+});

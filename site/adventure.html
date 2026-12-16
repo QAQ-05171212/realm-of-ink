@@ -12,20 +12,22 @@
     <section id="journey-intro" class="curtain" aria-labelledby="journey-title">
       <div class="splash">
         <p class="eyebrow">中山大学计算机学院 · 康乐园</p><h1 id="journey-title">山河入墨</h1><p class="edition">康园山海</p>
-        <p class="synopsis">东校园的最后一次渲染，撕开了康乐园的夜空。<br>你写下的第一条曲线，成了应龙的双翼。</p>
+        <p class="synopsis">东校园，2124 年。神树上的九只金乌熄灭了。<br>用你的笔迹唤醒它们，让康乐园再见天光。</p>
         <div class="start-row"><button id="begin" class="gold" disabled>启程入园</button><button id="continue" hidden>续上旅程</button></div>
         <p id="journey-loading" role="status">正在铺开画卷</p>
-        <p class="intro-controls">J 引雷 · K 逐电 · L 应龙降世<br>B 手绘云路 · H 彩铅渲染 · G 图形学实验</p>
-        <div class="intro-links"><a class="small-link" href="./atelier.html">三维造物馆</a><a class="small-link" href="./space-lab.html">空间实验室</a><a class="small-link" href="./shadow-lab.html">光影实验室</a></div>
+        <p class="intro-controls">AI 识印 · 左键画 Z、V、圆　或按 J、K、L<br>B 手绘云路 · H 彩铅渲染 · G 图形学实验</p>
+        <div class="intro-links"><a class="small-link" href="./atelier.html">三维造物馆</a><a class="small-link" href="./atelier.html?model=cse">学院楼</a><a class="small-link" href="./space-lab.html">空间实验室</a><a class="small-link" href="./shadow-lab.html">光影实验室</a></div>
         <p class="cover-note">中华文脉 · 岭南园林 · 山海异境</p>
       </div>
     </section>
+    <canvas id="gesture-trail" hidden></canvas>
     <div id="journey-hud" hidden>
       <section class="chapter-card" aria-label="旅程目标">
         <p class="eyebrow" id="chapter-count"></p><h2 id="chapter-name"></h2><p id="quest" role="status"></p>
         <p class="subtle"><span id="realm"></span><span id="journey-time"></span></p>
       </section>
-      <div class="top-tools"><button id="culture">图志 <span id="culture-count">1</span></button><button id="journal">手札 <span id="journal-count">0</span></button><button id="lab">G 实验</button><button id="photo">留影</button><button id="pause">暂停</button></div>
+      <aside id="recognition"><b>SYSU · CSE   /   2124</b><p id="sigil-hint"></p><div id="activation"></div><small id="sigil-output">本地神经网络就绪</small></aside>
+      <div class="top-tools"><button id="culture">图志 <span id="culture-count">1</span></button><button id="journal">手札 <span id="journal-count">0</span></button><button id="lab">G 实验</button><button id="view-mode">I 第一人称</button><button id="photo">留影</button><button id="pause">暂停</button></div>
       <p id="location-name" aria-live="polite">康园 · 文脉初启</p>
       <canvas id="mini-map" width="180" height="180" aria-label="附近道路与目标示意"></canvas>
       <div id="boss-status" hidden><p id="boss-name">红棉镇灵兽</p><div class="track"><i id="boss-health"></i></div><p id="boss-phase"></p></div>

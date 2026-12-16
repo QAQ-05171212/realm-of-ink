@@ -1,5 +1,11 @@
 # 当前状态
 
+## 东校园与第十日
+
+2026-12-16。浏览器加入计算机学院楼、九鸟神树与本地神经网络识印，I 切换第一和第三人称。Chrome 均衡画质全程 11 项、造物馆及图志 8 项、Node 43 项通过。另以连续鼠标笔迹 Z、V、圆走完三波开场。八件 OBJ 和 Unity 关节网格包重复导出一致。[实机画面](../demo/art/east-campus.png)与[建模记录](art/VISUAL_UPGRADE.md)。
+
+## 模块记录
+
 | 功能 | 进度 | 验证与下一步 |
 |---|---|---|
 | 共享接口 | v0.1 草案已实现 | 几何、视觉、阴影和战斗接入约定，团队确认后冻结 |
@@ -11,9 +17,9 @@
 | Unity 导入与场景测试 | 04 提供了 InkLab 运行说明 | 见 [PR #1](https://github.com/YYTbit/realm-of-ink/pull/1)；自动 EditMode、PlayMode 与正式构建待执行 |
 | 水墨与世界过渡 | 04 RenderGraph 已接入 MainGame，保留现实材质并修正水墨纹理绑定、alpha 与描边步长 | 18 项 GPU 数学检查及四组 HLSL 独立编译通过；补充三项 Unity EditMode 测试，指定版本下场景、光照与阴影联合验证待执行 |
 | 山河笔样件 | 生成与网格检查通过 | [模型与预览](../demo/models)，02 已提供 GeometryLab 导入与查看记录 |
-| 康园山海网页关卡 | 七件原创模型、园林环境、八篇图志、两界画面、三档画质与留影已接入 | 新版 Chrome 均衡画质实际键鼠通关回归 10 项通过；造物馆、GLB 回读、图志与画质分别验证。见[试玩](https://yytbit.github.io/realm-of-ink/)与[美术验证](art/VISUAL_UPGRADE.md) |
+| 康园山海网页关卡 | 八件原创模型、园林环境、文化图志、两界画面、三档画质与留影已接入 | 新版 Chrome 均衡画质实际键鼠通关回归 10 项通过；造物馆、GLB 回读、图志与画质分别验证。见[试玩](https://yytbit.github.io/realm-of-ink/)与[美术验证](art/VISUAL_UPGRADE.md) |
 | 网页庭院 | 原有 01 空间流程保留 | 相机、机关、世界切换、通门、结算和重玩，[庭院入口](https://yytbit.github.io/realm-of-ink/courtyard.html) |
-| 跨端美术资源 | 七件 OBJ、MTL、15 张 PNG、Unity 材质与展示场景工具已提交 | OBJ 索引、UV、法线与重复导出通过；Art 运行时代码独立 API 编译通过，Unity Editor 导入、材质及 04 联合效果待实测 |
+| 跨端美术资源 | 八件 OBJ、MTL、15 张 PNG、Unity 材质与展示场景工具已提交 | OBJ 索引、UV、法线与重复导出通过；Art 运行时代码独立 API 编译通过，Unity Editor 导入、材质及 04 联合效果待实测 |
 | 网页空间实验室 | 浏览器版已构建与实测 | 环绕、透视和正交、工作平面拾取与视锥，[空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) |
 | Unity 01 流程与相机 | 源码已接入场景生成，流程内核 6 项测试通过 | Unity 导入、相机避障和场景运行待验证 |
 | Unity WebGL 发布 | 工作流已编写 | 配置 Unity 许可并完成 Unity WebGL 浏览器验证后启用 |

@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { makeMaterials } from './materials.mjs';
 import { stats } from './geometry.mjs';
+import {packUnity} from './pack-unity.mjs';
+import {school} from './east-campus.mjs';
 import { buildHuaishi, buildBanyan, buildPavilion } from './campus.mjs';
 import { buildYinglong, buildWenyao, buildScholar, buildGuardian } from './creatures.mjs';
 
@@ -17,7 +19,7 @@ await mkdir(output,{recursive:true});
 const textureSource=resolve(workspace,'code/Assets/RealmOfInk/Art/Kangleyuan/Textures');
 await mkdir(resolve(output,'Textures'),{recursive:true});
 const materials=makeMaterials(false),models=[
-  ['HuaishiHall',()=>buildHuaishi(materials,{signage:false})],['Yinglong',()=>buildYinglong(materials)],['Wenyao',()=>buildWenyao(materials)],
+  ['ComputerScience',()=>school(materials,false)],['HuaishiHall',()=>buildHuaishi(materials,{signage:false})],['Yinglong',()=>buildYinglong(materials)],['Wenyao',()=>buildWenyao(materials)],
   ['Banyan',()=>buildBanyan(materials)],['Pavilion',()=>buildPavilion(materials)],['Scholar',()=>buildScholar(materials).root],['Guardian',()=>buildGuardian(materials).root],
 ];
 
@@ -38,6 +40,8 @@ function flattened(source){
   return root;
 }
 
+await mkdir(resolve(output,'Resources'),{recursive:true});
+await packUnity(resolve(output,'Resources/Kangyuan.bytes'),materials);
 const used=new Map(),records=[];
 for(const [name,create] of models){
   const source=create(),flat=flattened(source),record=stats(flat);

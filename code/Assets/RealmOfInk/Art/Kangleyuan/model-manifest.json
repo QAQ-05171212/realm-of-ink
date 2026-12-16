@@ -7,6 +7,29 @@
   "textureSource": "site/art/materials.mjs",
   "models": [
     {
+      "name": "East campus · Computer Science",
+      "vertices": 24144,
+      "triangles": 12072,
+      "meshes": 6,
+      "instances": 6,
+      "invalid": 0,
+      "bounds": {
+        "min": [
+          -20.229999542236328,
+          -0.07500000298023224,
+          -5.605000019073486
+        ],
+        "max": [
+          20.229999542236328,
+          20,
+          10
+        ]
+      },
+      "file": "ComputerScience.obj",
+      "sha256": "65a9e2f359fd08cb1c1fc236ec1ad32e708fe797590e7df5e70acb0872c9651a",
+      "bytes": 1844362
+    },
+    {
       "name": "HuaishiHall",
       "vertices": 56939,
       "triangles": 57105,
@@ -123,26 +146,26 @@
     },
     {
       "name": "KangleyuanScholar",
-      "vertices": 27603,
-      "triangles": 43701,
-      "meshes": 14,
-      "instances": 14,
+      "vertices": 58505,
+      "triangles": 91869,
+      "meshes": 24,
+      "instances": 24,
       "invalid": 0,
       "bounds": {
         "min": [
           -1.7139160633087158,
-          0.014999999664723873,
-          -0.7806000113487244
+          0.00006568737444467843,
+          -0.8370000123977661
         ],
         "max": [
           1.7139160633087158,
-          2.348736524581909,
+          2.4037365913391113,
           1.4850000143051147
         ]
       },
       "file": "Scholar.obj",
-      "sha256": "f0723c2bdb0aaf903594beeb13ae033512ccd316bd3e4d778775167db53f7dc8",
-      "bytes": 4282822
+      "sha256": "2f71c63710b8be72eb4054e1695737878cefb4a299425f9ce5387e4ebbfd17dc",
+      "bytes": 9274952
     },
     {
       "name": "KapokGuardian",

@@ -55,7 +55,8 @@ export function awakening(scene,materials,dragon){
     sky.position.set(s.x,0,s.z+6);
     stars.forEach(({star,core,cage},i)=>{
       const x=i-2.5;star.visible=i>=r.broken;
-      star.position.set(x*1.67,2.81+.28*Math.sin(time*2+i)-r.age/r.window*2.25,Math.cos(x));
+      star.position.set(Math.sign(x)*(3.74+.57*Math.abs(x)),1.16+Math.abs(x)*1.37+.14*Math.sin(time*2+i)-r.age/r.window,Math.cos(x));
+      star.scale.setScalar(.55);
       star.rotation.z=-x*.14;core.rotation.y=time*2;cage.rotation.set(time,i,-time);
       core.material=r.wave===3?teal:r.wave===2&&i%3===0?gold:red;
       cage.scale.setScalar(i===r.broken?1.31:1);

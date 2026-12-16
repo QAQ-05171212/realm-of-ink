@@ -22,13 +22,13 @@ def run(url, browser_path, output, textures=None):
         page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
         page.goto(urljoin(url, 'atelier.html'), wait_until='domcontentloaded')
         expect(page.locator('#atelier')).to_have_attribute('data-ready', 'true')
-        for model in ['huaishi', 'yinglong', 'wenyao', 'banyan', 'pavilion', 'scholar', 'guardian']:
+        for model in ['huaishi', 'yinglong', 'wenyao', 'banyan', 'pavilion', 'scholar', 'cse', 'guardian']:
             page.locator(f'#model-list button[data-id="{model}"]').click()
             page.wait_for_timeout(220)
             info = page.evaluate('atelier.snapshot()')
             assert info['id'] == model and info['model']['invalid'] == 0
             models.append(info)
-            if model in ['huaishi', 'yinglong', 'guardian', 'banyan', 'scholar']:
+            if model in ['huaishi', 'yinglong', 'guardian', 'banyan', 'scholar', 'cse']:
                 page.screenshot(path=output / f'{model}.png')
         checks.append('All seven original 3D assets render with valid geometry')
 

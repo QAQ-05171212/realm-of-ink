@@ -5,6 +5,7 @@ import { kit, seeded, TAU, stats } from './art/geometry.mjs';
 import { makeMaterials, calligraphy } from './art/materials.mjs';
 import { buildHuaishi, buildGate, buildPavilion, buildBanyan, buildLantern } from './art/campus.mjs';
 import { buildYinglong, buildWenyao, buildScholar, buildGuardian } from './art/creatures.mjs';
+import {prologue} from './art/prologue.mjs';
 import { buildEnvironment } from './art/environment.mjs';
 
 export function buildWorld(scene, quality = 'balanced') {
@@ -131,7 +132,8 @@ export function buildWorld(scene, quality = 'balanced') {
   const powers=awakening(scene,materials,dragon);
   const fish=buildWenyao(materials),flying=[];
   for(let i=0;i<7;i++){const f=fish.clone();const scale=.52+i*.065;f.scale.setScalar(scale);scene.add(f);flying.push(f);}
-  let previousInk=-1,currentQuality=quality;
+  const opening=prologue(scene,materials);
+  let currentQuality=quality;
   const surfaces=[],diffuseMaterials=new Map(),roofTiles=[];
   scene.traverse(object=>{
     if(object.isMesh&&object.material.isMeshStandardMaterial)surfaces.push([object,object.material]);
@@ -156,7 +158,7 @@ export function buildWorld(scene, quality = 'balanced') {
       const ink=blend(s),opened=gates(s);
       const cover=cameraPosition.distanceTo(hero.root.position)>22;
       for(const object of architecture.children)object.visible=currentQuality!=='performance'||cover||Math.hypot(object.position.x-s.x,object.position.z-s.z)<43;
-      if(ink!==previousInk){previousInk=ink;scene.fog.color.setHex(0x82968b).lerp(new T.Color(0xaaa99c),ink);scene.fog.density=.009+ink*.001;}
+      {scene.fog.color.setHex(0x82968b).lerp(new T.Color(0xaaa99c),ink);scene.fog.density=.009+ink*.001;}
       doors.forEach((row,i)=>row.forEach((door,j)=>door.position.x=T.MathUtils.lerp(door.position.x,(j===0?-1:1)*(opened[i]?3.08:.97),1-Math.exp(-5*dt))));
       walls.forEach(({root,mesh},i)=>{root.visible=mesh.visible=obstacles[i].ink===s.ink;});
       tokens.forEach(({p,group,gem})=>{group.visible=!(s.collected.includes(p.id)||s.lamps.includes(p.id)||s.relics.includes(p.id))&&(!('ink'in p)||p.ink===s.ink);gem.position.y=1.15+.08*Math.sin(time*1.8+p.x);gem.rotation.y=time*.24;});
@@ -174,6 +176,8 @@ export function buildWorld(scene, quality = 'balanced') {
       dragon.wings.forEach((w,i)=>w.rotation.z=Math.sin(time*.65)*.055*(i?1:-1));
       flying.forEach((f,i)=>{const t=time*.09+i*.74,x=5+Math.sin(t)*18,z=30+Math.cos(t)*19;f.position.set(x,8+Math.sin(t*2+i)*1.7,z);f.rotation.set(Math.sin(time*2+i)*.04,Math.atan2(Math.cos(t),-Math.sin(t)),Math.sin(time*2+i)*.06);});
       for(const title of labels)title.material.opacity=T.MathUtils.smoothstep(title.getWorldPosition(labelPosition).distanceTo(cameraPosition),1.5,3)*.9;
-      if(camera)environment.update(time,ink,camera);
+      const night=opening(s,time,dt,cover);
+      dragon.visible=night<.4;
+      if(camera)environment.update(time,ink,camera,night);
     }};
 }

@@ -3,14 +3,16 @@ import { kit, seeded, TAU } from './geometry.mjs';
 
 export function buildEnvironment(scene, materials, quality = 'balanced') {
   const random = seeded(20261216), environment = new T.Group(); environment.name = 'MountainSeaEnvironment'; scene.add(environment);
-  const skyMaterial = new T.ShaderMaterial({ side:T.BackSide,depthWrite:false, uniforms:{uTime:{value:0},uInk:{value:0}},
+  const skyMaterial = new T.ShaderMaterial({ side:T.BackSide,depthWrite:false, uniforms:{uTime:{value:0},uInk:{value:0},uNight:{value:0}},
     vertexShader:'varying vec3 vDirection; void main(){vDirection=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-    fragmentShader:`varying vec3 vDirection; uniform float uTime; uniform float uInk;
+    fragmentShader:`varying vec3 vDirection; uniform float uNight; uniform float uTime; uniform float uInk;
       float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
       float noise(vec2 p){vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
       void main(){vec3 d=normalize(vDirection);float h=max(0.,d.y);vec3 low=vec3(.64,.69,.59),high=vec3(.12,.25,.27);vec3 color=mix(low,high,pow(h,.45));
       float clouds=noise(d.xz/(max(.13,d.y)+.16)*4.+vec2(uTime*.002,0));clouds+=noise(d.xz*23.+uTime*.001)*.25; color+=smoothstep(.48,.92,clouds)*.09*(1.-h);
-      vec3 sun=normalize(vec3(-.32,.43,.84));float glow=pow(max(0.,dot(d,sun)),22.);color+=vec3(.34,.23,.09)*glow; color=mix(color,vec3(.77,.76,.67),uInk*.6);gl_FragColor=vec4(color,1.);}` });
+      vec3 sun=normalize(vec3(-.32,.43,.84));float glow=pow(max(0.,dot(d,sun)),22.);color+=vec3(.34,.23,.09)*glow; color=mix(color,vec3(.77,.76,.67),uInk*.6);vec3 night=mix(vec3(.055,.019,.14),vec3(.002,.003,.026),smoothstep(.0,.74,h));
+      night+=vec3(.022,.039,.083)*clouds;
+      gl_FragColor=vec4(mix(color,night,uNight),1.);}` });
   const sky = new T.Mesh(new T.SphereGeometry(440,40,24),skyMaterial); sky.name='AtmosphericSky'; environment.add(sky);
   const moonMaterial=new T.MeshBasicMaterial({color:0xeed5a0,toneMapped:false});
   const moon=new T.Mesh(new T.SphereGeometry(10,40,32),moonMaterial);moon.position.set(-48,57,158);environment.add(moon);
@@ -65,7 +67,8 @@ export function buildEnvironment(scene, materials, quality = 'balanced') {
   const particlesGeometry=new T.BufferGeometry();particlesGeometry.setAttribute('position',new T.BufferAttribute(particles,3));
   const particlesMaterial=new T.PointsMaterial({color:0xd1b87a,size:.035,transparent:true,opacity:.65,depthWrite:false});
   const motes=new T.Points(particlesGeometry,particlesMaterial);motes.name='FloatingPollen';environment.add(motes);
-  return {root:environment,update(time,ink,camera){
+  return {root:environment,update(time,ink,camera,night=0){
+    skyMaterial.uniforms.uNight.value=night;
     skyMaterial.uniforms.uTime.value=time;skyMaterial.uniforms.uInk.value=ink;sky.position.copy(camera.position);
     halo.lookAt(camera.position);mistMaterial.uniforms.uTime.value=time;mistMaterial.uniforms.uInk.value=ink;
     waterMaterial.userData.shader&&(waterMaterial.userData.shader.uniforms.uArtTime.value=time);

@@ -1,3 +1,4 @@
+import {portrait} from './portrait.mjs';
 import * as T from 'three';
 import { kit, seeded, sweep, TAU } from './geometry.mjs';
 import { featherGeometry } from './materials.mjs';
@@ -92,11 +93,12 @@ export function buildWenyao(materials) {
   const root=k.finish();root.userData.art={interpretation:'Original form based on fish body, bird wings, pale head and red beak in Shanhaijing.'};return root;
 }
 
-function robeGeometry(height, top, bottom, folds=12) {
+function robeGeometry(height, top, bottom, folds=12, split=0) {
   const positions=[],uv=[],indices=[],rows=12,columns=48;
   for(let j=0;j<=rows;j++)for(let i=0;i<=columns;i++){
     const v=j/rows,a=i/columns*TAU,r=top+(bottom-top)*v+.018*Math.sin(a*folds)*(v+.1);
-    positions.push(Math.sin(a)*r,-v*height,Math.cos(a)*r*.76);uv.push(i/columns,v);
+    const hem=height-split*Math.pow(Math.max(0,Math.cos(a)),4);
+    positions.push(Math.sin(a)*r,-v*hem,Math.cos(a)*r*.76);uv.push(i/columns,v);
     if(i<columns&&j<rows){const p=j*(columns+1)+i,b=p+columns+1;indices.push(p,b,p+1,p+1,b,b+1);}
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(indices);g.computeVertexNormals();return g;
@@ -108,33 +110,50 @@ function part(parent, materials, geometry, mat, x,y,z,sx=1,sy=sx,sz=sx) {
 function joint(parent,name,x=0,y=0,z=0){const g=new T.Group();g.name=name;g.position.set(x,y,z);parent.add(g);return g;}
 
 export function buildScholar(materials) {
-  const root=new T.Group();root.name='KangleyuanScholar';const sphere=new T.SphereGeometry(1,20,16),body=joint(root,'Spine',0,.97),legs=[],arms=[];
-  part(body,materials,robeGeometry(.68,.25,.44),'cloth',0,0,0);
-  part(body,materials,robeGeometry(.57,.255,.4),'scale',0,.02,.025);
-  part(body,materials,sphere,'robe',0,.28,0,.28,.37,.18);
+  const root=new T.Group();root.name='KangleyuanScholar';const sphere=new T.SphereGeometry(1,20,16),body=joint(root,'Spine',0,1.025),legs=[],arms=[];
+  part(body,materials,robeGeometry(.69,.236,.414,16,.33),'cloth',0,0,0);
+  part(body,materials,robeGeometry(.599,.248,.392,16,.31),'scale',0,.02,.025);
+  part(body,materials,sphere,'cloth',0,.28,0,.28,.312,.158);
   const sash=part(body,materials,new T.TorusGeometry(.255,.032,8,48),'gold',0,.04,0,1,.78,1);sash.rotation.x=Math.PI/2;
   for(const side of [-1,1]){
-    const leg=joint(root,'Hip',side*.15,.67);legs.push(leg);
-    part(leg,materials,sphere,'cloth',0,-.25,0,.095,.34,.095);part(leg,materials,sphere,'dark',0,-.57,.06,.115,.085,.19);
+    const leg=joint(root,'Hip',side*.137,.855);legs.push(leg);
+    leg.rotation.z=side*.069;leg.rotation.y=side*.115;
+    const boot=kit(materials,'Cloud greave');
+    boot.orb('cloth',0,-.255,0,.11,.34,.109);
+    boot.mesh(new T.CylinderGeometry(.111,.073,.349,16),'dark',0,-.581,0,1,1,1.08);
+    boot.mesh(new T.CylinderGeometry(.085,.094,.10,16),'cloth',0,-.775,.064,1,1,1.85);
+    boot.mesh(new T.CylinderGeometry(.094,.092,.026,16),'gold',0,-.828,.064,1,1,1.87);
+    boot.mesh(new T.OctahedronGeometry(1,1),'jade',0,-.521,.086,.094,.202,.056);
+    boot.mesh(new T.OctahedronGeometry(1),'gold',0,-.476,.143,.041,.095,.019);
+    for(const sign of [-1,1]){
+      boot.path('gold',[[0,-.692,.083],[.079*sign,-.556,.088],[.113*sign,-.401,.019]],.008,9,6);
+      boot.path('gold',[[0,-.749,.226],[sign*.068,-.738,.126],[sign*.086,-.68,.01]],.008,9,6);
+    }
+    boot.path('jade',[[0,-.79,.12],[0,-.774,.211],[0,-.718,.242]],t=>.061*(1-t)+.007,12);
+    leg.add(boot.finish());
     const arm=joint(body,'Shoulder',side*.29,.44);arms.push(arm);
-    const sleeve=part(arm,materials,new T.CylinderGeometry(.12,.17,.51,18),'robe',0,-.19,0);sleeve.rotation.z=-side*.19;
-    part(arm,materials,new T.TorusGeometry(.148,.018,6,24),'gold',side*.04,-.43,0).rotation.x=Math.PI/2;
-    part(arm,materials,sphere,'skin',side*.04,-.47,.035,.09,.11,.085);
-    const collar=part(body,materials,new T.BoxGeometry(.07,.48,.035),'ivory',side*.105,.35,.167);collar.rotation.z=side*.37;
+    const cuff=kit(materials,'Jade gauntlet');
+    cuff.mesh(new T.CylinderGeometry(.112,.122,.331,18),'cloth',0,-.131,0);
+    cuff.mesh(new T.CylinderGeometry(.126,.073,.234,12),'jade',.025*side,-.38,.02,1,1,1,0,0,.14*side);
+    for(const [y,r] of [[-.27,.126],[-.307,.118],[-.484,.079]])
+      cuff.mesh(new T.TorusGeometry(r,.011,6,24),'gold',side*(-y-.18)*.14,y,.02,1,1,1,Math.PI/2,0,0);
+    cuff.mesh(new T.OctahedronGeometry(1),'gold',side*.024,-.352,.126,.071,.124,.026);
+    cuff.mesh(new T.OctahedronGeometry(1),'eye',side*.024,-.352,.146,.031,.062,.018);
+    cuff.orb('dark',side*.04,-.539,.04,.065,.082,.063);
+    for(let f=0;f<4;f++){
+      cuff.orb('cloth',side*.041,-.56,.1-f*.036,.069-.004*f,.046,.019);
+      cuff.orb(f===1?'gold':'jade',side*.094,-.558,.1-f*.036,.022,.033,.018);
+    }
+    cuff.orb('dark',-side*.012,-.518,.083,.023,.043,.043);
+    arm.add(cuff.finish());
+    const collar=kit(materials,'Induction collar');
+    collar.path('gold',[[0,.435,.144],[side*.116,.503,.12],[side*.145,.567,.044],[side*.124,.56,-.092]],.014,16);
+    collar.path('ion',[[0,.407,.154],[side*.14,.494,.123],[side*.166,.546,.03]],.006,10);
+    body.add(collar.finish());
     const trailing=part(body,materials,robeGeometry(.77,.05,.075,4),'red',side*.23,-.02,-.16);trailing.rotation.z=side*.09;trailing.rotation.x=-.15;
   }
-  const head=joint(body,'Head',0,.77,0);
-  part(head,materials,sphere,'skin',0,-.01,.015,.185,.235,.185);
-  part(head,materials,sphere,'dark',0,.095,-.027,.196,.19,.185);
-  part(head,materials,sphere,'dark',0,.258,-.075,.105,.106,.102);
-  part(head,materials,new T.TorusGeometry(.095,.018,6,24),'red',0,.26,-.075).rotation.x=Math.PI/2;
-  part(head,materials,sphere,'dark',0,-.14,-.138,.13,.33,.075);
-  part(head,materials,sphere,'skin',0,-.055,.19,.027,.046,.035);
-  for(const side of [-1,1]){
-    part(head,materials,sphere,'dark',side*.071,.005,.173,.04,.012,.009);
-    part(head,materials,sphere,'skin',side*.182,-.04,0,.035,.062,.038);
-    const brow=part(head,materials,new T.BoxGeometry(.062,.012,.012),'wood',side*.073,.047,.17);brow.rotation.z=-side*.07;
-  }
+  const head=joint(body,'Head',0,.763,0);head.scale.setScalar(.788);
+  head.add(portrait(materials));
   const wrist=joint(arms[1],'Wrist',.04,-.55,.04), brush=new T.Group();brush.rotation.x=Math.PI/2;brush.position.z=.35;wrist.add(brush);
   part(brush,materials,new T.CylinderGeometry(.026,.032,1.35,12),'wood',0,.1,0);
   for(const y of [-.52,.68])part(brush,materials,new T.CylinderGeometry(.041,.041,.14,12),'gold',0,y,0);
@@ -153,14 +172,22 @@ export function buildScholar(materials) {
     const a=i*Math.PI/12;
     rays.mesh(new T.OctahedronGeometry(1),i%3?'gold':'glow',.47*Math.sin(a),.47*Math.cos(a),0,.017,i%3?.044:.106,.012,0,0,-a);
   }
+  for(let i=0;i<48;i++){
+    const a=i*TAU/48;
+    rays.box(i%6===0?'pulse':'ion',.585*Math.sin(a),.585*Math.cos(a),-.03,.039,i%6===0 ? .13 : .012,.012,0,0,-a);
+  }
   sun.add(rays.finish());
   const helm=kit(materials,'Dragon crown'),mail=kit(materials,'Lamellar cuirass'),wings=[];
-  helm.orb('eye',0,.104,.187,.026,.048,.017);
+  helm.mesh(new T.OctahedronGeometry(1),'gold',0,.132,.214,.041,.064,.027);
+  helm.mesh(new T.OctahedronGeometry(1),'jade',0,.136,.238,.023,.044,.013);
+  helm.mesh(new T.OctahedronGeometry(1),'glow',0,.137,.251,.007,.017,.006);
   for(const side of [-1,1]){
-    helm.path('gold',[[0,.08,.19],[side*.16,.15,.12],[side*.235,.28,-.04],[side*.29,.48,-.23]],t=>.04*(1-t)+.003,18);
+    helm.path('gold',[[0,.122,.2],[side*.16,.181,.145],[side*.235,.28,-.04],[side*.29,.48,-.23]],t=>.023*(1-t)+.003,18);
     helm.path('bone',[[side*.21,.23,.015],[side*.34,.30,-.05],[side*.405,.37,-.16]],t=>.022*(1-t)+.002,12);
-    helm.path('gold',[[0,.02,.207],[side*.156,.08,.14],[side*.22,.145,.015]],.011,12);
-    helm.path('dark',[[side*.12,.21,.09],[side*.18,.04,.096],[side*.184,-.17,.07],[side*.22,-.32,0]],t=>.043*(1-t)+.002,16);
+    helm.path('gold',[[0,.091,.202],[side*.156,.142,.137],[side*.22,.145,.015]],.011,12);
+    helm.path('gold',[[side*.146,.152,.139],[side*.184,.113,.08],[side*.19,.079,.029]],t=>.016*(1-t)+.003,16);
+    helm.path('hair',[[side*.12,.21,.09],[side*.169,.049,.097],[side*.168,-.113,.057],[side*.203,-.299,-.023]],t=>.017*(1-t)+.001,16);
+    helm.path('ion',[[side*.145,.076,.11],[side*.177,.083,.075],[side*.193,.058,.015],[side*.193,.018,-.011]],.004,14);
     helm.path('red',[[side*.06,.27,-.08],[side*.22,.23,-.27],[side*.39,.12,-.32],[side*.58,-.06,-.44]],t=>.022*(1-t)+.004,16);
     for(let j=0;j<3;j++){
       mail.mesh(new T.OctahedronGeometry(1,1),'scale',side*(.325+.034*j),.515-j*.059,0,.222,.107,.218,0,0,side*.27);
@@ -187,22 +214,27 @@ export function buildScholar(materials) {
       plumes.mesh(new T.OctahedronGeometry(1),j%4===0?'glow':'gold',...tip,.03,.089,.025,0,0,-side*(.9+u*1.6));
     }
     for(let j=0;j<7;j++)plumes.mesh(new T.OctahedronGeometry(1,1),j%2?'gold':'jade',side*(.23+.036*j),.22-j*.067,-.21,.122,.295,.064,0,0,-side*(.75+j*.24));
+    for(let j=0;j<6;j++){
+      const y=.38-.143*j,x=1.19-.091*j;
+      const nodes=[[.27,.11-j*.04],[.48,y*.64],[.64,y*.64],[.75,y],[x,y+(2.7-j)*.115]];
+      for(const z of [-.51,.04]){
+        for(let i=1;i<nodes.length;i++){
+          const [a,b]=nodes[i-1],[c,d]=nodes[i];
+          plumes.box(j===4?'pulse':'ion',side*(a+c)/2,(b+d)/2,z,Math.hypot(a-c,b-d),.011,.012,0,0,side*Math.atan2(d-b,c-a));
+        }
+        const [u,v]=nodes.at(-1);
+        plumes.mesh(new T.OctahedronGeometry(1),j===4?'pulse':'ion',side*u,v,z,.037,.037,.017);
+      }
+    }
     wing.add(plumes.finish());
   }
   mail.orb('gold',0,.34,.2,.069,.104,.032);mail.orb('eye',0,.34,.23,.04,.069,.024);
-  // Faceted lower visor with inlaid crest and swept eye bezels.
-  helm.mesh(new T.OctahedronGeometry(1,1),'scale',0,-.111,.137,.188,.144,.099);
   for(const s of [-1,1]){
-    helm.path('gold',[[0,-.043,.228],[s*.085,-.061,.213],[s*.174,-.021,.103]],.008,12);
-    helm.path('dark',[[s*.025,.014,.202],[s*.078,.027,.197],[s*.155,.051,.153]],.012,10);
-    helm.path('eye',[[s*.033,.003,.203],[s*.075,.009,.199],[s*.117,.018,.178]],.009,10);
-    helm.path('gold',[[0,-.235,.15],[s*.122,-.171,.157],[s*.174,-.021,.103]],.007,12);
-    for(let i=0;i<3;i++)helm.path('gold',[[s*.012,-.1-i*.03,.239-.011*i],[s*(.088-.014*i),-.086-i*.03,.218-.009*i]],.004,6);
     mail.mesh(new T.OctahedronGeometry(1,1),'scale',s*.118,.261,.153,.162,.22,.054,0,0,-s*.19);
     mail.path('gold',[[0,.056,.241],[s*.116,.125,.218],[s*.28,.085,.106]],.016,14);
     mail.path('red',[[s*.17,.036,.13],[s*.28,-.188,.214],[s*.37,-.54,.24],[s*.54,-.8,.136]],t=>.042*(1-t)+.006,18);
-    mail.path('gold',[[s*.087,.018,.225],[s*.105,-.22,.264],[s*.132,-.56,.33]],.012,18);
-    mail.path('gold',[[0,-.548,.343],[s*.27,-.544,.258],[s*.39,-.54,.02]],.012,12);
+    mail.path('gold',[[s*.087,.018,.225],[s*.118,-.161,.252],[s*.132,-.325,.315]],.012,18);
+    mail.path('gold',[[0,-.27,.321],[s*.136,-.339,.309],[s*.28,-.53,.255],[s*.388,-.58,.02]],.012,12);
   }
   mail.mesh(new T.OctahedronGeometry(1),'gold',0,.037,.272,.085,.09,.039);
   mail.mesh(new T.OctahedronGeometry(1),'jade',0,.037,.293,.065,.07,.037);
@@ -211,6 +243,8 @@ export function buildScholar(materials) {
   hero.awaken=(time,power)=>{
     wings.forEach((wing,i)=>{const sign=i===0?-1:1;wing.rotation.set(0,sign*(.44+.09*Math.sin(time*3)-power*.34),sign*(-.27+.55*power));wing.scale.setScalar(.78+.42*power);});
     sun.rotation.z=time*.23+power*1.35;
+    materials.ion.emissiveIntensity=1.45+power*3+.35*Math.cos(time*4);
+    arms[0].rotation.set(-.17-arms[1].rotation.x*.45,0,-.25-power*.75);
     if(power>0)arms[1].rotation.x=T.MathUtils.lerp(arms[1].rotation.x,-1.2,power);
   };
   return hero;
@@ -274,7 +308,7 @@ function actor(root,body,legs,arm,wrist,head,cloth,guardian) {
       cloth.scale.setScalar(f?.second?1.1:1);
       const hit=f&&f.health<previousHealth;root.userData.hit=Boolean(hit);previousHealth=f?.health??360;
     }else{
-      let shoulder=rotation(step*.43,0,-.12),hand=rotation(-.38,.18);
+      let shoulder=rotation(step*.43-.19,0,.2),hand=rotation(-.38,.18);
       if(f?.swing){const u=clock/f.duration,stroke=Math.sin(Math.min(1,u)*Math.PI);shoulder=rotation(-.22-stroke*.8,0,.2+stroke*.9);hand=rotation(-.5+stroke*1.1,1.3-stroke*2.8);pose=rotation(stroke*.13,.35-stroke*.8);}
       if(action==='Charge')shoulder=rotation(-1.2,0,1.8);
       if(action==='Dodge')pose=rotation(1.08,0,.2);if(action==='Hurt')pose=rotation(-.4);if(action==='Dead')pose=rotation(-1.5);

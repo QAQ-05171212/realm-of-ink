@@ -1,7 +1,9 @@
 import * as T from 'three';
 import { seeded, TAU } from './geometry.mjs';
 
-export const colors = { brick:0x9e5541, stone:0xc5b9a2, jade:0x244e49, gold:0xc9a364, wood:0x352a24,
+export const colors = {
+  tower:0x0e1431,pane:0x4271b3,desk:0xffcf82,glass:0x14283d,ion:0x00f7ff,pulse:0xff3366,bronze:0x317973,porcelain:0xe4aa8b,ear:0xaf6555,sclera:0xdcc2af,lash:0x21171d,amber:0x573020,
+  lip:0xa56353,rose:0xc48269,smile:0x6c3232,hair:0x121423,silk:0x1d2232, brick:0x9e5541, stone:0xc5b9a2, jade:0x244e49, gold:0xc9a364, wood:0x352a24,
   dark:0x152b2d, leaf:0x426452, moss:0x5c6c45, red:0xa7362b, bone:0xdac9a0, robe:0x244a51,
   cloth:0x172e38, skin:0xd1a080, scale:0x315d58, rock:0x7e8c86, ivory:0xe8dec7, glow:0xffcf83 };
 
@@ -66,6 +68,11 @@ export function makeMaterials(textured = true) {
     }
     materials[name] = material;
   }
+  for(const m of [materials.ion,materials.pulse]){
+    m.emissive.copy(m.color);m.emissiveIntensity=2.1;m.toneMapped=false;
+  }
+  materials.desk.emissive.setHex(0xffac53);materials.desk.emissiveIntensity=.62;
+  materials.pane.emissive.setHex(0x3085ce);
   materials.glow.emissive.setHex(0xffb751); materials.glow.emissiveIntensity = 2.4; materials.glow.toneMapped = false;
   materials.eye = new T.MeshStandardMaterial({ name:'eye', color:0xb6e8cf, emissive:0x63bfa2, emissiveIntensity:1.6, roughness:.15 });
   materials.window = new T.MeshStandardMaterial({ name:'window', color:0x192c2d, emissive:0xd99948, emissiveIntensity:.28, metalness:.25, roughness:.29 });

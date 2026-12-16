@@ -71,8 +71,24 @@ def run(url, browser_path, output, full, native_gpu=False, quality='performance'
 
         page.get_by_role('button', name='启程入园', exact=True).click()
         if awakening:
-            hold({'j'})
+            def eye_view(label):
+                page.keyboard.press('i')
+                page.wait_for_function('journey.art().fov===75 && !journey.art().heroVisible')
+                pos=page.evaluate('journey.art().camera')
+                st=snapshot()
+                assert abs(pos[0]-st['x'])<.1 and abs(pos[1]-1.74-st['height'])<.1
+                page.screenshot(path=output / (label+'-eye.png'))
+                page.locator('#view-mode').click()
+                page.wait_for_function('journey.art().fov===53 && journey.art().heroVisible')
+            eye_view('entry')
+            page.screenshot(path=output / 'campus.png')
+            for j,(x,y) in enumerate([(0,0),(1,0),(0,1),(1,1)]):
+                page.mouse.move(396+152*x,235+137*y,steps=1 if j==0 else 4)
+                if j==0: page.mouse.down()
+            page.mouse.up()
             page.wait_for_function('journey.snapshot().sky.wave===2')
+            assert '引雷' in page.locator('#sigil-output').inner_text()
+            checks.append('MLP classified a real pointer stroke and activated the first wave')
             hold({'k','j'})
             page.wait_for_function('journey.snapshot().sky.wave===3')
             hold({'l'})
@@ -80,7 +96,7 @@ def run(url, browser_path, output, full, native_gpu=False, quality='performance'
             hold(set())
             page.screenshot(path=output / 'dragon.png')
             assert not snapshot()['collected']
-            checks.append('Three waves sealed with real J, K, L input and no pages')
+            checks.append('Three waves sealed with a gesture, real keyboard input and no pages')
             walk(0,14)
             page.keyboard.press('b')
             board=page.locator('.sketch-board')
@@ -98,6 +114,10 @@ def run(url, browser_path, output, full, native_gpu=False, quality='performance'
             draw(.7)
             page.wait_for_function('journey.snapshot().height>4')
             page.screenshot(path=output / 'flight.png')
+            page.keyboard.press('i')
+            page.wait_for_function('!journey.art().heroVisible && journey.art().camera[1]>5')
+            page.screenshot(path=output / 'flight-eye.png')
+            page.keyboard.press('i')
             page.wait_for_function('journey.snapshot().chapter===3',timeout=45_000)
             assert snapshot()['samples']>=3 and snapshot()['graph']
             page.keyboard.press('h')
@@ -208,6 +228,9 @@ def run(url, browser_path, output, full, native_gpu=False, quality='performance'
             expect(page.locator('#dialog-title')).to_have_text('红棉试炼')
             page.get_by_role('button', name='执笔应战', exact=True).click()
             page.screenshot(path=output / 'combat.png')
+            if awakening:
+                eye_view('battle')
+                checks.append('First-person eye height, hidden avatar and restored chase camera in exploration, flight and battle')
             expect(page.get_by_role('button', name='重返试炼', exact=True)).to_be_visible(timeout=55_000)
             page.get_by_role('button', name='重返试炼', exact=True).click()
             assert snapshot()['calibrated'] and snapshot()['losses'] == 1
