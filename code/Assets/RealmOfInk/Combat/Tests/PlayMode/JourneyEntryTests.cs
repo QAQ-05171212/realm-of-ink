@@ -30,6 +30,16 @@ namespace RealmOfInk.Combat.Tests
             Assert.IsNotNull(rig.transform.Find("Falling stars"));
             Assert.IsFalse(bridge.Built);
             Assert.IsNotNull(rig.transform.Find("Falling stars/Computer Science"));
+            var plaza=rig.transform.Find("Falling stars");
+            var crow=plaza.Find("Golden crow").GetComponent<MeshFilter>().sharedMesh;
+            Assert.AreEqual(17832,crow.triangles.Length/3);
+            Assert.IsNotNull(plaza.Find("Kapok"));
+            Assert.IsNotNull(plaza.Find("Bronze lotus"));
+            Assert.IsFalse(plaza.Find("Rain reflection").GetComponent<Camera>().enabled);
+            var block=new MaterialPropertyBlock();
+            plaza.Find("Rain tiles").GetComponent<MeshRenderer>().GetPropertyBlock(block);
+            Assert.IsNotNull(block.GetTexture("_Relief"));
+            Assert.IsNotNull(block.GetTexture("_Occlusion"));
             Assert.Greater(rig.transform.Find("Spine/Head").GetComponent<MeshFilter>().sharedMesh.vertexCount,5000);
             var net = new SigilReader();
             Assert.AreEqual(1,net.Classify(new[]{Vector2.zero,Vector2.right*150,Vector2.up*150,Vector2.one*150}));

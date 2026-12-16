@@ -10,7 +10,10 @@ namespace RealmOfInk.Combat.Integration
         readonly DragonBurst burst;
         readonly LineRenderer lightning;
         readonly Studio art;
-        readonly Transform root,tree,sun;
+        readonly Transform root,tree,sun,crow,dial;
+        readonly StarShower shower;
+        public readonly RainMirror Mirror;
+        int progress;
         readonly Transform[] birds=new Transform[9];
         readonly MaterialPropertyBlock light=new();
 
@@ -22,6 +25,14 @@ namespace RealmOfInk.Combat.Integration
             {
                 var properties=new MaterialPropertyBlock();
                 properties.SetFloat("_NightSurface",kind);
+                string tile=kind==1?"brick_wall_001":kind==3?"stone_tiles_03":kind==5?"bark_brown_02":null;
+                if(tile!=null)
+                {
+                    string prefix="Monsoon/"+tile;
+                    properties.SetTexture("_Albedo",Resources.Load<Texture2D>(prefix+"_Diffuse"));
+                    properties.SetTexture("_Relief",Resources.Load<Texture2D>(prefix+"_nor_gl"));
+                    if(kind!=5) properties.SetTexture("_Occlusion",Resources.Load<Texture2D>(prefix+"_arm"));
+                }
                 part.GetComponent<MeshRenderer>().SetPropertyBlock(properties);
             }
             var school=art.Model(root,"Computer Science",11,new Vector3(0,0,18.8f));
@@ -42,20 +53,37 @@ namespace RealmOfInk.Combat.Integration
             // Keep all towers inside the storm dome, even at the outer edge of the plaza.
             city.localScale=Vector3.one*.625f;
             Surface(city,2);
-            Surface(art.Part(root,"111631",0,-.11f,0,60,.21f,60),3);
+            var floor=art.Part(root,"111631",0,-.11f,0,60,.21f,60);
+            floor.name="Rain tiles";
+            Surface(floor,3);
+            Mirror=new RainMirror(floor);
             Surface(art.Part(root,"070A24",0,8,0,99,90,99,48),4);
-            for(int i=-12;i<=12;i++){
-                art.Part(root,"304459",i,-.003f,0,.018f,.018f,31);
-                art.Part(root,"304459",0,-.003f,i,28,.018f,.018f);
-            }
             for(int s=-1;s<=1;s+=2)
             {
-                art.Part(root,s>0?"FF216C":Teal,s*3.68f,.021f,3,.074f,.03f,24);
-                for(int j=0;j<20;j++)
-                    art.Part(root,s>0?"FF216C":Teal,s*(4+j*.15f),.021f,j*.65f,.45f,.024f,.095f);
+                art.Part(root,s>0?"FF216C":Teal,s*3.68f,.008f,3,.028f,.012f,24);
+                for(int i=0;i<4;i++)
+                {
+                    var kapok=art.Model(root,"Kapok",34,new Vector3(s*(i==0?7.36f:7.82f),0,2.37f+5.39f*i));
+                    kapok.localScale=Vector3.one*(i==0?1.24f:.86f);
+                    kapok.localRotation=Quaternion.Euler(0,83*i+34*s,0);
+                    Surface(kapok,5);
+                    art.Model(root,"Ferns",35,new Vector3(s*5.55f,0,1+5.56f*i));
+                }
+                for(int i=0;i<6;i++)
+                {
+                    var lamp=art.Model(root,"Silk lantern",36,new Vector3(s*(5.8f+.87f*Mathf.Sin(i*3.7f)),3.66f+1.1f*Mathf.Sin(i*2.5f+s),3.7f+i*1.84f));
+                    lamp.localScale=Vector3.one*(.51f+.14f*(i%4));
+                }
             }
-            tree=art.Model(root,"Three tiers",13,Vector3.forward*8);
-            tree.localScale=new Vector3(1,.675f,1);
+            crow=art.Model(root,"Golden crow",37,new Vector3(0,2.96f,6.43f));
+            crow.localScale=Vector3.one*.79f;
+            Surface(crow,6);
+            dial=art.Model(root,"Solar meridian",38,new Vector3(0,2.88f,6.76f));
+            dial.localScale=Vector3.one*.84f;
+            art.Model(root,"Bronze lotus",39,Vector3.forward*9.92f);
+            tree=art.Model(root,"Three tiers",13,Vector3.forward*9.92f);
+            tree.localScale=new Vector3(1,.762f,1);
+            shower=new StarShower(art,root);
             for(int i=0;i<9;i++)
             {
                 int level=i/3;
@@ -72,14 +100,25 @@ namespace RealmOfInk.Combat.Integration
                 art.Part(star,Pale,0,.65f,0,.42f,1.6f,.42f,5,.02f);
                 art.Circle(star,Gold,.55f,.036f).transform.localRotation=Quaternion.Euler(35,0,25);
             }
-            lightning=art.Circle(root,Teal,1,.076f,13);
+            lightning=art.Circle(root,Teal,1,.028f,13);
             lightning.loop=false;
         }
-        public void Render(SkyRift rift,float time,Vector3 travel)
+        public void Render(SkyRift rift,float time,Vector3 travel,Camera camera)
         {
             if(!root.gameObject.activeSelf) return;
             root.rotation=Quaternion.identity;
             root.position=root.parent.position-travel;
+            float rise=rift.Clear?4*(1-rift.Flash/1.15f):0;
+            crow.localPosition=new Vector3(0,2.96f+rise+.08f*Mathf.Sin(2.3f*time),6.43f);
+            Shader.SetGlobalVector("_KangyuanSolarOrigin",crow.position);
+            dial.localRotation=Quaternion.Euler(0,0,-11*time);
+            int hits=(rift.Wave-1)*SkyRift.Count+rift.Broken;
+            if(hits<progress) progress=hits;
+            while(progress<hits)
+            {
+                int index=progress++%SkyRift.Count;
+                shower.Emit(index,stars[index].localPosition);
+            }
             tree.localRotation=Quaternion.Euler(0,time*6,0);
             sun.rotation=Quaternion.Euler(0,0,time*20);
             sun.localScale=Vector3.one*(rift.Clear?1.5f:.7f);
@@ -93,7 +132,7 @@ namespace RealmOfInk.Combat.Integration
                 var star=stars[i];
                 star.gameObject.SetActive(!rift.Clear && i>=rift.Broken);
                 float x=i-2.5f;
-                star.localPosition=new Vector3(Mathf.Sign(x)*(3.74f+.57f*Mathf.Abs(x)),1.16f+Mathf.Abs(x)*1.37f-rift.Age/rift.Window,6+Mathf.Cos(x));
+                star.localPosition=new Vector3(Mathf.Sign(x)*(2.71f+.74f*Mathf.Abs(x)),1.16f+Mathf.Abs(x)*1.27f-rift.Age/rift.Window,6.9f+.48f*Mathf.Cos(x));
                 star.localScale=Vector3.one*.51f;
                 star.localRotation=Quaternion.Euler(15,time*70,-x*9);
                 shells[i].sharedMaterial=art.ColorOf(rift.Wave==3 ? Teal : rift.Wave==2 && i%3==0 ? Gold : Red);
@@ -109,7 +148,12 @@ namespace RealmOfInk.Combat.Integration
                 }
             }
             burst.Show(Vector3.forward*4,rift.Clear ? rift.Flash : 0);
-            if(rift.Clear && rift.Flash<=0) root.gameObject.SetActive(false);
+            if(rift.Clear && rift.Flash<=0)
+            {
+                Mirror.Dispose();
+                root.gameObject.SetActive(false);
+            }
+            else Mirror.Draw(camera,shower.Step(Time.deltaTime));
         }
     }
 }

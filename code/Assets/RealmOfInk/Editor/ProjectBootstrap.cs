@@ -29,6 +29,14 @@ namespace RealmOfInk.Editor
             try
             {
                 ConfigurePipeline();
+                var renderer=AssetDatabase.LoadAssetAtPath<UniversalRendererData>(Settings+"/RealmRenderer.asset");
+                if(renderer && !renderer.postProcessData)
+                {
+                    const string path="Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset";
+                    renderer.postProcessData=AssetDatabase.LoadAssetAtPath<PostProcessData>(path);
+                    if(!renderer.postProcessData) throw new InvalidOperationException("Missing URP post-processing resources");
+                    EditorUtility.SetDirty(renderer);
+                }
                 bool needsMain = !SceneExists(MainScene);
                 bool needsLab = !SceneExists(LabScene);
                 if (needsMain) CreateScene(MainScene, false);

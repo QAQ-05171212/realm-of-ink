@@ -54,6 +54,7 @@ namespace RealmOfInk.Combat.Integration
             captureDemo=Array.IndexOf(args,"-journeyFrames")>=0;
             smoke=Array.IndexOf(args,"-journeySmoke")>=0;
             Automatic=smoke || Array.IndexOf(args,"-journeyDemo")>=0;
+            FirstPerson=!Application.isEditor && !Automatic;
             if(Automatic) Application.runInBackground=true;
             art=new Studio(battle.pigment);
             eyes=new EyeView(art);
@@ -74,6 +75,7 @@ namespace RealmOfInk.Combat.Integration
                 trial.GateOpened-=OnGate;
                 crossing.StrokeAccepted-=landscape.Rebuild;
                 landscape.Dispose();
+                sky.Mirror.Dispose();
                 yield return SceneManager.UnloadSceneAsync(courtyard);
             }
             opened=false;
@@ -104,10 +106,20 @@ namespace RealmOfInk.Combat.Integration
             trial.AwaitingAwakening=true;
             trial.SetFirstPerson(FirstPerson);
             walker.SetFirstPerson(FirstPerson);
+            // MainGame resolves the camera in CourtyardTrialDriver.Start.
+            if(!trial.View) yield return null;
+            if(!trial.View) throw new InvalidOperationException("Missing courtyard camera");
+            NightLens.Install(trial.View,walker.transform.Find("Falling stars"));
             Change(Phase.Courtyard);
         }
 
         public bool FirstPerson { get; private set; }
+
+        internal bool Reflection
+        {
+            get=>sky.Mirror.Enabled;
+            set=>sky.Mirror.Enabled=value;
+        }
 
         public void ToggleView()
         {
@@ -229,6 +241,11 @@ namespace RealmOfInk.Combat.Integration
                 Capture(DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
                 savedUntil=Time.unscaledTime+2;
             }
+            if(State==Phase.Courtyard && trial.AwaitingAwakening && Input.GetKeyDown(KeyCode.F2))
+            {
+                Reflection=!Reflection;
+                showGraph=true;
+            }
             if(Input.GetKeyDown(KeyCode.G)) showGraph=!showGraph;
             if(Input.GetKeyDown(KeyCode.H))
             {
@@ -238,6 +255,13 @@ namespace RealmOfInk.Combat.Integration
             if(State==Phase.Courtyard)
             {
                 if(crossing.Drawing) return;
+                if(!Automatic && !rift.Started && (Input.GetKeyDown(KeyCode.F3) || Input.GetKeyDown(KeyCode.F4)))
+                {
+                    eyes.Hide();
+                    LabNavigation.Open(Input.GetKeyDown(KeyCode.F3)?"SpaceLab":"LightingShadowLab");
+                    enabled=false;
+                    return;
+                }
                 if(Input.GetKeyDown(KeyCode.F8)) StartDemo();
                 var run=trial.CurrentTrial;
                 bool autoCast=Automatic && stateTime>.65f;
@@ -316,7 +340,7 @@ namespace RealmOfInk.Combat.Integration
             var delta=anchor-previous;
             delta.y=0;
             walker.Travel(feet+(trial.AwaitingAwakening?Vector3.up*160:Vector3.zero),delta,stateTime,Time.deltaTime,Mathf.Clamp01(rift.Flash*5));
-            sky.Render(rift,stateTime,trial.SchoolTravel);
+            sky.Render(rift,stateTime,trial.SchoolTravel,trial.View);
             previous=anchor;
             if(!opened || !trial.CurrentTrial.Complete) return;
             Debug.Log($"Journey exit bridgePeak={Peak:F3} playerY={feet.y:F3}");
@@ -340,6 +364,7 @@ namespace RealmOfInk.Combat.Integration
             Shader.SetGlobalFloat("_KangyuanPencil",0);
             if(crossing && landscape!=null) crossing.StrokeAccepted-=landscape.Rebuild;
             landscape?.Dispose();
+            sky?.Mirror.Dispose();
             if(trial) trial.GateOpened-=OnGate;
             if(battle)
             {
@@ -392,6 +417,11 @@ namespace RealmOfInk.Combat.Integration
                     Band(310,26,660,100);
                     Text(34,rift.Clear?"应龙降世    /    康园得守":$"康园 · 第十日    /    金乌 {3*(rift.Wave-1)}/9",25,gold);
                     Text(76,rift.Hint+(rift.Started && !rift.Clear ? $"    {rift.Window-rift.Age:F1} 秒" : ""),20,paper);
+                    if(!rift.Started && !Automatic)
+                    {
+                        Band(377,592,526,34);
+                        Text(593,"F2 雨庭反射    F3 空间实验室    F4 光影实验室    F8 演示",17,paper);
+                    }
                     Band(0,631,1280,89);
                     Text(636,reader.Feedback+"    "+(rift.Clear?"九鸟归位":new[]{"","画 Z","画 V","画圆"}[rift.Wave]),19,gold);
                     Text(671,FirstPerson?"WASD 移动    鼠标转头    左键画印    Alt 光标    N 起伏    I 视角    G 算法    H 彩铅":"中山大学计算机学院  ·  东校园 2124  /  康园天隙    I 视角    G 算法    H 彩铅    F8 演示",19,paper);
@@ -421,8 +451,17 @@ namespace RealmOfInk.Combat.Integration
                 Band(18,287,415,202);
                 style.alignment=TextAnchor.MiddleLeft;
                 Text(294,"     中山大学计算机学院  ·  图形学实验",20,gold);
+                if(State==Phase.Courtyard && trial.AwaitingAwakening)
+                {
+                    var mirror=sky.Mirror;
+                    Text(330,"      F2  平面反射    "+(mirror.Enabled?$"{mirror.Width} × {mirror.Height}":"关闭"),17,paper);
+                    Text(359,"      金乌   17,832 三角形    顶点翼展动画",17,paper);
+                }
+                else
+                {
                 Text(330,"      草图采样 "+crossing.Samples+" 点    →    近桥与远山",17,paper);
                 Text(359,$"      桥面网格 {crossing.Vertices} 顶点   {crossing.Triangles} 三角形",17,paper);
+                }
                 Text(388,"      H  彩铅分层    "+(pencil?"轮廓 + 明暗 + 排线":"原色"),17,paper);
                 Text(421,"      研究启发    高成英等（第一作者）",16,gold);
                 Text(447,"      SketchyCOCO · CVPR 2020    PencilArt · 2018",16,paper);

@@ -8,9 +8,11 @@
 
 [计算机学院楼](https://yytbit.github.io/realm-of-ink/atelier.html?model=cse) · [守印人近景](https://yytbit.github.io/realm-of-ink/atelier.html?model=scholar&view=portrait) · [第一人称试玩](https://yytbit.github.io/realm-of-ink/adventure.html?view=first)
 
-![东校园雨夜，浏览器实机画面](demo/art/east-campus.png)
+![东校园雨夜，Unity Windows 第一人称实机画面](demo/art/unity-first.png)
 
 ## 开始游戏
+
+**Windows 本地运行** 完整解压 `RealmOfInk-Windows-x64.zip`，双击 `RealmOfInk.exe`。雨庭开场按 F2 切换实时平面反射，首次施法前按 F3 进入空间实验室、F4 进入光影实验室，F1 从实验室返回开场。详见[运行与演示说明](release/README.md)。
 
 **Unity** 用 6000.0.65f1 打开 `code`，在 `Assets/RealmOfInk/Combat/CombatJourney.unity` 按 Play。构建从这个场景开始，自动加载 MainGame。F8 可演示主线。
 
