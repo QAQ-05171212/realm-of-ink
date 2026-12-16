@@ -8,55 +8,25 @@ namespace RealmOfInk.Combat
     {
         readonly Transform[] wings = new Transform[2];
         readonly Transform halo;
-        readonly Transform[] ribbons = new Transform[2];
-        public DragonMantle(Studio art, Transform trunk, Transform head)
+        readonly Transform cape;
+        public DragonMantle(Studio art, Transform trunk)
         {
-            halo = Joint(trunk, "Solar seal", 0, .5f, -.38f);
-            art.Circle(halo, Gold, .49f, .017f).transform.localRotation = Quaternion.Euler(90,0,0);
-            art.Circle(halo, Teal, .43f, .009f).transform.localRotation = Quaternion.Euler(90,0,0);
-            for(int i=0;i<12;i++)
-            {
-                var spoke=Joint(halo,"Sun ray");
-                spoke.localRotation=Quaternion.Euler(0,0,i*30);
-                art.Part(spoke, i%3==0 ? Pale : Gold,0,.5f,0,.048f,i%3==0?.21f:.08f,.04f,4,.03f);
-            }
+            cape=art.Model(trunk,"Silk",7,new Vector3(0,.53f,-.245f));
+            halo=art.Model(trunk,"Solar seal",8,new Vector3(0,.42f,-.53f));
             for(int i=0;i<2;i++)
-            {
-                int side=2*i-1;
-                art.Part(head,Gold,side*.18f,.25f,-.04f,.095f,.46f,.1f,7,.04f,-side*34,-24);
-                art.Part(head,Pale,side*.21f,.33f,-.08f,.055f,.24f,.055f,6,.02f,-side*7);
-                art.Part(head,Ink,side*.09f,.018f,.211f,.15f,.055f,.024f,4,.8f,side*15);
-                art.Part(head,Teal,side*.09f,.021f,.225f,.09f,.018f,.012f,4,1,side*15);
-                art.Part(trunk,Gold,side*.32f,.47f,0,.44f,.14f,.52f,8,.44f,side*18);
-                for(int row=0;row<3;row++)
-                    art.Part(trunk,row==0?Gold:Ink,side*.135f,.31f-row*.11f,.202f,.31f,.102f,.08f,6,.83f,side*23);
-                var wing=wings[i]=Joint(trunk,"Cloud wing",side*.17f,.39f,-.31f);
-                for(int j=0;j<10;j++)
-                {
-                    float length=1.62f-.093f*j;
-                    var quill=Joint(wing,"Jade plume",side*.035f*j,.019f*j,-.025f*j);
-                    quill.localRotation=Quaternion.Euler(-17,0,-side*(48+8*j));
-                    art.Part(quill,j%3==0?Jade:Ink,0,length*.5f,0,.225f,length,.09f,6,.025f);
-                    art.Part(quill,j%3==0?Teal:Gold,0,length*.47f,-.044f,.038f,length*.94f,.025f,5,.01f);
-                    art.Part(quill,Gold,0,length*.88f,0,.072f,length*.27f,.048f,5,.02f);
-                }
-                ribbons[i]=Joint(trunk,"Kapok silk",side*.19f,.08f,-.26f);
-                art.Part(ribbons[i],Red,0,-.55f,0,.16f,1.1f,.035f,4,.44f);
-                art.Part(ribbons[i],Gold,0,-1.04f,0,.16f,.048f,.04f);
-            }
-            art.Part(head,Gold,0,.136f,.196f,.09f,.16f,.045f,4,.02f,180);
-            art.Part(trunk,Teal,0,.32f,.254f,.102f,.18f,.072f,5,.04f,180);
+                wings[i]=art.Model(trunk,"Cloud wing",9+i,new Vector3((2*i-1)*.185f,.33f,-.31f));
         }
 
         public void Pose(float time,float power)
         {
+            cape.localRotation=Quaternion.Euler(9+power*32+Mathf.Sin(time*3)*4,0,0);
             halo.localRotation=Quaternion.Euler(0,0,time*15+power*65);
             for(int i=0;i<2;i++)
             {
                 int side=2*i-1;
                 wings[i].localRotation=Quaternion.Euler(0,side*(32+Mathf.Sin(time*3)*7-28*power),side*(power*26-9));
                 wings[i].localScale=Vector3.one*(.72f+power*.44f);
-                ribbons[i].localRotation=Quaternion.Euler(28+power*30+Mathf.Sin(time*5+i)*9,0,side*19);
+
             }
         }
     }

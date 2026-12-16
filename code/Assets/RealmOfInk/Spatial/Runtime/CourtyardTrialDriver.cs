@@ -24,13 +24,28 @@ namespace RealmOfInk.Spatial
         private MaterialPropertyBlock sealProperties;
         private Camera trialCamera;
         private Color garden;
+        private CameraClearFlags originalClear;
+        public Camera View => trialCamera;
+        private Vector3 schoolOrigin;
+        public Vector3 SchoolTravel => AwaitingAwakening ? playerStub.position - schoolOrigin : Vector3.zero;
         private bool wasTransitioning;
         private WorldKind lastReportedWorld;
 
         // Optional host (e.g. CombatJourney) can observe the current trial and supply its own HUD.
         public CourtyardFlow CurrentTrial => run;
         public Transform PlayerAnchor => playerStub;
-        public bool AwaitingAwakening { get; set; }
+        public void SetFirstPerson(bool active) => rig.SetFirstPerson(active);
+        public bool AwaitingAwakening
+        {
+            get => rig && rig.SchoolView;
+            set
+            {
+                if (rig.SchoolView == value) return;
+                rig.SchoolView = value;
+                if (!value) rig.ResetHeading();
+                if (trialCamera && run != null) ApplyState();
+            }
+        }
         public bool ShowHud { get; set; } = true;
 
         public event Action<WorldKind> WorldChanged;
@@ -130,6 +145,7 @@ namespace RealmOfInk.Spatial
             }
             trialCamera = picker.ViewCamera;
             garden = trialCamera.backgroundColor;
+            originalClear = trialCamera.clearFlags;
             sealProperties = new MaterialPropertyBlock();
             ResetTrial();
             Debug.Log("Realm of Ink: MainGame ready.");
@@ -147,12 +163,23 @@ namespace RealmOfInk.Spatial
             lastReportedWorld = Convert(run.ActiveWorld);
             ApplyState();
             SyncSteadyWorldVisual(force: true);
+            schoolOrigin = playerStub.position;
             rig.Bind(playerStub);
         }
 
         private void Update()
         {
-            if (AwaitingAwakening) return;
+            if (AwaitingAwakening)
+            {
+                if (rig.FirstPerson && !Input.GetMouseButton(0) && !Input.GetMouseButtonUp(0)) rig.ReadInput();
+                Vector3 forward = rig.FirstPerson ? rig.Forward : Vector3.forward;
+                Vector3 direction = forward * Input.GetAxisRaw("Vertical") +
+                    Vector3.Cross(Vector3.up, forward) * Input.GetAxisRaw("Horizontal");
+                var offset = SchoolTravel + Vector3.ClampMagnitude(direction,1) *
+                    ((Input.GetKey(KeyCode.LeftShift) ? 6 : 4) * Mathf.Min(Time.deltaTime,.06f));
+                playerStub.position = schoolOrigin + new Vector3(Mathf.Clamp(offset.x,-5,5),0,Mathf.Clamp(offset.z,-5,3));
+                return;
+            }
             if (bridge && bridge.Drawing)
             {
                 bridge.ReadStroke(new Rect(10, 10, Hud.width, 32));
@@ -220,7 +247,8 @@ namespace RealmOfInk.Spatial
             float blend = run.Transitioning
                 ? (run.Target == CourtyardWorld.Ink ? run.Progress : 1 - run.Progress)
                 : (run.ActiveWorld == CourtyardWorld.Ink ? 1 : 0);
-            trialCamera.backgroundColor = Color.Lerp(garden, new Color(0.38f, 0.51f, 0.52f), blend);
+            trialCamera.clearFlags = AwaitingAwakening ? CameraClearFlags.SolidColor : originalClear;
+            trialCamera.backgroundColor = AwaitingAwakening ? new Color(.024f,.04f,.13f) : Color.Lerp(garden, new Color(0.38f, 0.51f, 0.52f), blend);
         }
 
         public string Objective()

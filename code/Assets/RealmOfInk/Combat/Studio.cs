@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 
 namespace RealmOfInk.Combat
@@ -11,9 +12,54 @@ namespace RealmOfInk.Combat
         readonly Dictionary<string, Material> paint = new();
         readonly Dictionary<(int,float), Mesh> solids = new();
         readonly Shader shader;
+        Mesh[] parts;
+        Material vertexPaint;
+        public Transform Model(Transform parent,string name,int index,Vector3 local)
+        {
+            if(parts==null) ReadModels();
+            var t=Joint(parent,name);
+            t.localPosition=local;
+            t.gameObject.AddComponent<MeshFilter>().sharedMesh=parts[index];
+            t.gameObject.AddComponent<MeshRenderer>().sharedMaterial=vertexPaint;
+            return t;
+        }
+
+        // The artist source and joint ordering live in site/art/pack-unity.mjs.
+        void ReadModels()
+        {
+            var data=Resources.Load<TextAsset>("Kangyuan");
+            if(!data) throw new InvalidDataException("Kangyuan model pack missing");
+            using var input=new BinaryReader(new MemoryStream(data.bytes));
+            if(input.ReadUInt32()!=0x3247594b || input.ReadInt32()!=34)
+                throw new InvalidDataException("Unexpected Kangyuan model version");
+            vertexPaint=new Material(shader);
+            vertexPaint.SetFloat("_VertexPigment",1);
+            parts=new Mesh[34];
+            for(int k=0;k<parts.Length;k++)
+            {
+                int n=input.ReadInt32(),count=input.ReadInt32();
+                if(n<1 || n>65535 || count<3 || count%3!=0 || count>400000)
+                    throw new InvalidDataException("Invalid joint mesh");
+                Vector3 ReadVector()=>new Vector3(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
+                var positions=new Vector3[n];
+                var normals=new Vector3[n];
+                var colors=new Color32[n];
+                for(int i=0;i<n;i++)
+                {
+                    positions[i]=ReadVector();
+                    normals[i]=ReadVector();
+                    colors[i]=new Color32(input.ReadByte(),input.ReadByte(),input.ReadByte(),input.ReadByte());
+                }
+                var indices=new int[count];
+                for(int j=0;j<count;j++) indices[j]=input.ReadUInt16();
+                parts[k]=new Mesh {name="Kangyuan "+k,vertices=positions,normals=normals,colors32=colors,triangles=indices};
+            }
+        }
         public Studio(Shader pigment) { shader = pigment; }
         public void Dispose()
         {
+            if(parts!=null) foreach(var part in parts) Object.Destroy(part);
+            if(vertexPaint) Object.Destroy(vertexPaint);
             foreach (var item in paint.Values) Object.Destroy(item);
             foreach (var item in solids.Values) Object.Destroy(item);
         }

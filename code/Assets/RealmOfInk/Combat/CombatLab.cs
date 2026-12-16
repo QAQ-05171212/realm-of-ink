@@ -259,6 +259,9 @@ namespace RealmOfInk.Combat
             if(factory!=null && (Steps==22 || Steps==30))
             {
                 Vector2 c=view.pixelRect.center;
+                // In eye view a circle at screen centre straddles the horizon.
+                // Keep every projected sample below the horizon on the drawing plane.
+                if(firstPerson)c.y-=view.pixelHeight*.23f;
                 float r=Mathf.Max(36,view.pixelHeight*.09f);
                 if(Steps==22) SubmitStroke(new[]{c-Vector2.right*r,c+Vector2.right*r});
                 else
@@ -290,7 +293,7 @@ namespace RealmOfInk.Combat
                 if(Comparing) Compare(false);
                 else if(Mode==InputMode.Drawing) ClearDrawing();
 #if UNITY_STANDALONE && !UNITY_EDITOR
-                else Application.Quit();
+                else if(!firstPerson) Application.Quit();
 #endif
             }
             if(Comparing)
@@ -314,7 +317,11 @@ namespace RealmOfInk.Combat
                 if(Input.GetKeyDown(KeyCode.E))
                 {
                     if(Mode==InputMode.Drawing) ClearDrawing();
-                    else { Mode=InputMode.Drawing; pending=default; }
+                    else
+                    {
+                        if(firstPerson)PlaceCamera(f.Player+Vector3.up*1.72f,Quaternion.Euler(31,yaw,0));
+                        Mode=InputMode.Drawing; pending=default;
+                    }
                 }
                 if(Mode==InputMode.Drawing) DrawInput();
                 else
@@ -322,10 +329,11 @@ namespace RealmOfInk.Combat
                     if(Input.GetKeyDown(KeyCode.Q)) f.Locked=!f.Locked;
                     for(int i=0;i<5;i++)
                         if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) f.Affinity=(Element)i;
-                    if(!f.Locked && Input.GetMouseButton(1))
+                    if(firstPerson ? Cursor.lockState==CursorLockMode.Locked : !f.Locked && Input.GetMouseButton(1))
                     {
                         yaw+=Input.GetAxisRaw("Mouse X")*3;
-                        pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,10,53);
+                        if(firstPerson) eyePitch=Mathf.Clamp(eyePitch-Input.GetAxisRaw("Mouse Y")*2,-78,78);
+                        else pitch=Mathf.Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,10,53);
                     }
                     pending.Direction=Quaternion.Euler(0,yaw,0)*new Vector3(
                         Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
@@ -367,14 +375,33 @@ namespace RealmOfInk.Combat
             Effects(f);
         }
 
+        bool firstPerson;
+        float eyePitch;
+        public void SetFirstPerson(bool active)
+        {
+            firstPerson=active;
+            student.SetFirstPerson(active);
+        }
+
         void Follow(Encounter f)
         {
-            if(f.Locked) yaw=Quaternion.LookRotation(f.Boss-f.Player).eulerAngles.y;
+            if(f.Locked && (!firstPerson || Playback)) yaw=Quaternion.LookRotation(f.Boss-f.Player).eulerAngles.y;
+            if(firstPerson)
+            {
+                PlaceCamera(f.Player+Vector3.up*1.72f,Quaternion.Euler(Playback?5:eyePitch,yaw,0));
+                return;
+            }
             // Offset the locked camera so the player does not hide the telegraph or the boss.
             Quaternion q=Quaternion.Euler(f.Locked?25:pitch,f.Locked?yaw-32:yaw,0);
             Vector3 pivot=f.Player+Vector3.up*1.32f;
-            if(f.Locked) pivot+=(f.Boss-f.Player).normalized*.87f;
-            PlaceCamera(pivot+q*Vector3.back*6.95f,q);
+            float distance=6.95f;
+            if(f.Locked)
+            {
+                Vector3 gap=f.Boss-f.Player;
+                pivot+=gap*.36f;
+                distance=Mathf.Clamp(5.98f+gap.magnitude*.26f,5.6f,12);
+            }
+            PlaceCamera(pivot+q*Vector3.back*distance,q);
         }
 
         void PlaceCamera(Vector3 local,Quaternion rotation)

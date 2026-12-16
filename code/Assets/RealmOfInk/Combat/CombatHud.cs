@@ -78,7 +78,7 @@ namespace RealmOfInk.Combat
             Label(362,82,556,States[(int)f.State]+"     "+Mathf.CeilToInt(f.Health)+" / 360    ·    "+
                 (f.Second?"火系克制":f.Exposed>0?"石甲已破":"木系破甲"),17,Amber,true);
             Panel(1012,24,242,94,Night);
-            Label(1030,33,210,(Playback?"自动演示":f.Locked?"目标已锁定":"自由视角")+"    /    "+Elements[(int)f.Affinity]+"系",20,Aqua);
+            Label(1030,33,210,(Playback?"自动演示":firstPerson?"第一人称":f.Locked?"目标已锁定":"自由视角")+"    /    "+Elements[(int)f.Affinity]+"系",20,Aqua);
             Label(1030,71,210,"1 金   2 木   3 水   4 火   5 土",16,Paper);
             if(debug)
             {
@@ -102,7 +102,7 @@ namespace RealmOfInk.Combat
                 Label(708,225,155,damage,20,Paper,true);
             }
             Panel(0,h-74,1280,74,Night);
-            Label(0,h-72,1280,"WASD 移动     左键 轻击     按住 F 蓄力     空格 闪避     Q 锁定     解锁后右键转向     E 绘画     Z 飞剑     X 结界",18,Paper,true);
+            Label(0,h-72,1280,firstPerson?"移动鼠标转头   Alt 光标   N 起伏   左键 轻击   F 蓄力   空格 闪避   I 视角   E 绘画   Z 飞剑   X 结界":"WASD 移动     左键 轻击     按住 F 蓄力     空格 闪避     Q 锁定    I 视角    解锁后右拖     E 绘画     Z 飞剑     X 结界",18,Paper,true);
             string surge=f.SurgeCooldown>0?$"{f.SurgeCooldown:F1}s":"就绪";
             string skill=f.Descent>0?"应龙降世":f.Spirit>=100?"L 应龙降世":$"龙气 {f.Spirit:F0}/100";
             Label(0,h-40,1280,$"J 连击 ×{f.Combo}     K 逐电 {surge}     {skill}     C 判定圈     V 插值实验     B 自动演示     T 重试",17,Amber,true);

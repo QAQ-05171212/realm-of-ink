@@ -6,6 +6,17 @@ namespace RealmOfInk.Spatial
     {
         private Transform follow;
         private float yaw;
+        private float eyePitch;
+        public bool SchoolView { get; set; }
+        public bool FirstPerson { get; private set; }
+
+        public void SetFirstPerson(bool active)
+        {
+            FirstPerson = active;
+            if (follow == null || !enabled) return;
+            pivot = follow.position + Vector3.up * 0.65f;
+            Reposition(1);
+        }
         private float pitch = 26;
         private float distance = 5.65f;
         private Vector3 pivot;
@@ -25,14 +36,24 @@ namespace RealmOfInk.Spatial
             Reposition(1);
         }
 
+        public void ResetHeading()
+        {
+            yaw = eyePitch = 0;
+            if (follow) pivot = follow.position + Vector3.up * .65f;
+        }
+
+        public void Turn(float horizontal, float vertical)
+        {
+            yaw += horizontal * 3;
+            if (FirstPerson) eyePitch = Mathf.Clamp(eyePitch - vertical * 2.5f, -78, 78);
+            else pitch = Mathf.Clamp(pitch - vertical * 2.5f, 13, 68);
+        }
+
         public void ReadInput()
         {
-            if (Input.GetMouseButton(1))
-            {
-                yaw += Input.GetAxisRaw("Mouse X") * 3.0f;
-                pitch = Mathf.Clamp(pitch - Input.GetAxisRaw("Mouse Y") * 2.5f, 13, 68);
-            }
-            distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 0.5f, 3.25f, 8.0f);
+            if (FirstPerson ? Cursor.lockState == CursorLockMode.Locked : Input.GetMouseButton(1))
+                Turn(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
+            if (!FirstPerson) distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 0.5f, 3.25f, 8.0f);
         }
 
         private void LateUpdate()
@@ -45,6 +66,23 @@ namespace RealmOfInk.Spatial
 
         private void Reposition(float response)
         {
+            if (SchoolView)
+            {
+                Vector3 start = follow.position + Vector3.up * 159.1f;
+                if (FirstPerson)
+                    transform.SetPositionAndRotation(start+Vector3.up*1.72f,Quaternion.Euler(eyePitch-9,yaw,0));
+                else
+                {
+                    transform.position=start+new Vector3(0,3.2f,-7.6f);
+                    transform.LookAt(start+Vector3.up*3.28f);
+                }
+                return;
+            }
+            if (FirstPerson)
+            {
+                transform.SetPositionAndRotation(follow.position + Vector3.up * .82f, Quaternion.Euler(eyePitch, yaw, 0));
+                return;
+            }
             Vector3 look = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
             float available = distance;
             if (Physics.SphereCast(pivot, 0.2f, -look, out RaycastHit hit, distance,

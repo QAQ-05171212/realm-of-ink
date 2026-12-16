@@ -14,9 +14,9 @@
 
 **Unity** 用 6000.0.65f1 打开 `code`，在 `Assets/RealmOfInk/Combat/CombatJourney.unity` 按 Play。构建从这个场景开始，自动加载 MainGame。F8 可演示主线。
 
-**AI 识印** 在开场用鼠标左键依次画 Z、V 和圆，每个图案一笔完成。等下一层金乌亮起，再画下一笔。I 切换第一和第三人称。
+**AI 识印** 在开场用鼠标左键依次画 Z、V 和圆，每个图案一笔完成。等下一层金乌亮起，再画下一笔。I 切换第一和第三人称。第一人称下移动鼠标转头，按住左键画印，N 切换步伐起伏，Alt 切换鼠标指针。
 
-**键盘施法** 按住 J 截击赤星，遇到金星按 K 反击，第三波按 L 召唤应龙。WASD 移动，Shift 疾行，右键拖动环视。
+**键盘施法** 按住 J 截击赤星，遇到金星按 K 反击，第三波按 L 召唤应龙。WASD 移动，Shift 疾行，第三人称右键拖动环视。
 
 | 操作 | Unity | 浏览器 |
 |---|---|---|
@@ -42,7 +42,7 @@
 - [SketchyCOCO，CVPR 2020](https://openaccess.thecvf.com/content_CVPR_2020/papers/Gao_SketchyCOCO_Image_Generation_From_Freehand_Scene_Sketches_CVPR_2020_paper.pdf)研究手绘场景草图对图像生成的控制。Unity 将一笔映射到近处桥面和远方山脊。网页把笔迹重采样为 65 个截面，构成 512 个三角形，飞行轨迹与网格共享高度数据。
 - [PencilArt，Computer Graphics Forum 2018](https://doi.org/10.1111/cgf.13334)分析轮廓、色调和纹理在彩铅绘制中的作用。H 可在同一视角对比原色与分层着色。Unity 从表面法线和深度变化提取轮廓，网页用邻域亮度差，两者均按明暗叠加方向不同的排线。
 
-怀士堂、应龙、文鳐、榕树、八角亭、守印人与红棉镇灵兽的 [OBJ 和贴图](code/Assets/RealmOfInk/Art/Kangleyuan)可独立查看。Unity 实战角色使用关节驱动的程序化装束，网页版使用造物馆的分层模型。[美术说明](docs/art/VISUAL_UPGRADE.md) · [验证记录](docs/STATUS.md)
+怀士堂、应龙、文鳐、榕树、八角亭、守印人与红棉镇灵兽的 [OBJ 和贴图](code/Assets/RealmOfInk/Art/Kangleyuan)可独立查看。Unity 与网页共用角色、镇灵兽和第一人称手部模型，分别驱动关节与材质。[Unity 第一人称实机画面](demo/art/unity-first.png)。[美术说明](docs/art/VISUAL_UPGRADE.md) · [验证记录](docs/STATUS.md)
 
 ## 技术架构
 

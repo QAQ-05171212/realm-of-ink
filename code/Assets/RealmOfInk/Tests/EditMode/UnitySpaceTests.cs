@@ -23,9 +23,11 @@ namespace RealmOfInk.Tests
         public void ProjectionAndRayMatchUnity(bool orthographic)
         {
             GameObject root=new GameObject("ReferenceCamera");
+            var surface=new RenderTexture(960,720,16);
             try
             {
                 Camera camera=root.AddComponent<Camera>();
+                camera.targetTexture=surface;
                 camera.usePhysicalProperties=false;
                 camera.orthographic=orthographic;
                 camera.orthographicSize=6;
@@ -47,13 +49,14 @@ namespace RealmOfInk.Tests
                 foreach (Vector2 pixel in new[] {new Vector2(440,320),new Vector2(40,20),new Vector2(840,620)})
                 {
                     Ray ray;
-                    Assert.That(picker.TryScreenRay(pixel,out ray),Is.True);
+                    Assert.That(picker.TryScreenRay(pixel,out ray),Is.True,
+                        $"pixel={pixel} viewport={camera.pixelRect} size={camera.pixelWidth}x{camera.pixelHeight}");
                     Ray reference=camera.ScreenPointToRay(pixel);
                     Assert.That(Vector3.Distance(ray.origin,reference.origin),Is.LessThan(0.001f));
                     Assert.That(Vector3.Distance(ray.direction,reference.direction),Is.LessThan(0.001f));
                 }
             }
-            finally { UnityEngine.Object.DestroyImmediate(root); }
+            finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(surface); }
         }
 
         [Test]

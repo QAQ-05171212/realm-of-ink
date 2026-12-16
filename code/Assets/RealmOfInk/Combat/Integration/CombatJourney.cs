@@ -11,6 +11,7 @@ using V2 = System.Numerics.Vector2;
 namespace RealmOfInk.Combat.Integration
 {
     // The player build enters here. Opening MainGame directly keeps the standalone lab.
+    [DefaultExecutionOrder(100)]
     public sealed class CombatJourney : MonoBehaviour
     {
         public CombatLab battle;
@@ -30,10 +31,15 @@ namespace RealmOfInk.Combat.Integration
         Scene courtyard;
         CombatRig walker;
         Studio art;
+        EyeView eyes;
+        Font signage;
         SkyRift rift;
         SkyRiftView sky;
+        SigilReader reader;
         SketchLandscape landscape;
-        bool showGraph, pencil;
+        bool showGraph, pencil, captureDemo;
+        readonly System.Collections.Generic.HashSet<string> captured=new();
+        float savedUntil;
         CourtyardBridge crossing;
         Vector3 previous;
         bool opened, smoke, lostOnce;
@@ -45,10 +51,13 @@ namespace RealmOfInk.Combat.Integration
         IEnumerator Start()
         {
             string[] args=Environment.GetCommandLineArgs();
+            captureDemo=Array.IndexOf(args,"-journeyFrames")>=0;
             smoke=Array.IndexOf(args,"-journeySmoke")>=0;
             Automatic=smoke || Array.IndexOf(args,"-journeyDemo")>=0;
             if(Automatic) Application.runInBackground=true;
             art=new Studio(battle.pigment);
+            eyes=new EyeView(art);
+            signage=ChineseHudFont.Create(80);
             battle.ConfigureDrawing(picker,drawings);
             battle.ExternalSettlement=true;
             ((ICombatEvents)battle).BossDefeated+=OnDefeated;
@@ -82,16 +91,40 @@ namespace RealmOfInk.Combat.Integration
             previous=trial.PlayerAnchor.position;
             crossing=trial.GetComponent<CourtyardBridge>();
             if(!crossing) throw new InvalidOperationException("MainGame needs CourtyardBridge.");
-            walker=Instantiate(battle.student);
-            walker.gameObject.SetActive(true);
+            // The battle actor gains runtime children in Awake. A new walker avoids
+            // cloning its entire animated rig on each replay.
+            walker=new GameObject("Courtyard guardian").AddComponent<CombatRig>();
             SceneManager.MoveGameObjectToScene(walker.gameObject,courtyard);
             walker.Build(art);
             rift=new SkyRift();
-            sky=new SkyRiftView(art,walker.transform);
+            reader=new SigilReader();
+            sky=new SkyRiftView(art,walker.transform,signage);
             landscape=new SketchLandscape(art,courtyard);
             crossing.StrokeAccepted+=landscape.Rebuild;
             trial.AwaitingAwakening=true;
+            trial.SetFirstPerson(FirstPerson);
+            walker.SetFirstPerson(FirstPerson);
             Change(Phase.Courtyard);
+        }
+
+        public bool FirstPerson { get; private set; }
+
+        public void ToggleView()
+        {
+            if(State==Phase.Loading || battle.Comparing || (State==Phase.Courtyard && crossing.Drawing)) return;
+            FirstPerson=!FirstPerson;
+            if(!FirstPerson) eyes.Hide();
+            if(State==Phase.Courtyard)
+            {
+                trial.SetFirstPerson(FirstPerson);
+                walker.SetFirstPerson(FirstPerson);
+            }
+            else battle.SetFirstPerson(FirstPerson);
+        }
+
+        public void StartDemo()
+        {
+            if(State==Phase.Courtyard && !crossing.Drawing) Automatic=true;
         }
 
         void OnGate(string id)
@@ -110,6 +143,7 @@ namespace RealmOfInk.Combat.Integration
 
         void OnStarted(Encounter fight)
         {
+            battle.SetFirstPerson(FirstPerson);
             Attempts++;
             Change(Phase.Battle);
         }
@@ -130,12 +164,71 @@ namespace RealmOfInk.Combat.Integration
             Cleared?.Invoke(id);
         }
 
+        void Capture(string label)
+        {
+            if(string.IsNullOrEmpty(label)) return;
+            string folder=System.IO.Path.Combine(Application.persistentDataPath,"Kangleyuan");
+            System.IO.Directory.CreateDirectory(folder);
+            string file=System.IO.Path.Combine(folder,label+".png");
+            if(captureDemo)
+            {
+                var camera=Camera.allCameras[0];
+                var previousTarget=camera.targetTexture;
+                var old=RenderTexture.active;
+                var texture=RenderTexture.GetTemporary(1280,800,24,RenderTextureFormat.ARGB32);
+                var pixels=new Texture2D(texture.width,texture.height,TextureFormat.RGB24,false);
+                try
+                {
+                    camera.targetTexture=texture;
+                    camera.Render();
+                    RenderTexture.active=texture;
+                    pixels.ReadPixels(new Rect(0,0,texture.width,texture.height),0,0,false);
+                    pixels.Apply(false);
+                    System.IO.File.WriteAllBytes(file,pixels.EncodeToPNG());
+                }
+                finally
+                {
+                    camera.targetTexture=previousTarget;
+                    RenderTexture.active=old;
+                    RenderTexture.ReleaseTemporary(texture);
+                    Destroy(pixels);
+                }
+            }
+            else ScreenCapture.CaptureScreenshot(file);
+            Debug.Log("Journey frame requested "+file);
+        }
+
+        void RecordDemo()
+        {
+            string frame=null;
+            if(State==Phase.Courtyard)
+            {
+                if(!rift.Clear && rift.Wave==2 && rift.Flash>.1f) frame="01-Thunder";
+                else if(rift.Clear && rift.Flash>.4f && rift.Flash<.7f) frame="02-Dragon";
+                else if(crossing.Built && Peak>.45f && !opened) frame="03-Bridge";
+                else if(opened && trial.CurrentTrial.Position.Y>3.6f) frame="04-Ink";
+            }
+            else if(State==Phase.Battle && battle.Playback && battle.Fight.State==Beast.Warn)
+                frame=battle.Fight.Second ? "06-PhaseTwo" : "05-Guardian";
+            else if(State==Phase.Cleared && stateTime>.8f) frame="07-Cleared";
+            if(frame!=null && FirstPerson) frame+="Eye";
+            if(frame!=null && captured.Add(frame)) Capture(frame);
+        }
+
         void Update()
         {
             stateTime+=Time.deltaTime;
             elapsed+=Time.unscaledDeltaTime;
             if(smoke && elapsed>85) { Fail("timeout"); return; }
             if(State==Phase.Loading) return;
+            if(Input.GetKeyDown(KeyCode.I)) ToggleView();
+            if(smoke && completions==1 && !FirstPerson && State==Phase.Courtyard) ToggleView();
+            if(captureDemo) RecordDemo();
+            if(Input.GetKeyDown(KeyCode.F6))
+            {
+                Capture(DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+                savedUntil=Time.unscaledTime+2;
+            }
             if(Input.GetKeyDown(KeyCode.G)) showGraph=!showGraph;
             if(Input.GetKeyDown(KeyCode.H))
             {
@@ -145,15 +238,18 @@ namespace RealmOfInk.Combat.Integration
             if(State==Phase.Courtyard)
             {
                 if(crossing.Drawing) return;
-                if(Input.GetKeyDown(KeyCode.F8)) Automatic=true;
+                if(Input.GetKeyDown(KeyCode.F8)) StartDemo();
                 var run=trial.CurrentTrial;
                 bool autoCast=Automatic && stateTime>.65f;
                 if(!rift.Clear || rift.Flash>0)
                 {
-                    if(rift.Advance(Mathf.Min(.1f,Time.deltaTime),autoCast || Input.GetKey(KeyCode.J),
-                        autoCast || Input.GetKey(KeyCode.K),autoCast || Input.GetKey(KeyCode.L)) && rift.Clear)
+                    reader.ReadInput(rift.Wave);
+                    bool activate=autoCast || reader.Wave==rift.Wave;
+                    if(rift.Advance(Mathf.Min(.1f,Time.deltaTime),activate || Input.GetKey(KeyCode.J),
+                        activate || Input.GetKey(KeyCode.K),activate || Input.GetKey(KeyCode.L)) && rift.Clear)
                         Debug.Log("Journey awakening complete");
                     trial.AwaitingAwakening=!rift.Clear || rift.Flash>0;
+                    if(!trial.AwaitingAwakening) trial.SetFirstPerson(FirstPerson);
                     if(trial.AwaitingAwakening) return;
                 }
                 if(!Automatic || run==null || stateTime<.65f) return;
@@ -202,16 +298,25 @@ namespace RealmOfInk.Combat.Integration
             }
         }
 
+        void OnDisable() => eyes?.Hide();
+        void OnApplicationFocus(bool focused) { if(!focused) eyes?.Release(); }
+
         void LateUpdate()
         {
+            if(eyes==null) return;
+            if(FirstPerson && State==Phase.Battle && !battle.Comparing && battle.Mode==InputMode.Gameplay)
+                eyes.Draw(battle.view,battle.Fight.Player,0,battle.Fight,!battle.Playback);
+            else if(FirstPerson && State==Phase.Courtyard && trial.View && !crossing.Drawing)
+                eyes.Draw(trial.View,trial.PlayerAnchor.position,rift.Flash,null,!Automatic);
+            else eyes.Hide();
             if(State!=Phase.Courtyard || trial.CurrentTrial==null) return;
             Vector3 anchor=trial.PlayerAnchor.position;
             Vector3 feet=anchor-Vector3.up*.9f;
             Peak=Mathf.Max(Peak,feet.y);
             var delta=anchor-previous;
             delta.y=0;
-            walker.Travel(feet,delta,stateTime,Time.deltaTime,Mathf.Clamp01(rift.Flash*5));
-            sky.Render(rift,stateTime);
+            walker.Travel(feet+(trial.AwaitingAwakening?Vector3.up*160:Vector3.zero),delta,stateTime,Time.deltaTime,Mathf.Clamp01(rift.Flash*5));
+            sky.Render(rift,stateTime,trial.SchoolTravel);
             previous=anchor;
             if(!opened || !trial.CurrentTrial.Complete) return;
             Debug.Log($"Journey exit bridgePeak={Peak:F3} playerY={feet.y:F3}");
@@ -244,6 +349,7 @@ namespace RealmOfInk.Combat.Integration
             }
             art?.Dispose();
             if(font) Destroy(font);
+            if(signage) Destroy(signage);
         }
 
         void Text(float y,string text,int size,Color color)
@@ -268,6 +374,7 @@ namespace RealmOfInk.Combat.Integration
                 font=RealmOfInk.Shared.ChineseHudFont.Create(26);
                 style=new GUIStyle(GUI.skin.label){font=font,alignment=TextAnchor.MiddleCenter};
             }
+            if(State==Phase.Courtyard && trial.AwaitingAwakening) reader.Paint();
             var matrix=GUI.matrix;
             float s=Mathf.Min(Screen.width/1280f,Screen.height/720f);
             GUI.matrix=Matrix4x4.TRS(new Vector3((Screen.width-1280*s)/2,(Screen.height-720*s)/2,0),Quaternion.identity,Vector3.one*s);
@@ -283,10 +390,11 @@ namespace RealmOfInk.Combat.Integration
                 if(trial.AwaitingAwakening)
                 {
                     Band(310,26,660,100);
-                    Text(34,rift.Clear?"应龙降世    /    康园得守":$"康园守印人    /    天裂 {rift.Wave} · {rift.Broken}/6",25,gold);
+                    Text(34,rift.Clear?"应龙降世    /    康园得守":$"康园 · 第十日    /    金乌 {3*(rift.Wave-1)}/9",25,gold);
                     Text(76,rift.Hint+(rift.Started && !rift.Clear ? $"    {rift.Window-rift.Age:F1} 秒" : ""),20,paper);
-                    Band(0,657,1280,63);
-                    Text(671,"中山大学计算机学院  ·  东校园图形学实验  /  康乐园天隙    G 算法    H 彩铅    F8 演示",19,paper);
+                    Band(0,631,1280,89);
+                    Text(636,reader.Feedback+"    "+(rift.Clear?"九鸟归位":new[]{"","画 Z","画 V","画圆"}[rift.Wave]),19,gold);
+                    Text(671,FirstPerson?"WASD 移动    鼠标转头    左键画印    Alt 光标    N 起伏    I 视角    G 算法    H 彩铅":"中山大学计算机学院  ·  东校园 2124  /  康园天隙    I 视角    G 算法    H 彩铅    F8 演示",19,paper);
                 }
                 else
                 {
@@ -294,7 +402,7 @@ namespace RealmOfInk.Combat.Integration
                 Text(34,"墨起康园    /    "+(run.GateOpen?"山海画境":"康园庭院"),24,gold);
                 Text(75,trial.Objective(),19,paper);
                 Band(0,657,1280,63);
-                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":"WASD 移动   Shift 疾行   右拖环视   B 一笔成景   E 激活   R 入画   G 算法   H 彩铅   F8 演示",20,paper);
+                Text(671,Automatic?"自动演示    /    过桥、开门、红棉试炼":FirstPerson?"WASD 移动   鼠标转头   Alt 光标   N 起伏   I 视角   B 画桥   E 激活   R 入画   H 彩铅":"WASD 移动   Shift 疾行   右拖环视   I 视角   B 一笔成景   E 激活   R 入画   G 算法   H 彩铅   F8 演示",20,paper);
                 }
             }
             else if(State!=Phase.Battle && stateTime>.52f)
@@ -302,11 +410,12 @@ namespace RealmOfInk.Combat.Integration
                 bool won=State==Phase.Cleared;
                 Band(330,227,620,250);
                 Text(248,won?"万象归元":"试炼未竟",38,gold);
-                Text(318,won?"红棉封印已修复，康园重归安宁":
+                Text(318,won?"镇灵兽吐出一颗种子。东校园窗外，木棉开了。":
                     battle.Fight.Second?"离开预警红圈，闪避藤蔓后用火系反击":"气血耗尽，闪避或结界可以抵挡地震",21,paper);
                 Text(369,$"战斗 {battle.Steps/60f:F1} 秒     命中 {battle.Strikes} 次     受击 {battle.Wounds} 次     挑战 {Attempts} 次",18,gold);
                 Text(418,"回车  重新游历       T  重试战斗       B  自动挑战",19,paper);
             }
+            if(Time.unscaledTime<savedUntil) Text(610,"已请求留影  ·  Kangleyuan",18,gold);
             if(showGraph && crossing)
             {
                 Band(18,287,415,202);
