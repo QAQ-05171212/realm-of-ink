@@ -8,6 +8,9 @@ namespace RealmOfInk.Spatial
         private float yaw;
         private float eyePitch;
         public bool SchoolView { get; set; }
+        bool turnNorth;
+        public void FaceAvenue() { turnNorth=true; }
+        public void FaceSchool() { yaw=90; eyePitch=-9; turnNorth=false; }
         public bool FirstPerson { get; private set; }
 
         public void SetFirstPerson(bool active)
@@ -29,7 +32,8 @@ namespace RealmOfInk.Spatial
         public void Bind(Transform target)
         {
             follow = target;
-            yaw = 0;
+            yaw = SchoolView?90:0;
+            eyePitch=SchoolView?-9:0;
             pitch = 26;
             distance = 5.65f;
             pivot = target.position + Vector3.up * 0.65f;
@@ -44,6 +48,7 @@ namespace RealmOfInk.Spatial
 
         public void Turn(float horizontal, float vertical)
         {
+            if(Mathf.Abs(horizontal)+Mathf.Abs(vertical)>.16f) turnNorth=false;
             yaw += horizontal * 3;
             if (FirstPerson) eyePitch = Mathf.Clamp(eyePitch - vertical * 2.5f, -78, 78);
             else pitch = Mathf.Clamp(pitch - vertical * 2.5f, 13, 68);
@@ -51,7 +56,7 @@ namespace RealmOfInk.Spatial
 
         public void ReadInput()
         {
-            if (FirstPerson ? Cursor.lockState == CursorLockMode.Locked : Input.GetMouseButton(1))
+            if (FirstPerson ? Cursor.lockState == CursorLockMode.Locked : Input.GetMouseButton(SchoolView?2:1))
                 Turn(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
             if (!FirstPerson) distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 0.5f, 3.25f, 8.0f);
         }
@@ -60,6 +65,12 @@ namespace RealmOfInk.Spatial
         {
             if (follow == null) return;
             float response = 1 - Mathf.Exp(-12 * Time.deltaTime);
+            if(turnNorth)
+            {
+                yaw=Mathf.LerpAngle(yaw,0,response*.33f);
+                eyePitch=Mathf.Lerp(eyePitch,8,response*.33f);
+                if(Mathf.Abs(Mathf.DeltaAngle(yaw,0))<.1f) turnNorth=false;
+            }
             pivot = Vector3.Lerp(pivot, follow.position + Vector3.up * 0.65f, response);
             Reposition(response);
         }
@@ -68,13 +79,13 @@ namespace RealmOfInk.Spatial
         {
             if (SchoolView)
             {
-                Vector3 start = follow.position + Vector3.up * 159.1f;
+                Vector3 start = follow.position - Vector3.up * .9f;
                 if (FirstPerson)
-                    transform.SetPositionAndRotation(start+Vector3.up*1.72f,Quaternion.Euler(eyePitch-9,yaw,0));
+                    transform.SetPositionAndRotation(start+Vector3.up*1.72f,Quaternion.Euler(eyePitch,yaw,0));
                 else
                 {
-                    transform.position=start+new Vector3(0,3.2f,-7.6f);
-                    transform.LookAt(start+Vector3.up*3.28f);
+                    transform.position=start+Vector3.up*3.2f-Forward*7.6f;
+                    transform.LookAt(start+Vector3.up*(3.2f-7.6f*Mathf.Tan((eyePitch+9)*Mathf.Deg2Rad)));
                 }
                 return;
             }

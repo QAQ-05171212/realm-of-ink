@@ -12,6 +12,9 @@ if(!$proc.WaitForExit(90000)){
 }
 $lines=Get-Content -LiteralPath $log -Encoding UTF8
 $lines | Select-String '^Graphics |Renderer:|Exception:|Shader error'
+if($lines -match 'Exception:|Shader error'){throw "Graphics regression failed. See $log"}
+$mix=$lines | Select-String 'Graphics sketch triangles=90 detached=6 audioPeak=([0-9.,]+)'
+if(!$mix -or [double]::Parse($mix.Matches[0].Groups[1].Value.Replace(',','.'),[Globalization.CultureInfo]::InvariantCulture) -le 0.001){throw "No mixed audio. See $log"}
 if($proc.ExitCode -ne 0 -or !($lines -match '^Graphics smoke PASS') -or ($lines -match 'Exception:|Shader error|is not supported on this GPU')){throw "Graphics regression failed. See $log"}
 foreach($line in $lines){
     if($line -match '^Graphics frame (.+\.png)$'){
@@ -21,7 +24,7 @@ foreach($line in $lines){
     }
 }
 Add-Type -AssemblyName System.Drawing
-foreach($stage in 'RainOn','RainOff','SpaceLab','LightingShadowLab'){
+foreach($stage in 'RainOn','RainOff','Freehand','Impact','SpaceLab','LightingShadowLab'){
     $bitmap=[System.Drawing.Bitmap]::new((Join-Path $folder ($stage+'.png')))
     try {
         $colors=@{}

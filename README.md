@@ -1,14 +1,20 @@
 # 山河入墨 · Realm of Ink
 
-康园山海 · 第十日
+康园山海 · 第十次试验
 
-2124 年的雨夜，中山大学计算机学院楼前，一棵青铜神树从数据中浮现。树上的九只金乌逐一熄灭。你是调试这座数字校园的学生，用一笔闪电引雷，一笔折线展翼，最后亲手画出太阳，让康乐园重见天光。
+2124 年，中山大学二百年校庆。计算机学院用国家超级计算广州中心的算力，把东校园和康乐园接在同一座数字校园里。你写的“神笔”能把手绘线条变成立体物体。今晚，你要在怀士堂向所有人演示它。
+
+AI 已经用会飞的化身跑通了九次彩排。第十次，第一位听众在河岸发来消息。
+
+> 同学，我没有翅膀。怎么去听课？
+
+《山海经》是这场图形实验的测试场。金乌检验光照，应龙和文鳐检验运动与碰撞。你能画一道闪电击散兽群，也能飞过河。公开课开讲前，你得让没长翅膀的人也能走到怀士堂。
 
 [开始游戏](https://yytbit.github.io/realm-of-ink/) · [三维造物馆](https://yytbit.github.io/realm-of-ink/atelier.html?model=scholar) · [空间实验室](https://yytbit.github.io/realm-of-ink/space-lab.html) · [光影实验室](https://yytbit.github.io/realm-of-ink/shadow-lab.html)
 
 [计算机学院楼](https://yytbit.github.io/realm-of-ink/atelier.html?model=cse) · [守印人近景](https://yytbit.github.io/realm-of-ink/atelier.html?model=scholar&view=portrait) · [第一人称试玩](https://yytbit.github.io/realm-of-ink/adventure.html?view=first)
 
-![东校园雨夜，Unity Windows 第一人称实机画面](demo/art/unity-first.png)
+![东校园雨夜，Unity Windows 第一人称实机画面](demo/art/unity-freehand.png)
 
 ## 开始游戏
 
@@ -16,24 +22,24 @@
 
 **Unity** 用 6000.0.65f1 打开 `code`，在 `Assets/RealmOfInk/Combat/CombatJourney.unity` 按 Play。构建从这个场景开始，自动加载 MainGame。F8 可演示主线。
 
-**AI 识印** 在开场用鼠标左键依次画 Z、V 和圆，每个图案一笔完成。等下一层金乌亮起，再画下一笔。I 切换第一和第三人称。第一人称下移动鼠标转头，按住左键画印，N 切换步伐起伏，Alt 切换鼠标指针。
+### Windows 操作
 
-**键盘施法** 按住 J 截击赤星，遇到金星按 K 反击，第三波按 L 召唤应龙。WASD 移动，Shift 疾行，第三人称右键拖动环视。
+| 操作 | 用法 |
+|---|---|
+| 鼠标与 WASD | 转头和移动 |
+| 空格与 C | 上升和下降，松开悬停。沿灯列到河岸时自动落地。 |
+| 左键 | 近战连击、激活机关并开门、战败重试 |
+| 右键 | 按住绘制，松开发射。河岸点击展开俯视图，再按住右键连接两岸金环。 |
 
-| 操作 | Unity | 浏览器 |
-|---|---|---|
-| B 手绘造景 | 连接两岸金环，生成实体桥和远山 | 穿过第一道门，在金线上画弧线，展翼飞越回廊 |
-| E 与 R | 过桥后激活机关，切入画境，穿门前往怀士堂 | 交互与切换世界。观测台按 E，透视点天、P 正交点地、P 透视点人 |
-| G 与 H | 实时检查笔迹和桥面网格，切换角色及战场彩铅着色 | 查看采样和绘制统计，切换全屏彩铅着色 |
-| 红棉试炼 | J 连击，K 逐电，L 应龙降世，E 手绘，T 重试 | J 连击，K 逐电，L 应龙降世，战败可从关前重试 |
+**轮廓冲击波** 朝金乌或两侧光塔画任意形状。笔迹的各段共同向前飞，最先接触目标的那段决定爆破位置。击中光塔会拆掉命中层，击中学院楼会产生光效。三轮后，应龙、两只金乌和两条文鳐同时出场。闭环命中可护体。击退兽群后穿过光环，沿街抵达康乐园，画桥、开门，进入红棉试炼。
 
-首领出招前最后 0.34 秒按 K 可反击并充满龙气。连击也能蓄气。F 蓄力，空格闪避，Z 飞剑，X 结界，1 至 5 切换五行。网页还保留收集册页、解铜印的探索路线。C 打开图志，F6 留影，Esc 暂停。
+**浏览器版** [第一人称试玩](https://yytbit.github.io/realm-of-ink/adventure.html?view=first)保留三符印路线。左键依次画 Z、V 和圆，或用 J、K、L 施法。E 交互，R 切换画境，B 绘画，C 打开图志。
 
 ## AI 识印与青铜神树
 
-每笔轨迹按弧长重采样为 16 个点。32 个坐标经过 12 个隐藏单元，给出引雷、展翼、补日和其他笔迹的四类分数。最高分达到 0.75 且符号符合当前次序才触发技能。模型在本地运行，输入留在设备上。[训练代码](site/art/train-sigils.mjs)使用程序生成的变形笔迹，[两端共用权重](code/Assets/RealmOfInk/Combat/Resources/KangyuanSigil.json)。界面显示当前笔迹的分类分数。
+每笔轨迹按弧长重采样为 16 个点。32 个坐标经过 12 个隐藏单元，给出引雷、展翼、补日和其他笔迹的四类分数。浏览器按次序识别符印，阈值为 0.75。Windows 主线直接用笔迹生成冲击波网格，分类结果不限制形状。模型在本地运行，输入留在设备上。[训练代码](site/art/train-sigils.mjs)使用程序生成的变形笔迹，[两端共用权重](code/Assets/RealmOfInk/Combat/Resources/KangyuanSigil.json)。
 
-学院楼取材于[东校园历史照片](https://icdh2016.github.io/ICDH2016/pages/content/uploads/media/programme_book_1129.pdf#page=22)，楼体尺度、背面和未来城市按游戏空间设计。神树三层九枝的造型参考[三星堆一号青铜神树](https://www.chinanews.com/gn/2024/07-23/10255975.shtml)。金乌归位、手绘补日和跨校园时空连接属于游戏创作。
+学院楼取材于[东校园历史照片](https://icdh2016.github.io/ICDH2016/pages/content/uploads/media/programme_book_1129.pdf#page=22)，楼体尺度、背面和未来城市按游戏空间设计。神树三层九枝的造型参考[三星堆一号青铜神树](https://www.chinanews.com/gn/2024/07-23/10255975.shtml)。[国家超级计算广州中心](https://research.sysu.edu.cn/base/cs)与[计算机学院的超算研究](https://cse.sysu.edu.cn/research/team/01)提供了故事背景。2124 年的神笔、公测和数字校园属于游戏创作。
 
 ## 图形学与康乐园
 

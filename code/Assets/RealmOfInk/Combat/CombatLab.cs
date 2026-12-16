@@ -24,6 +24,7 @@ namespace RealmOfInk.Combat
         public event Action<Encounter> Started;
         public event Action<DrawKind> DrawingAccepted;
         public bool ExternalSettlement { get; set; }
+        public bool MultiSketch { get; set; }
         public int Strikes { get; private set; }
         public int Wounds { get; private set; }
         public int ProjectedStrokes { get; private set; }
@@ -120,6 +121,7 @@ namespace RealmOfInk.Combat
             Fight.BossDefeated+=Victory;
             Fight.Damaged+=Damage;
             Steps=0;
+            eyePitch=0;
             yaw=damageTime=endTime=accumulator=0;
             pitch=19;
             pending=default;
@@ -308,13 +310,13 @@ namespace RealmOfInk.Combat
                 PlaceCamera(Vector3.up*10,Quaternion.Euler(90,0,0));
                 return;
             }
-            if(Input.GetKeyDown(KeyCode.T)) ResetTrial(false);
-            if(Input.GetKeyDown(KeyCode.B)) ResetTrial(true);
-            if(Input.GetKeyDown(KeyCode.C)) debug=!debug;
+            if(!ExternalSettlement && Input.GetKeyDown(KeyCode.T)) ResetTrial(false);
+            if(!ExternalSettlement && Input.GetKeyDown(KeyCode.B)) ResetTrial(true);
+            if(!ExternalSettlement && Input.GetKeyDown(KeyCode.C)) debug=!debug;
             var f=Fight;
             if(!Playback && !f.Finished)
             {
-                if(Input.GetKeyDown(KeyCode.E))
+                if(!ExternalSettlement && Input.GetKeyDown(KeyCode.E))
                 {
                     if(Mode==InputMode.Drawing) ClearDrawing();
                     else
@@ -326,10 +328,12 @@ namespace RealmOfInk.Combat
                 if(Mode==InputMode.Drawing) DrawInput();
                 else
                 {
-                    if(Input.GetKeyDown(KeyCode.Q)) f.Locked=!f.Locked;
-                    for(int i=0;i<5;i++)
+                    if(!ExternalSettlement && Input.GetKeyDown(KeyCode.Q)) f.Locked=!f.Locked;
+                    if(!ExternalSettlement) for(int i=0;i<5;i++)
                         if(Input.GetKeyDown((KeyCode)((int)KeyCode.Alpha1+i))) f.Affinity=(Element)i;
-                    if(firstPerson ? Cursor.lockState==CursorLockMode.Locked : !f.Locked && Input.GetMouseButton(1))
+                    if(ExternalSettlement) f.Lift(((Input.GetKey(KeyCode.Space)?1:0)-(Input.GetKey(KeyCode.C)?1:0))*5*Mathf.Min(.1f,Time.deltaTime));
+                    bool turning=firstPerson ? Cursor.lockState==CursorLockMode.Locked : !f.Locked && Input.GetMouseButton(1);
+                    if(turning && !(ExternalSettlement && (MultiSketch || Input.GetMouseButton(1) || Input.GetMouseButtonUp(1))))
                     {
                         yaw+=Input.GetAxisRaw("Mouse X")*3;
                         if(firstPerson) eyePitch=Mathf.Clamp(eyePitch-Input.GetAxisRaw("Mouse Y")*2,-78,78);
@@ -337,13 +341,26 @@ namespace RealmOfInk.Combat
                     }
                     pending.Direction=Quaternion.Euler(0,yaw,0)*new Vector3(
                         Input.GetAxisRaw("Horizontal"),0,Input.GetAxisRaw("Vertical"));
-                    pending.Light|=Input.GetMouseButtonDown(0) || Input.GetKey(KeyCode.J);
-                    pending.Surge|=Input.GetKeyDown(KeyCode.K);
-                    pending.Dragon|=Input.GetKeyDown(KeyCode.L);
-                    pending.Dodge|=Input.GetKeyDown(KeyCode.Space);
-                    pending.Charge=Input.GetKey(KeyCode.F);
-                    pending.Sword|=Input.GetKeyDown(KeyCode.Z);
-                    pending.Shield|=Input.GetKeyDown(KeyCode.X);
+                    if(ExternalSettlement)
+                    {
+                        f.Affinity=f.Second?Element.Fire:Element.Wood;
+                        if(!MultiSketch && Input.GetMouseButton(0))
+                        {
+                            if(f.State==Beast.Warn && f.Warning-f.Clock<=.34f && f.SurgeCooldown<=0 && f.Altitude<1) pending.Surge=true;
+                            else if(f.Spirit>=100) pending.Dragon=true;
+                            else pending.Light=true;
+                        }
+                    }
+                    else
+                    {
+                        pending.Light|=Input.GetMouseButtonDown(0) || Input.GetKey(KeyCode.J);
+                        pending.Surge|=Input.GetKeyDown(KeyCode.K);
+                        pending.Dragon|=Input.GetKeyDown(KeyCode.L);
+                        pending.Dodge|=Input.GetKeyDown(KeyCode.Space);
+                        pending.Charge=Input.GetKey(KeyCode.F);
+                        pending.Sword|=Input.GetKeyDown(KeyCode.Z);
+                        pending.Shield|=Input.GetKeyDown(KeyCode.X);
+                    }
                 }
             }
             accumulator+=Mathf.Min(.12f,Time.deltaTime);
@@ -388,12 +405,12 @@ namespace RealmOfInk.Combat
             if(f.Locked && (!firstPerson || Playback)) yaw=Quaternion.LookRotation(f.Boss-f.Player).eulerAngles.y;
             if(firstPerson)
             {
-                PlaceCamera(f.Player+Vector3.up*1.72f,Quaternion.Euler(Playback?5:eyePitch,yaw,0));
+                PlaceCamera(f.Body+Vector3.up*1.72f,Quaternion.Euler(Playback?5:eyePitch,yaw,0));
                 return;
             }
             // Offset the locked camera so the player does not hide the telegraph or the boss.
             Quaternion q=Quaternion.Euler(f.Locked?25:pitch,f.Locked?yaw-32:yaw,0);
-            Vector3 pivot=f.Player+Vector3.up*1.32f;
+            Vector3 pivot=f.Body+Vector3.up*1.32f;
             float distance=6.95f;
             if(f.Locked)
             {
@@ -430,7 +447,7 @@ namespace RealmOfInk.Combat
             Show(melee.transform,debug && f.Swing,f.StrikePoint+up*.16f);
             melee.transform.localScale=Vector3.one*f.Reach;
             melee.sharedMaterial=art.ColorOf(f.Active?Teal:Gold);
-            Show(bubble,!drawnShield && f.Ward>0,f.Player+up);
+            Show(bubble,!drawnShield && f.Ward>0,f.Body+up);
             Show(blade,!drawnSword && f.Flight>0,f.Sword+up);
             if(f.Flight>0) blade.localRotation=Quaternion.LookRotation(f.SwordHeading);
             if(drawnSword)

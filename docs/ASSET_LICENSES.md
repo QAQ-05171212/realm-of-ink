@@ -2,6 +2,7 @@
 
 | 资源 | 来源与许可 | 用途 |
 |---|---|---|
+| Unity 网格导出 | [meshoptimizer 1.3.0](https://github.com/zeux/meshoptimizer)，MIT | 构建时按关节优化三角形与顶点访问顺序。 |
 | 东校园雨景贴图 | Poly Haven 的 [Stone Tiles 03](https://polyhaven.com/a/stone_tiles_03)、[Brick Wall 001](https://polyhaven.com/a/brick_wall_001)、[Bark Brown 02](https://polyhaven.com/a/bark_brown_02)，[CC0](https://polyhaven.com/license) | Monsoon 目录保留原始 1K JPG。三组使用颜色与 OpenGL 法线贴图，石板和砖墙另有遮蔽、粗糙度、金属度合并贴图。 |
 | 金乌与日轮 | 原创 [Blender 脚本](../tools/art/solar_bird.py)、[日轮和莲座](../site/art/sunbird.mjs) | 用 Blender 4.5.18 LTS 在后台运行脚本，保存可编辑模型并输出三角网格。网页和 Unity 共用导出数据。 |
 | 木棉、蕨类与纸灯 | 本项目 [grove.mjs](../site/art/grove.mjs) | 曲线扫掠枝干、折叠叶面、旋转曲面灯笼。 |
@@ -50,3 +51,21 @@
 ## 东校园与第十日
 
 学院楼、青铜神树、神鸟、未来天际线与守印人的头部曲面和关节几何由项目代码生成。东校园建筑参考 [2016 年会议手册第 22 个 PDF 页面](https://icdh2016.github.io/ICDH2016/pages/content/uploads/media/programme_book_1129.pdf#page=22)中的院楼外观。三层九枝参考[三星堆博物馆研究人员访谈](https://www.chinanews.com/gn/2024/07-23/10255975.shtml)。场景采用原创几何、程序化材质和游戏内实时渲染截图。AI 识印权重由项目内矢量笔迹训练脚本生成。
+
+## Windows 主线声音
+
+[Echo](../code/Assets/RealmOfInk/Combat/Resources/Echo) 目录的 15 个 WAV 和 OGG 文件来自五套 [CC0](https://creativecommons.org/publicdomain/zero/1.0/) 素材。仓库保留原文件字节，按游戏事件重命名。运行时使用 Unity 音频导入和播放，控制音量、声像、雨声循环和触发间隔。下表末列为 2026-12-16 访问 OpenGameArt 作品页时的收藏数。
+
+| 作品与作者 | 文件用途 | 构建输入文件名 | 收藏 |
+|---|---|---|---:|
+| [RPG Sound Pack · artisticdude](https://opengameart.org/content/rpg-sound-pack) | 兽鸣和开门 | `rpg-sound-pack.zip` | 417 |
+| [rain and thunders · kindland](https://opengameart.org/content/rain-and-thunders) | 雨声循环和雷声 | `Dark_Rainy_Night(ambience).ogg` | 149 |
+| [Different Steps · TinyWorlds](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud) | 石板和木板 | `5701.zip` | 106 |
+| [Swishes Sound Pack · artisticdude](https://opengameart.org/content/swishes-sound-pack) | 起笔、施放和气流 | `swishes-sound-pack.zip` | 84 |
+| [Sci-Fi Sounds · Kenney](https://opengameart.org/content/sci-fi-sounds) | 碎裂、低频冲击和护盾 | `sci-fi-sounds.zip` | 28 |
+
+按表中名称放入同一目录，运行 `python tools/art/soundscape.py <素材目录> --check`。脚本校验五份下载文件的 SHA-256，逐字节比较导入素材和原件。移除 `--check` 可重新提取。[文件映射](../tools/art/soundscape.py)。
+
+## 学院标识
+
+东校园楼顶使用[中山大学计算机学院官网](https://cse.sysu.edu.cn/)的[院徽与中英文题字](https://cse.sysu.edu.cn/sites/default/files/computerscience.png)，用于课程场景中的建筑识别。标识权利归原权利人，独立于上述音频许可。

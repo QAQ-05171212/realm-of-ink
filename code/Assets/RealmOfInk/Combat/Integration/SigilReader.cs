@@ -15,39 +15,103 @@ namespace RealmOfInk.Combat.Integration
         readonly List<Vector2> stroke=new();
         public float Confidence { get; private set; }
         public int Wave { get; private set; }
-        public string Feedback { get; private set; }="AI 识印   /   左键一笔画 Z、V、圆";
+        public string Feedback { get; private set; }="对准金乌或光塔，按住右键画出冲击波";
+        public bool Multi { get; private set; }
+        public bool Drawing=>stroke.Count>0;
+        public bool Cast { get; private set; }
+        public bool Closed { get; private set; }
+        public int Lines=>Paths.Count;
+        public readonly List<Vector2[]> Paths=new();
+        readonly List<Vector2[]> draft=new();
+
+        public void Reset()
+        {
+            draft.Clear();stroke.Clear();Multi=false;Cast=false;Wave=0;
+        }
 
         public void ReadInput(int current)
         {
+            Cast=false;
             if(current!=Wave) Wave=0;
+            if(Input.GetKeyDown(KeyCode.Tab))
+            {
+                Multi=!Multi;
+                draft.Clear();stroke.Clear();
+                Feedback=Multi?"右键画多笔    退格撤销    左键施放    Tab 退出":"自由单笔    /    松开右键施放";
+            }
+            if(Multi && Input.GetKeyDown(KeyCode.Backspace) && draft.Count>0) draft.RemoveAt(draft.Count-1);
             Vector2 pixel=Input.mousePosition;
             pixel.y=Screen.height-pixel.y;
-            if(Input.GetMouseButtonDown(0)) stroke.Clear();
+            if(Input.GetMouseButtonDown(1)) stroke.Clear();
             if(Cursor.lockState==CursorLockMode.Locked && stroke.Count>0)
-                pixel=stroke[stroke.Count-1]+10*new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"));
-            if((Input.GetMouseButton(0)||Input.GetMouseButtonUp(0)) && stroke.Count<2048)
-                stroke.Add(pixel);
-            if(!Input.GetMouseButtonUp(0)) return;
-            int decision=Classify(stroke);
-            stroke.Clear();
-            Wave=decision==current?decision:0;
-            if(decision==0) Feedback="AI 识印   /   请放大笔迹，重新画一笔";
-            else Feedback="AI 识印   /   "+new[]{"","引雷","展翼","补日"}[decision]+
-                $"   {Confidence:P1}   "+(Wave==0?"请按次序":"共鸣");
+                pixel=stroke[^1]+10*new Vector2(Input.GetAxisRaw("Mouse X"),-Input.GetAxisRaw("Mouse Y"));
+            if((Input.GetMouseButton(1)||Input.GetMouseButtonUp(1)) && stroke.Count<2048 &&
+               (stroke.Count==0 || (pixel-stroke[^1]).sqrMagnitude>3)) stroke.Add(pixel);
+            if(Input.GetMouseButtonUp(1))
+            {
+                if(stroke.Count>=2 && draft.Count<12)
+                {
+                    var reduced=new List<Vector2>();
+                    LineUtility.Simplify(stroke,1.6f,reduced);
+                    if(reduced.Count>=2) draft.Add(reduced.ToArray());
+                }
+                stroke.Clear();
+                if(Multi) Feedback=$"已画 {draft.Count}/12 笔    退格撤销    左键施放    Tab 退出";
+                else Release(current);
+            }
+            if(Multi && Input.GetMouseButtonDown(0)) Release(current);
+        }
+
+        public bool Submit(int current,params Vector2[][] paths)
+        {
+            draft.Clear();
+            foreach(var path in paths) if(path!=null && path.Length>=2 && draft.Count<12) draft.Add(path);
+            return Release(current);
+        }
+
+        bool Release(int current)
+        {
+            Cast=Closed=false;
+            float length=0;
+            foreach(var path in draft)
+            {
+                float arc=0;
+                for(int i=1;i<path.Length;++i) arc+=Vector2.Distance(path[i-1],path[i]);
+                length+=arc;
+                if(arc>55 && Vector2.Distance(path[0],path[^1])<.13f*arc) Closed=true;
+            }
+            if(length<17 || !float.IsFinite(length))
+            {
+                draft.Clear();Feedback="笔迹太短，请再画长一些";return false;
+            }
+            int decision=draft.Count==1?Classify(draft[0]):0;
+            Paths.Clear();Paths.AddRange(draft);draft.Clear();
+            Cast=true;
+            Wave=current;
+            Feedback=decision>0?$"AI 识印    {new[]{"","引雷","展翼","补日"}[decision]}    {Confidence:P0}":
+                $"自由造物    {Lines} 笔    "+(Closed?"回环护体":"轮廓冲击");
+            if(Multi) Feedback+="    左键施放    Tab 退出";
+            return true;
         }
 
         public void Paint()
         {
             var matrix=GUI.matrix;
             var color=GUI.color;
-            GUI.color=new Color(.26f,1,.96f);
-            for(int i=1;i<stroke.Count;i++)
+            void Trace(IReadOnlyList<Vector2> path)
             {
-                var d=stroke[i]-stroke[i-1];
-                GUI.matrix=matrix;
-                GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,stroke[i-1]);
-                GUI.DrawTexture(new Rect(stroke[i-1].x,stroke[i-1].y-2,d.magnitude,4),Texture2D.whiteTexture);
+                for(int i=1;i<path.Count;i++)
+                {
+                    var d=path[i]-path[i-1];
+                    GUI.matrix=matrix;
+                    GUIUtility.RotateAroundPivot(Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg,path[i-1]);
+                    GUI.DrawTexture(new Rect(path[i-1].x,path[i-1].y-2,d.magnitude,4),Texture2D.whiteTexture);
+                }
             }
+            GUI.color=new Color(1,.75f,.26f);
+            foreach(var path in draft) Trace(path);
+            GUI.color=new Color(.26f,1,.96f);
+            Trace(stroke);
             GUI.color=color;
             GUI.matrix=matrix;
         }

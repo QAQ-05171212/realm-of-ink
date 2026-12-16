@@ -167,7 +167,7 @@ namespace RealmOfInk.Combat
             }
             if (Finished) return;
             Act(input);
-            if (Active && !connected && Touch(StrikePoint, Reach, Boss, BossRadius))
+            if (Altitude<2.4f && Active && !connected && Touch(StrikePoint, Reach, Boss, BossRadius))
             {
                 connected = true;
                 Hit(Heavy ? 38 + charge * 28 : 17, attackElement, Heavy ? 2 : 1);
@@ -244,6 +244,20 @@ namespace RealmOfInk.Combat
             }
         }
 
+        public float Altitude { get; private set; }
+        public Vector3 Body=>Player+Vector3.up*Altitude;
+        public void Lift(float meters)
+        {
+            if(!Finished) Altitude=Mathf.Clamp(Altitude+meters,0,7.5f);
+        }
+
+        public void InkImpact(bool loop)
+        {
+            if(Finished || State==Beast.Transform) return;
+            if(loop) { Ward=Mathf.Max(Ward,1.25f); wardPower=Mathf.Max(1,wardPower); }
+            Hit(36,Second?Element.Fire:Element.Wood,2);
+        }
+
         void Hit(float amount, Element element, int force)
         {
             if (State == Beast.Transform || Finished) return;
@@ -298,7 +312,7 @@ namespace RealmOfInk.Combat
                     if (Clock >= Warning) Enter(Beast.Strike);
                     break;
                 case Beast.Strike:
-                    if (!struck && Touch(Player, PlayerRadius, Target, Radius))
+                    if (!struck && (Second || Altitude<1.2f) && Touch(Player, PlayerRadius, Target, Radius))
                     {
                         struck = true;
                         if (!Invincible && Ward > 0)

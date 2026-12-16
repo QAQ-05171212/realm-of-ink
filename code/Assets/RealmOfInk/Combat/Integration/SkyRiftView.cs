@@ -11,13 +11,16 @@ namespace RealmOfInk.Combat.Integration
         readonly LineRenderer lightning;
         readonly Studio art;
         readonly Transform root,tree,sun,crow,dial;
+        public readonly StormView Storm;
+        public Vector3 LocalDirection(Camera camera)=>root.InverseTransformDirection(camera.transform.forward);
+        public Vector3 Eye(Camera camera)=>root.InverseTransformPoint(camera.transform.position);
         readonly StarShower shower;
         public readonly RainMirror Mirror;
         int progress;
         readonly Transform[] birds=new Transform[9];
         readonly MaterialPropertyBlock light=new();
 
-        public SkyRiftView(Studio studio, Transform player, Font font)
+        public SkyRiftView(Studio studio, Transform player, Echoes audio)
         {
             art=studio;
             root=Joint(player,"Falling stars");
@@ -38,26 +41,22 @@ namespace RealmOfInk.Combat.Integration
             var school=art.Model(root,"Computer Science",11,new Vector3(0,0,18.8f));
             Surface(school,1);
             school.localScale=Vector3.one*.59f;
-            if(font)
-            {
-                var sign=Joint(school,"School sign",0,17.96f,-4.65f).gameObject.AddComponent<TextMesh>();
-                sign.font=font;
-                sign.GetComponent<MeshRenderer>().sharedMaterial=font.material;
-                sign.anchor=TextAnchor.MiddleCenter;
-                sign.fontSize=80;
-                sign.characterSize=.2f;
-                sign.color=new Color(1,.92f,.7f);
-                sign.text="中山大学  计算机学院";
-            }
+            var sign=art.Part(school,"FFFFFF",0,17.98f,-4.72f,12.6f,2.14f,.018f);
+            sign.name="School mark";
+            var badge=new MaterialPropertyBlock();
+            badge.SetFloat("_NightSurface",7);
+            badge.SetTexture("_Albedo",Resources.Load<Texture2D>("SchoolMark"));
+            sign.GetComponent<MeshRenderer>().SetPropertyBlock(badge);
             var city=art.Model(root,"Guangzhou 2124",12,Vector3.zero);
             // Keep all towers inside the storm dome, even at the outer edge of the plaza.
-            city.localScale=Vector3.one*.625f;
+            city.localScale=Vector3.one*.90f;
+            city.localPosition=new Vector3(-16,0,0);
             Surface(city,2);
-            var floor=art.Part(root,"111631",0,-.11f,0,60,.21f,60);
+            var floor=art.Part(root,"111631",-1,-.11f,0,45,.21f,60);
             floor.name="Rain tiles";
             Surface(floor,3);
             Mirror=new RainMirror(floor);
-            Surface(art.Part(root,"070A24",0,8,0,99,90,99,48),4);
+            Surface(art.Part(root,"070A24",-20,8,0,170,110,170,48),4);
             for(int s=-1;s<=1;s+=2)
             {
                 art.Part(root,s>0?"FF216C":Teal,s*3.68f,.008f,3,.028f,.012f,24);
@@ -84,6 +83,7 @@ namespace RealmOfInk.Combat.Integration
             tree=art.Model(root,"Three tiers",13,Vector3.forward*9.92f);
             tree.localScale=new Vector3(1,.762f,1);
             shower=new StarShower(art,root);
+            Storm=new StormView(art,root,shower,audio);
             for(int i=0;i<9;i++)
             {
                 int level=i/3;
@@ -100,14 +100,20 @@ namespace RealmOfInk.Combat.Integration
                 art.Part(star,Pale,0,.65f,0,.42f,1.6f,.42f,5,.02f);
                 art.Circle(star,Gold,.55f,.036f).transform.localRotation=Quaternion.Euler(35,0,25);
             }
-            lightning=art.Circle(root,Teal,1,.028f,13);
+            lightning=art.Circle(root,Teal,1,.012f,13);
             lightning.loop=false;
         }
-        public void Render(SkyRift rift,float time,Vector3 travel,Camera camera)
+        public void Travel(float dt,SkyRift rift,StormPack pack)=>Storm.Travel(dt,rift,pack,crow,stars);
+
+        public void Render(SkyRift rift,float time,Vector3 travel,Camera camera,StormPack pack,float transit,Vector3 plaza,bool active)
         {
             if(!root.gameObject.activeSelf) return;
-            root.rotation=Quaternion.identity;
-            root.position=root.parent.position-travel;
+            root.SetPositionAndRotation(plaza,Quaternion.Euler(0,90,0));
+            Shader.SetGlobalVector("_CampusBase",new Vector4(plaza.x,plaza.y,plaza.z,1));
+            Storm.Tick(pack,travel,transit,Time.deltaTime,camera);
+            tree.gameObject.SetActive(pack==null);
+            crow.gameObject.SetActive(pack==null);
+            dial.gameObject.SetActive(pack==null);
             float rise=rift.Clear?4*(1-rift.Flash/1.15f):0;
             crow.localPosition=new Vector3(0,2.96f+rise+.08f*Mathf.Sin(2.3f*time),6.43f);
             Shader.SetGlobalVector("_KangyuanSolarOrigin",crow.position);
@@ -137,23 +143,20 @@ namespace RealmOfInk.Combat.Integration
                 star.localRotation=Quaternion.Euler(15,time*70,-x*9);
                 shells[i].sharedMaterial=art.ColorOf(rift.Wave==3 ? Teal : rift.Wave==2 && i%3==0 ? Gold : Red);
             }
-            lightning.enabled=rift.Flash>0 && !rift.Clear;
+            lightning.enabled=rift.Flash>0 && !rift.Clear && !Storm.DrawnHit;
             if(lightning.enabled)
             {
                 for(int i=0;i<13;i++)
                 {
-                    Vector3 p=Vector3.Lerp(travel+new Vector3(.36f,1.5f,0),stars[rift.Last].localPosition,i/12f);
+                    Vector3 p=Vector3.Lerp(travel+new Vector3(.36f,1.5f,.68f),stars[rift.Last].localPosition,i/12f);
                     if(i>0 && i<12) p+=new Vector3(Mathf.Sin(i*11+time*40),Mathf.Cos(i*7+time*46),0)*.21f;
                     lightning.SetPosition(i,p);
                 }
             }
-            burst.Show(Vector3.forward*4,rift.Clear ? rift.Flash : 0);
-            if(rift.Clear && rift.Flash<=0)
-            {
-                Mirror.Dispose();
-                root.gameObject.SetActive(false);
-            }
-            else Mirror.Draw(camera,shower.Step(Time.deltaTime));
+            var summoningPoint=new Vector3(0,1.5f,8.6f);
+            burst.Show(summoningPoint,rift.Clear && Vector3.Distance(Eye(camera),summoningPoint)>4 ? rift.Flash : 0);
+            if(active || travel.x>-26) Mirror.Draw(camera,shower.Step(Time.deltaTime));
+            else Mirror.Dispose();
         }
     }
 }

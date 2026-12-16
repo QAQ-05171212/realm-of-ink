@@ -79,7 +79,7 @@ namespace RealmOfInk.Combat
                 (f.Second?"火系克制":f.Exposed>0?"石甲已破":"木系破甲"),17,Amber,true);
             Panel(1012,24,242,94,Night);
             Label(1030,33,210,(Playback?"自动演示":firstPerson?"第一人称":f.Locked?"目标已锁定":"自由视角")+"    /    "+Elements[(int)f.Affinity]+"系",20,Aqua);
-            Label(1030,71,210,"1 金   2 木   3 水   4 火   5 土",16,Paper);
+            Label(1030,71,210,ExternalSettlement?"五行自动切换":"1 金   2 木   3 水   4 火   5 土",16,Paper);
             if(debug)
             {
                 Panel(26,167,242,98,Night);
@@ -88,12 +88,12 @@ namespace RealmOfInk.Combat
                 Label(44,229,215,f.Active?"攻击生效  ·  青圈":f.Invincible?"闪避无敌":"攻击准备或收招  ·  金圈",16,Aqua);
             }
             if(f.State==Beast.Warn && f.Warning-f.Clock<=.34f && f.SurgeCooldown<=0)
-                Label(446,137,388,"此刻按 K 逆鳞反击 · 龙气充满",21,Aqua,true);
+                Label(446,137,388,ExternalSettlement?"按住左键反击":"此刻按 K 逆鳞反击 · 龙气充满",21,Aqua,true);
             else if(f.State==Beast.Warn || f.Rooted>0 || f.State==Beast.Transform)
             {
                 Panel(446,133,388,43,Night);
                 Label(446,137,388,f.State==Beast.Transform?"石甲碎裂   ·   生灵苏醒":
-                    f.Rooted>0?"藤蔓缠绕   ·   空格挣脱":(f.Second?"藤蔓缠绕":"地面震荡")+
+                    f.Rooted>0?"藤蔓缠绕":(f.Second?"藤蔓缠绕":"地面震荡")+
                     $"    {Mathf.Max(0,f.Warning-f.Clock):F1} s",21,Amber,true);
             }
             if(damageTime>0)
@@ -102,6 +102,15 @@ namespace RealmOfInk.Combat
                 Label(708,225,155,damage,20,Paper,true);
             }
             Panel(0,h-74,1280,74,Night);
+            if(ExternalSettlement)
+            {
+                if(!f.Finished)
+                {
+                    Label(0,h-72,1280,"右键画冲击波    左键近战连击    闭环护体",19,Paper,true);
+                    Label(0,h-40,1280,"WASD 移动    空格上升    C 下降",17,Amber,true);
+                }
+                return;
+            }
             Label(0,h-72,1280,firstPerson?"移动鼠标转头   Alt 光标   N 起伏   左键 轻击   F 蓄力   空格 闪避   I 视角   E 绘画   Z 飞剑   X 结界":"WASD 移动     左键 轻击     按住 F 蓄力     空格 闪避     Q 锁定    I 视角    解锁后右拖     E 绘画     Z 飞剑     X 结界",18,Paper,true);
             string surge=f.SurgeCooldown>0?$"{f.SurgeCooldown:F1}s":"就绪";
             string skill=f.Descent>0?"应龙降世":f.Spirit>=100?"L 应龙降世":$"龙气 {f.Spirit:F0}/100";

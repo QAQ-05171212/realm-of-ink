@@ -22,7 +22,7 @@ if (-not $proc.WaitForExit(150000)) {
 }
 if ($proc.ExitCode -ne 0) { throw "Player exited $($proc.ExitCode). See $log" }
 $lines = Get-Content -LiteralPath $log -Encoding UTF8
-foreach ($pattern in 'Journey awakening complete','Journey exit bridgePeak=','Journey settlement id=kapok-court') {
+foreach ($pattern in 'Journey awakening complete','Journey storm pack 5','Journey uplink towers=','Journey exit bridgePeak=','Journey settlement id=kapok-court') {
     if (@($lines | Select-String -SimpleMatch $pattern).Count -ne 2) { throw "Expected two events for $pattern. See $log" }
 }
 if (-not ($lines | Select-String -SimpleMatch 'Journey smoke PASS: defeat, retry, victory, restart, victory')) { throw "Missing final result. See $log" }
@@ -54,10 +54,10 @@ if ($Frames) {
             $count++
         }
     }
-    foreach ($stage in '01-Thunder','02-Dragon','03-Bridge','04-Ink','05-Guardian','06-PhaseTwo','07-Cleared') {
+    foreach ($stage in '01-Thunder','02-Dragon','03-Bridge','04-Ink','05-Guardian','06-PhaseTwo','07-Cleared','08-Pack','09-Uplink') {
         if (-not ($seen[$stage] -and $seen[$stage+'Eye'])) { throw "Missing paired frames for $stage" }
     }
     Write-Output "Captured $count frames in $framesDir"
 }
-$lines | Select-String 'Journey awakening complete|Journey exit|Journey settlement|Journey smoke PASS'
+$lines | Select-String 'Journey awakening complete|Journey uplink|Journey exit|Journey settlement|Journey smoke PASS'
 Write-Output "Windows journey smoke test passed. See $log"

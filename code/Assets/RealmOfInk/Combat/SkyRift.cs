@@ -19,6 +19,16 @@ namespace RealmOfInk.Combat
         public string Hint => Clear ? "应龙归位" : Wave == 3 ? "L  应龙降世，震碎六道天隙" :
             Gold ? "K  逐电，反弹金色陨星" : "按住 J  以雷光截击赤星";
 
+        public void ClearDrawnWave()
+        {
+            if(Clear) return;
+            Started=true;
+            Wave++;
+            Age=0;
+            Broken=0;
+            Flash=Clear?1.15f:.24f;
+        }
+
         public bool Advance(float dt, bool thunder, bool surge, bool dragon)
         {
             if (dt <= 0 || float.IsNaN(dt) || float.IsInfinity(dt)) return false;

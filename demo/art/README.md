@@ -2,6 +2,10 @@
 
 ## Unity Windows
 
+[两笔闪电](unity-freehand.png) · [横线击中光塔](unity-impact.png) · [五兽同场](unity-pack.png) · [前往康乐园](unity-street.png)
+
+前两张来自 Windows 程序的碰撞回归。镜头先对准金乌，再转向侧塔。高笔迹先接触陨星，低平横线穿过陨星下方，击中光塔。后两张记录飞行和沿灯列抵达河岸的主线演示。
+
 [雨庭反射开启](unity-rain.png) · [反射关闭](unity-dry.png) · [空间实验室](unity-space.png) · [光影实验室](unity-shadow.png)
 
 上述四张 1440 × 900 画面来自解压后的 Windows x64 程序。反射开关前后使用同一机位，金乌、雨滴和树冠附近的灯光处于实时动画中。观察下方石板的窗光和神树倒影。两张实验室画面来自同一个程序的不同场景。

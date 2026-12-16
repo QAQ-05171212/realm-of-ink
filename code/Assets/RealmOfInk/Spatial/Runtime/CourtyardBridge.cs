@@ -52,9 +52,11 @@ namespace RealmOfInk.Spatial
             pads = gameObject.AddComponent<CourtyardRiver>().Create(StartPad, EndPad);
         }
 
-        public void Begin()
+        int button;
+        public void Begin(bool rightButton=false)
         {
             if (Drawing) return;
+            button=rightButton?1:0;
             Drawing = true;
             pads.SetActive(true);
             rig.enabled = false;
@@ -63,12 +65,12 @@ namespace RealmOfInk.Spatial
             savedRotation = camera.rotation;
             camera.SetPositionAndRotation(new Vector3(0, 7.5f, -3.825f) * scale, Quaternion.Euler(90, 0, 0));
             if (bridge.Root) bridge.Root.SetActive(false);
-            Hint = "按住左键连接两岸金环，松手成桥  ·  Esc 取消";
+            Hint = rightButton?"按住右键连接两岸金环，松手成桥    左键取消":"按住左键连接两岸金环，松手成桥  ·  Esc 取消";
         }
 
         public void ReadStroke(Rect hud)
         {
-            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.B))
+            if (Input.GetKeyDown(KeyCode.Escape) || (button==1?Input.GetMouseButtonDown(0):Input.GetKeyDown(KeyCode.B)))
             {
                 Cancel();
                 return;
@@ -76,11 +78,11 @@ namespace RealmOfInk.Spatial
             Vector2 pixel = Input.mousePosition;
             bool inside = picker.ViewCamera.pixelRect.Contains(pixel)
                 && !hud.Contains(new Vector2(pixel.x, Screen.height - pixel.y));
-            if (Input.GetMouseButtonDown(0) && inside) dragging = true;
+            if (Input.GetMouseButtonDown(button) && inside) dragging = true;
             if (!dragging) return;
             if (inside) Sample(pixel);
             else invalid = true;
-            if (Input.GetMouseButtonUp(0)) Finish();
+            if (Input.GetMouseButtonUp(button)) Finish();
         }
 
         public void Sample(Vector2 pixel)
@@ -159,7 +161,7 @@ namespace RealmOfInk.Spatial
             {
                 Cancel();
                 HintUntil = Time.time + 2.5f;
-                Hint = Built ? "笔迹无效，已保留原桥  ·  B 重试" : "请从一个金环画到另一个  ·  B 重试";
+                Hint = Built ? "笔迹无效，已保留原桥，请重试" : "请从一个金环画到另一个，请重试";
                 return false;
             }
             // Flatten the short crossing without changing the GeometryLab prototype.

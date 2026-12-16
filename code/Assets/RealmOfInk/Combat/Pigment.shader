@@ -8,6 +8,7 @@ Shader "RealmOfInk/Combat/Pigment"
         _Relief ("Normal",2D)="gray"{}
         _Occlusion ("AO, roughness, metal",2D)="white"{}
         _RainImage ("Reflected courtyard",2D)="black"{}
+        _Flare ("Flare",Float)=0
         _Reflect ("Reflection",Float)=0
         _Impact ("Star hit",Vector)=(0,0,2,0) }
     SubShader
@@ -27,6 +28,7 @@ Shader "RealmOfInk/Combat/Pigment"
             float _Resonance;
             float _NightSurface;
             float _Reflect;
+            float _Flare;
             float4 _Impact;
             CBUFFER_END
             TEXTURE2D(_Albedo); SAMPLER(sampler_Albedo);
@@ -35,11 +37,14 @@ Shader "RealmOfInk/Combat/Pigment"
             TEXTURE2D(_RainImage); SAMPLER(sampler_RainImage);
             float _KangyuanPencil;
             float3 _KangyuanSolarOrigin;
-            struct Varying { float4 pos:SV_POSITION; float3 normal:TEXCOORD0; float depth:TEXCOORD1; float4 pigment:COLOR; float3 world:TEXCOORD2; float4 screen:TEXCOORD3; };
+            float4 _StormFlash;
+            float4 _CampusBase;
+            struct Varying { float4 pos:SV_POSITION; float3 normal:TEXCOORD0; float depth:TEXCOORD1; float4 pigment:COLOR; float3 world:TEXCOORD2; float4 screen:TEXCOORD3; float2 badge:TEXCOORD4; };
             Varying vert(float3 pos:POSITION, float3 normal:NORMAL,float4 pigment:COLOR)
             {
                 Varying o;
-                if(_NightSurface>5.5)
+                o.badge=pos.xy+.5;
+                if(_NightSurface>5.5 && _NightSurface<6.5)
                 {
                     float wing=smoothstep(.28,2.7,abs(pos.x))*smoothstep(-1.1,.12,pos.y);
                     float stroke=wing*.32*sin(_Time.y*3.1);
@@ -80,12 +85,18 @@ Shader "RealmOfInk/Combat/Pigment"
                     tone+=_Resonance*float3(.02,.84,1);
                     tone+=base*i.pigment.a*(1.32+.42*sin(i.world.y*6.-_Time.y*4.));
                 }
-                if(i.world.y>120.)
+                if(_CampusBase.w>.5)
                 {
                     float3 ray=normalize(i.world-GetCameraPositionWS());
-                    float2 uv=i.world.xz;
+                    float2 uv=float2(_CampusBase.z-i.world.z,i.world.x-_CampusBase.x);
                     float3 neon=uv.x<0?float3(.01,.72,1.):float3(1.,.02,.22);
-                    if(_NightSurface>5.5)
+                    if(_NightSurface>6.5)
+                    {
+                        float4 mark=SAMPLE_TEXTURE2D(_Albedo,sampler_Albedo,i.badge);
+                        clip(mark.a-.28);
+                        return half4(1.6,1.52,1.27,1);
+                    }
+                    else if(_NightSurface>5.5)
                     {
                         float3 l=normalize(float3(.6,.68,-.42)-ray);
                         float spec=pow(saturate(abs(dot(normalize(i.normal),l))),24.);
@@ -101,7 +112,7 @@ Shader "RealmOfInk/Combat/Pigment"
                             tone=bark*float3(.27,.21,.28)*(.8+.48*slope.x);
                         else
                         {
-                            float canopy=.18+.16*saturate(n)+.3*smoothstep(163.,168.,i.world.y);
+                            float canopy=.18+.16*saturate(n)+.3*smoothstep(3.,8.,i.world.y);
                             tone*=float3(.52,.69,.87)*canopy;
                             if(i.pigment.r>i.pigment.g*2.) tone.r*=2.8;
                         }
@@ -124,7 +135,7 @@ Shader "RealmOfInk/Combat/Pigment"
                         float2 delta=frac(cell)-.5;
                         float ripple=sin((length(delta)-phase*.43)*55.)*(1.-phase)
                                      *saturate(1.-abs(length(delta)-phase*.43)*9.);
-                        float2 center=uv-_Impact.xy;
+                        float2 center=i.world.xz-_Impact.xy;
                         float ring=exp(-12.*abs(length(center)-_Impact.z*4.))*saturate(1.-_Impact.z)*_Impact.w;
                         float2 distortion=slope*float2(.023,.049)+delta*ripple*.033+center*ring*.012;
                         float2 screen=i.screen.xy/i.screen.w;
@@ -143,7 +154,7 @@ Shader "RealmOfInk/Combat/Pigment"
                         float lights=step(.77,rainHash(floor(wall)))*window.x*window.y;
                         tone*=.15+.32*i.pigment.a;
                         tone+=lerp(float3(.06,.32,.47),float3(.74,.3,.16),rainHash(floor(wall*.25)))*lights*.42;
-                        tone+=float3(.038,.012,.08)*saturate(1.-(i.world.y-160.)*.04);
+                        tone+=float3(.038,.012,.08)*saturate(1.-i.world.y*.04);
                     }
                     else if(_NightSurface>.5)
                     {
@@ -158,7 +169,7 @@ Shader "RealmOfInk/Combat/Pigment"
                     }
                     else if(_VertexPigment>.5)
                     {
-                        if(i.depth>2. && abs(uv.x)>4. && i.world.y<161.4) tone*=.22;
+                        if(i.depth>2. && abs(uv.x)>4. && i.world.y<1.4) tone*=.22;
                         if(i.depth>2. && abs(uv.x)<4. && uv.y>8.) tone*=.52;
                         float3 nrm=normalize(i.normal);
                         float spec=pow(saturate(dot(nrm,normalize(float3(.43,.83,-.33)-ray))),28.);
@@ -176,6 +187,11 @@ Shader "RealmOfInk/Combat/Pigment"
                     float haze=exp(-.34*dot(d,d));
                     tone+=float3(.33,.104,.018)*haze*smoothstep(5.,9.,i.depth);
                     tone+=float3(.021,.04,.082)*smoothstep(3.,20.,i.depth);
+                    float3 toArc=_StormFlash.xyz-GetCameraPositionWS();
+                    float3 gap=toArc-ray*clamp(dot(ray,toArc),0.,i.depth);
+                    float3 diff=_StormFlash.xyz-i.world;
+                    tone+=_StormFlash.w*(float3(.22,.49,.91)*exp(-dot(diff,diff)*.052)
+                          +float3(1.,.57,.18)*exp(-dot(gap,gap)*1.55));
                     if(i.depth>2.)
                     {
                         float2 sky=float2(atan2(ray.x,ray.z),ray.y)*float2(54.,4.);
@@ -183,6 +199,7 @@ Shader "RealmOfInk/Combat/Pigment"
                         tone+=float3(.25,.69,.84)*drops*.55;
                     }
                 }
+                tone+=_Flare*_Color.rgb;
                 // Real-time contour, tonal mapping and crossed hatch layers.
                 if (_KangyuanPencil > .5)
                 {
@@ -195,7 +212,7 @@ Shader "RealmOfInk/Combat/Pigment"
                     float3 paper = float3(.96,.91,.78);
                     tone = lerp(tone,paper,.17+.12*shade)*(1-.32*graphite)*(1-.58*contour);
                 }
-                return half4(lerp(tone,float3(.95,.747,.52), smoothstep(17,57,i.depth)*(1.-_VertexPigment)*step(i.world.y,120.)),1);
+                return half4(lerp(tone,float3(.95,.747,.52), smoothstep(17,57,i.depth)*(1.-_VertexPigment)*(1.-_CampusBase.w)),1);
             }
             ENDHLSL
         }

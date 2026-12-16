@@ -1,3 +1,4 @@
+import {MeshoptEncoder} from 'meshoptimizer';
 import {solarBird,armillary,lotusBase} from './sunbird.mjs';
 import {silkCotton,verge,lanterns} from './grove.mjs';
 import {buildHands} from './hands.mjs';
@@ -5,20 +6,22 @@ import * as T from 'three';
 import {writeFile} from 'node:fs/promises';
 import {mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {school,skyline,bronze} from './east-campus.mjs';
-import {buildScholar,buildGuardian} from './creatures.mjs';
+import {buildScholar,buildGuardian,buildYinglong,buildWenyao} from './creatures.mjs';
 
 // Bake each joint in its own local space. The runtime supplies its own motion.
 // Per-vertex RGB stores sRGB pigments. Alpha marks emissive inlays.
 export async function packUnity(filename,m){
+  await MeshoptEncoder.ready;
   const hero=buildScholar(m).root,body=hero.getObjectByName('Spine'),tree=bronze(m);
   const named=(parent,name)=>parent.children.filter(x=>x.name===name);
   const beast=buildGuardian(m).root,spine=beast.getObjectByName('Spine');
+  const dragon=buildYinglong(m);
   const joints=[body,body.getObjectByName('Head'),...named(hero,'Hip'),...named(body,'Shoulder'),
     body.getObjectByName('Wrist'),body.getObjectByName('Mantle'),body.getObjectByName('Golden Meridian'),
     ...named(body,'Celadon wing'),school(m,false),skyline(m),tree.trunk,...tree.birds,tree.sun,
-    spine,spine.getObjectByName('Skull'),spine.getObjectByName('Kapok'),...named(spine,'Paw'),...buildHands(m),silkCotton(m),verge(),lanterns(m),solarBird(m),armillary(m),lotusBase(m)];
+    spine,spine.getObjectByName('Skull'),spine.getObjectByName('Kapok'),...named(spine,'Paw'),...buildHands(m),silkCotton(m),verge(),lanterns(m),solarBird(m),armillary(m),lotusBase(m),...dragon.children,buildWenyao(m)];
   hero.updateMatrixWorld(true);tree.root.updateMatrixWorld(true);
-  const chunks=[Buffer.from('KYG3')];
+  const chunks=[Buffer.from('KYG4')];
   const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);chunks.push(b);};
   u32(joints.length);
   for(const joint of joints){
@@ -57,7 +60,15 @@ export async function packUnity(filename,m){
       }
       for(const i of g.index.array){data.writeUInt16LE(base+i,idx);idx+=2;}
     }
-    chunks.push(data);
+    // Reorder the complete joint, including its interleaved normals and pigments.
+    const indices=new Uint32Array(count);
+    for(let i=0;i<count;i++) indices[i]=data.readUInt16LE(vertices*28+2*i);
+    const [map,used]=MeshoptEncoder.reorderMesh(indices,true,false);
+    if(used!==vertices) throw Error(joint.name+' contains unused vertices');
+    const packed=Buffer.alloc(data.length);
+    for(let i=0;i<vertices;i++) data.copy(packed,map[i]*28,i*28,i*28+28);
+    for(let i=0;i<count;i++) packed.writeUInt16LE(indices[i],vertices*28+2*i);
+    chunks.push(packed);
   }
   await writeFile(filename,Buffer.concat(chunks));
 }

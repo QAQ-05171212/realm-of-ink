@@ -30,11 +30,11 @@ namespace RealmOfInk.Combat
             var data=Resources.Load<TextAsset>("Kangyuan");
             if(!data) throw new InvalidDataException("Kangyuan model pack missing");
             using var input=new BinaryReader(new MemoryStream(data.bytes));
-            if(input.ReadUInt32()!=0x3347594b || input.ReadInt32()!=40)
+            if(input.ReadUInt32()!=0x3447594b || input.ReadInt32()!=46)
                 throw new InvalidDataException("Unexpected Kangyuan model version");
             vertexPaint=new Material(shader);
             vertexPaint.SetFloat("_VertexPigment",1);
-            parts=new Mesh[40];
+            parts=new Mesh[46];
             for(int k=0;k<parts.Length;k++)
             {
                 int n=input.ReadInt32(),count=input.ReadInt32();

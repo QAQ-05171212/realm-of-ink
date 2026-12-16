@@ -9,7 +9,7 @@ namespace RealmOfInk.Combat
         public bool guardian;
         public bool IsAvailable { get; private set; }
         public Vector3 WorldPosition => transform.position + Vector3.up * (guardian ? 1.5f : 1);
-        Transform trunk, arm, wrist, mask, flower, flash;
+        Transform trunk, arm, wrist, mask, flower, flash, shadow;
         readonly Transform[] legs = new Transform[4];
         float pulse;
         DragonMantle mantle;
@@ -17,7 +17,7 @@ namespace RealmOfInk.Combat
         {
             if(guardian) trunk=art.Model(transform,"Spine",24,Vector3.up*1.35f);
             float r=guardian?2.54f:1.05f;
-            art.Part(transform,"1D303F",0,.036f,0,r,.012f,r,32);
+            shadow=art.Part(transform,"1D303F",0,.036f,0,r,.012f,r,32);
             flash=art.Circle(transform,Pale,r*.5f,.12f).transform;
             flash.localPosition=Vector3.up*.09f;
             if(guardian) Lion(art); else Student(art);
@@ -77,7 +77,8 @@ namespace RealmOfInk.Combat
         public void Animate(Encounter e,float dt)
         {
             IsAvailable=!e.Finished;
-            transform.localPosition=guardian?e.Boss:e.Player;
+            transform.localPosition=guardian?e.Boss:e.Body;
+            if(!guardian) shadow.gameObject.SetActive(e.Altitude<.1f);
             Vector3 dir=guardian?(e.Player-e.Boss).normalized:e.Facing;
             float blend=1-Mathf.Exp(-22*dt);
             transform.localRotation=Rotation.ShortArc(transform.localRotation,Quaternion.LookRotation(dir),blend);
