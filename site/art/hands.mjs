@@ -58,6 +58,16 @@ export function buildHands(m){
       k.path('ion',[[-.025,.394,.02],[-.03,.42,.02],[-.022,.449,.02]],t=>.014*(1-t)+.0005,14,12);
       k.path('red',[[-.017,-.163,.018],[-.053,-.194,.018],[-.067,-.253,.04]],.005);
     }
+    // Hinged plates over a dark glove and small gilded tendons at the knuckles.
+    for(let j=-1;j<=1;j++){
+      const t=j*.022;
+      k.path('gold',[[t*.62,.044,-.055],[t,.053,-.029],[t,.052,.001],[t*1.4,.041,.027]],.0022,12,5);
+      k.mesh(new T.OctahedronGeometry(.015),'bronze',t,.052,-.018,.61,.3,1.58);
+    }
+    for(let i=0;i<18;i++){
+      const a=i*TAU/18;
+      k.mesh(new T.OctahedronGeometry(.008),'gold',.054*Math.sin(a),.049*Math.cos(a),-.044,.75,.76,1.48);
+    }
     const hand=k.finish();hand.add(cuff);return hand;
   }
   const seal=kit(m,'Solar seal');
@@ -72,8 +82,17 @@ export function buildHands(m){
 
 export function viewHands(scene,materials){
   const root=new T.Group(),[left,right,seal]=buildHands(materials);
-  root.scale.z=-1;root.add(left,right,seal);scene.add(root);
-  root.traverse(o=>{o.castShadow=o.receiveShadow=false;});
+  root.name='Eye rig';root.scale.z=-1;root.add(left,right,seal);scene.add(root);
+  root.traverse(o=>{
+    o.castShadow=o.receiveShadow=false;
+    if(!o.isMesh)return;
+    if(o.material===materials.silk){
+      const mat=o.material=materials.silk.clone();mat.roughness=.56;
+      mat.normalMap=materials.robe.normalMap.clone();mat.normalMap.repeat.set(6,5);mat.normalScale.set(.32,.32);
+    }else if(o.material===materials.ion){
+      o.material=materials.ion.clone();o.material.emissiveIntensity=1.12;
+    }
+  });
   let x,z,step=0,weight=0,clock=0,lean=0,nod=0;
   return {root,seal,update(s,dt,visible,bob,dx,dy,aspect){
     root.visible=visible;

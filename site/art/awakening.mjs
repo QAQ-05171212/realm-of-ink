@@ -1,3 +1,4 @@
+import {flashField,starPosition} from './impact.mjs';
 import * as T from 'three';
 
 export function awakening(scene,materials,dragon){
@@ -15,7 +16,7 @@ export function awakening(scene,materials,dragon){
     const tail=mesh(star,new T.ConeGeometry(.17,2.2,8),materials.glow);tail.position.y=1.3;
     stars.push({star,core,cage});
   }
-  const arcs=Array.from({length:16},()=>mesh(lightning,new T.CylinderGeometry(.026,.043,1,5),teal));
+  const arcs=Array.from({length:16},()=>mesh(lightning,new T.CylinderGeometry(.008,.012,1,5),materials.ion));
   const coil=dragon.clone();coil.position.set(0,0,0);storm.add(coil);coil.scale.setScalar(.31);
   const seals=[1,1.4,1.55].map((r,i)=>{
     const ring=mesh(storm,new T.TorusGeometry(r,.014,6,96),i===1?teal:materials.glow);
@@ -45,28 +46,30 @@ export function awakening(scene,materials,dragon){
     path.geometry.setAttribute('position',new T.Float32BufferAttribute(v,3));path.geometry.setIndex(indices);path.geometry.computeVertexNormals();
   }
   const up=new T.Vector3(0,1,0),start=new T.Vector3(),end=new T.Vector3(),delta=new T.Vector3();
-  return function animate(s,time,hero,cover){
+  const impact=flashField(scene);
+  function animate(s,time,hero,cover){
+    impact.animate(s,time);
     const r=s.sky,f=s.fight,burst=f&&!f.finished?f.descent:r.clear?r.flash:0;
     const dash=f&&!f.finished?f.ascent:s.dash;
     const power=Math.min(1,Math.max(dash*4,burst*4,r.flash*4,s.flight?1:0));
     hero.awaken(time,power);
     hero.root.position.y+=(s.height||0)+.52*power;
-    sky.visible=!cover&&!s.ritual;
-    sky.position.set(s.x,0,s.z+6);
+    sky.visible=!cover&&!s.ritual&&!s.collected.length;
+
     stars.forEach(({star,core,cage},i)=>{
       const x=i-2.5;star.visible=i>=r.broken;
-      star.position.set(Math.sign(x)*(3.74+.57*Math.abs(x)),1.16+Math.abs(x)*1.37+.14*Math.sin(time*2+i)-r.age/r.window,Math.cos(x));
-      star.scale.setScalar(.55);
+      star.position.copy(starPosition(i));star.position.y+=.11*Math.sin(time*2+i);
+      star.scale.setScalar(.47);
       star.rotation.z=-x*.14;core.rotation.y=time*2;cage.rotation.set(time,i,-time);
       core.material=r.wave===3?teal:r.wave===2&&i%3===0?gold:red;
       cage.scale.setScalar(i===r.broken?1.31:1);
     });
     lightning.visible=sky.visible&&r.flash>0;
     if(lightning.visible){
-      start.set(s.x,1.64,s.z);
+      start.set(s.x-.16,1.67,s.z+.63);
       const target=stars[r.last].star.position.clone().add(sky.position);
       for(let i=0;i<arcs.length;i++){
-        const a=arcs[i];end.set(s.x,1.64,s.z).lerp(target,(i+1)/arcs.length);
+        const a=arcs[i];end.set(s.x-.16,1.67,s.z+.63).lerp(target,(i+1)/arcs.length);
         if(i<15){end.x+=Math.sin(i*11+time*39)*.21;end.y+=Math.cos(i*5+time*40)*.2;}
         delta.subVectors(end,start);a.position.lerpVectors(start,end,.5);a.scale.y=delta.length();
         a.quaternion.setFromUnitVectors(up,delta.normalize());start.copy(end);
@@ -83,5 +86,6 @@ export function awakening(scene,materials,dragon){
     blade.visible=Boolean(f?.swing&&!f.finished);
     if(blade.visible){blade.position.set(s.x,1.23,s.z);blade.rotation.set(Math.PI/2,.32,2.8-f.motion*5-Math.atan2(f.facing.x,f.facing.z));}
     road(s);
-  };
+  }
+  animate.impact=impact.state;return animate;
 }

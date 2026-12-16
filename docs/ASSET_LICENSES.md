@@ -2,6 +2,9 @@
 
 | 资源 | 来源与许可 | 用途 |
 |---|---|---|
+| 东校园雨景贴图 | Poly Haven 的 [Stone Tiles 03](https://polyhaven.com/a/stone_tiles_03)、[Brick Wall 001](https://polyhaven.com/a/brick_wall_001)、[Bark Brown 02](https://polyhaven.com/a/bark_brown_02)，[CC0](https://polyhaven.com/license) | Monsoon 目录保留原始 1K JPG。三组使用颜色与 OpenGL 法线贴图，石板和砖墙另有遮蔽、粗糙度、金属度合并贴图。 |
+| 金乌与日轮 | 原创 [Blender 脚本](../tools/art/solar_bird.py)、[日轮和莲座](../site/art/sunbird.mjs) | 用 Blender 4.5.18 LTS 在后台运行脚本，保存可编辑模型并输出三角网格。网页和 Unity 共用导出数据。 |
+| 木棉、蕨类与纸灯 | 本项目 [grove.mjs](../site/art/grove.mjs) | 曲线扫掠枝干、折叠叶面、旋转曲面灯笼。 |
 | 场景生成工具中的 Cube、Plane、Capsule、Sphere | Unity 内建图元 | 工程集成灰盒 |
 | 灰盒材质 | 项目脚本建立 | 测试可辨识性 |
 | 06 集成场景与验证素材 | 复用仓库 01 MainGame 和 02 Courtyard、ProceduralBridge、DrawFactory，角色与战斗由 06 生成 | demo/combat/integration 中录像和截图采自本项目 Windows Player，实验数据由 Unity 测试导出。无新增第三方美术或音频 |

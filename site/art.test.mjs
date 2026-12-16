@@ -52,3 +52,43 @@ test('cultural sources and unlocks match actual exploration progress',()=>{
   state.relics.push('brush');assert.ok(unlockedCulture(state).some(e=>e.id==='digital'));
   for(const entry of culture){assert.ok(entry.body.length>80);if(entry.link)assert.equal(new URL(entry.link).protocol,'https:');assert.ok(entry.source);}
 });
+
+import {solarBird,armillary,lotusBase} from './art/sunbird.mjs';
+import {silkCotton,verge,lanterns} from './art/grove.mjs';
+import {flight,starPosition,flashField} from './art/impact.mjs';
+
+test('new garden meshes have valid bounds and unit normals',()=>{
+  const m=makeMaterials(false);
+  for(const mesh of [solarBird(m),armillary(m),lotusBase(m),silkCotton(m),verge(),lanterns(m)]){
+    const info=stats(mesh);
+    assert.equal(info.invalid,0);
+    assert.ok(info.triangles>100 && info.vertices<200000);
+    mesh.traverse(part=>{
+      if(!part.isMesh)return;
+      const {normal,position}=part.geometry.attributes;
+      for(let j=0;j<position.count;j++){
+        assert.ok(new T.Vector3().fromBufferAttribute(normal,j).length()>.99,part.name);
+      }
+    });
+  }
+});
+test('impact fragments land, bounce once and come to rest',()=>{
+  for(let i=0;i<6;i++){
+    const h=starPosition(i).y;
+    for(const speed of [-1,0,2,5]){
+      const landing=(speed+Math.sqrt(speed**2+28*h))/14;
+      assert.ok(Math.abs(flight(h,speed,landing))<1e-6);
+      assert.ok(flight(h,speed,landing+.09)>0);
+      assert.equal(flight(h,speed,2.35),0);
+    }
+  }
+});
+test('bursts follow actual strikes and reset on replay',()=>{
+  const fx=flashField(new T.Scene()),s=newJourney();
+  fx.animate(s,0);assert.equal(fx.state.active,0);
+  s.sky.advance(.05,true,false,false);fx.animate(s,.05);
+  assert.equal(fx.state.active,95);
+  assert.equal(fx.state.origin.distanceTo(starPosition(0)),0);
+  fx.animate(s,3);assert.equal(fx.state.active,0);
+  fx.animate(newJourney(),4);assert.equal(fx.state.age,-1);
+});

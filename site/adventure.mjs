@@ -476,7 +476,7 @@ function boot(){
     fight:state.fight?{spirit:state.fight.spirit,combo:state.fight.combo,ascent:state.fight.ascent,descent:state.fight.descent,player:{...state.fight.player},boss:{...state.fight.boss},state:state.fight.state,clock:state.fight.clock,warning:state.fight.warning,
       health:state.fight.health,hp:state.fight.hp,ward:state.fight.ward,ink:state.fight.ink,energy:state.fight.energy,second:state.fight.second,affinity:state.fight.affinity}:null}),
     targets:()=>marks.map(p=>{const v=new T.Vector3(p.x,p.y,p.z).project(camera);return{id:p.id,x:(v.x+1)*app.clientWidth/2,y:(1-v.y)*app.clientHeight/2};}),
-    art:()=>({models:world.inspect(),renderer:renderer.info.render,programs:renderer.info.programs.length,quality,camera:camera.position.toArray(),heroVisible:world.hero.root.visible,hands:hands.root.visible,magic:hands.root.visible&&hands.seal.visible,locked:document.pointerLockElement===canvas,eyePitch,bob,forward:camera.getWorldDirection(new T.Vector3()).toArray(),fov:camera.fov})};
+    art:()=>({shards:world.impact.active,models:world.inspect(),renderer:renderer.info.render,programs:renderer.info.programs.length,quality,camera:camera.position.toArray(),heroVisible:world.hero.root.visible,hands:hands.root.visible,magic:hands.root.visible&&hands.seal.visible,locked:document.pointerLockElement===canvas,eyePitch,bob,forward:camera.getWorldDirection(new T.Vector3()).toArray(),fov:camera.fov})};
   window.addEventListener('resize',resize);resize();updateCamera(1);get('begin').disabled=false;get('journey-loading').textContent='';
   const saved=restore(storage.get());get('continue').hidden=!saved||saved.won;if(saved&&!saved.won)get('begin').textContent='重新启程';app.dataset.ready='true';requestAnimationFrame(frame);
 }

@@ -151,7 +151,7 @@ export function buildWorld(scene, quality = 'balanced') {
   }
   setQuality(quality);
   const labelPosition=new T.Vector3();
-  return {hero,boss,materials,cameraObstacles,marks:observatory.flatMap(p=>[p.mesh,p.orb]),
+  return {hero,boss,materials,impact:powers.impact,cameraObstacles,marks:observatory.flatMap(p=>[p.mesh,p.orb]),
     setQuality,
     inspect:()=>({scene:stats(scene),hall:stats(hall),dragon:stats(dragon),scholar:stats(hero.root),guardian:stats(boss.root),fish:stats(fish),quality:currentQuality}),
     update(s,dt,time,walking,facing,cameraPosition,camera){
@@ -176,7 +176,7 @@ export function buildWorld(scene, quality = 'balanced') {
       dragon.wings.forEach((w,i)=>w.rotation.z=Math.sin(time*.65)*.055*(i?1:-1));
       flying.forEach((f,i)=>{const t=time*.09+i*.74,x=5+Math.sin(t)*18,z=30+Math.cos(t)*19;f.position.set(x,8+Math.sin(t*2+i)*1.7,z);f.rotation.set(Math.sin(time*2+i)*.04,Math.atan2(Math.cos(t),-Math.sin(t)),Math.sin(time*2+i)*.06);});
       for(const title of labels)title.material.opacity=T.MathUtils.smoothstep(title.getWorldPosition(labelPosition).distanceTo(cameraPosition),1.5,3)*.9;
-      const night=opening(s,time,dt,cover);
+      const night=opening(s,time,dt,cover,currentQuality,powers.impact);
       dragon.visible=night<.4;
       if(camera)environment.update(time,ink,camera,night);
     }};

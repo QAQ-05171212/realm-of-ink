@@ -1,3 +1,5 @@
+import {solarBird,armillary,lotusBase} from './sunbird.mjs';
+import {silkCotton,verge,lanterns} from './grove.mjs';
 import {buildHands} from './hands.mjs';
 import * as T from 'three';
 import {writeFile} from 'node:fs/promises';
@@ -14,9 +16,9 @@ export async function packUnity(filename,m){
   const joints=[body,body.getObjectByName('Head'),...named(hero,'Hip'),...named(body,'Shoulder'),
     body.getObjectByName('Wrist'),body.getObjectByName('Mantle'),body.getObjectByName('Golden Meridian'),
     ...named(body,'Celadon wing'),school(m,false),skyline(m),tree.trunk,...tree.birds,tree.sun,
-    spine,spine.getObjectByName('Skull'),spine.getObjectByName('Kapok'),...named(spine,'Paw'),...buildHands(m)];
+    spine,spine.getObjectByName('Skull'),spine.getObjectByName('Kapok'),...named(spine,'Paw'),...buildHands(m),silkCotton(m),verge(),lanterns(m),solarBird(m),armillary(m),lotusBase(m)];
   hero.updateMatrixWorld(true);tree.root.updateMatrixWorld(true);
-  const chunks=[Buffer.from('KYG2')];
+  const chunks=[Buffer.from('KYG3')];
   const u32=n=>{const b=Buffer.alloc(4);b.writeUInt32LE(n);chunks.push(b);};
   u32(joints.length);
   for(const joint of joints){
@@ -50,7 +52,8 @@ export async function packUnity(filename,m){
             data.writeFloatLE(Math.round(f*1e6)/1e6,offset);offset+=4;
           }
         }
-        data.writeUInt32BE(color*256+(emit?255:0),offset);offset+=4;
+        const pigment=g.attributes.color?new T.Color().fromBufferAttribute(g.attributes.color,i).getHex():color;
+        data.writeUInt32BE(pigment*256+(emit?255:0),offset);offset+=4;
       }
       for(const i of g.index.array){data.writeUInt16LE(base+i,idx);idx+=2;}
     }
