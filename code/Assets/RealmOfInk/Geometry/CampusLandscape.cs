@@ -5,7 +5,7 @@ using static UnityEngine.Vector3;
 
 namespace RealmOfInk.Geometry
 {
-    // All coordinates are local to the lab courtyard. No decorative colliders.
+    // All coordinates are local to the courtyard. No decorative colliders.
     public sealed class CampusLandscape : MonoBehaviour
     {
         private enum Tone { Bark, Pine, Leaf, Lime, Grass, Plum, Petal, Gold, Stone, Sand, Slate, Jade, Brick, Light }
@@ -22,24 +22,30 @@ namespace RealmOfInk.Geometry
 
         private void Awake()
         {
-            garden = new GameObject("岭南庭院",typeof(MeshFilter),typeof(MeshRenderer));
+            bool main = gameObject.scene.path == "Assets/RealmOfInk/Scenes/MainGame.unity";
+            garden = new GameObject(main ? "南庭花木" : "岭南庭院",typeof(MeshFilter),typeof(MeshRenderer));
             garden.transform.SetParent(transform,false);
             var builder = new Builder();
-            mesh = builder.Build(transform);
+            mesh = builder.Build(transform,main);
             var shader = Shader.Find("Universal Render Pipeline/Lit");
-            materials = new Material[Palette.Length];
+            materials = new Material[builder.Used.Count];
             for (int i=0;i<materials.Length;i++)
             {
-                ColorUtility.TryParseHtmlString("#"+Palette[i], out var color);
-                var mat = new Material(shader) { name="Garden "+(Tone)i, color=color };
+                var tone = builder.Used[i];
+                ColorUtility.TryParseHtmlString("#"+Palette[(int)tone], out var color);
+                var mat = new Material(shader) { name="Garden "+tone, color=color };
                 mat.SetFloat("_Smoothness",.16f);
-                if (i==(int)Tone.Light)
+                if (tone==Tone.Light)
                 {
                     mat.EnableKeyword("_EMISSION");
                     mat.SetColor("_EmissionColor",color*.65f);
                 }
                 materials[i]=mat;
             }
+            garden.GetComponent<MeshFilter>().sharedMesh=mesh;
+            garden.GetComponent<MeshRenderer>().sharedMaterials=materials;
+            if (main) return;
+
             lawn=new Texture2D(128,128,TextureFormat.RGBA32,true) { name="Lawn · 5502" };
             var pixels=new Color32[128*128];
             var noise=new System.Random(5502);
@@ -51,9 +57,7 @@ namespace RealmOfInk.Geometry
             }
             lawn.SetPixels32(pixels);
             lawn.Apply(true,true);
-            materials[(int)Tone.Grass].mainTexture=lawn;
-            garden.GetComponent<MeshFilter>().sharedMesh=mesh;
-            garden.GetComponent<MeshRenderer>().sharedMaterials=materials;
+            materials[builder.Used.IndexOf(Tone.Grass)].mainTexture=lawn;
             oldCrown=transform.Find("BanyanCanopy")?.GetComponent<Renderer>();
             if (oldCrown)
             {
@@ -260,7 +264,22 @@ namespace RealmOfInk.Geometry
                 }
             }
 
-            public Mesh Build(Transform yard)
+            public readonly List<Tone> Used = new();
+
+            // Keep the river, landing pads, seal, walking axis and existing banyans untouched.
+            private void MainGarden()
+            {
+                foreach (int side in new[]{-1,1})
+                {
+                    Gate(side);
+                    Palm(new Vector3(side*4.96f,0,5.76f),5.03f);
+                    for (int k=0;k<7;k++)
+                        Bush(new Vector3(side*(1.98f+.336f*k),.216f,6.67f+Rand(-.13f,.13f)),
+                            Rand(.23f,.33f),Rand(.19f,.4f),Tone.Pine,Tone.Leaf);
+                }
+            }
+
+            private void LabGarden(Transform yard)
             {
                 for(int i=1;i<=4;i++)
                     Banyan(yard.Find("Tree_0"+i).localPosition,1);
@@ -300,11 +319,19 @@ namespace RealmOfInk.Geometry
                         }
                     }
                 }
+            }
+
+            public Mesh Build(Transform yard, bool main)
+            {
+                if (main) MainGarden();
+                else LabGarden(yard);
                 var result=new Mesh { name="Garden · 5502",indexFormat=UnityEngine.Rendering.IndexFormat.UInt32 };
                 result.SetVertices(vertices);
                 result.SetUVs(0,vertices.ConvertAll(p => new Vector2(p.x,p.z)*.42f));
-                result.subMeshCount=triangles.Length;
-                for(int i=0;i<triangles.Length;i++) result.SetTriangles(triangles[i],i);
+                for (int i=0;i<triangles.Length;i++)
+                    if (triangles[i]!=null) Used.Add((Tone)i);
+                result.subMeshCount=Used.Count;
+                for (int i=0;i<Used.Count;i++) result.SetTriangles(triangles[(int)Used[i]],i);
                 result.RecalculateNormals();
                 result.RecalculateBounds();
                 return result;

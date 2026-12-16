@@ -115,3 +115,11 @@ if (TrySpawn(kind, worldPoints, out var entity) && !BindDrawing(entity))
 GeometryLab 进入 Play 后按 2，再按 H 看怀士堂。中轴机位可在 Play 的全景状态选中 CourtyardCamera，临时设置 Position (0, 1.3, -7.6)、Rotation (0, 0, 0)、Field of View 58、Near 0.05。停止 Play 还原。
 
 CampusLandscape 以种子 5502 生成分叉榕树、棕榈、花床、草坪、铺地、花窗与灯饰。合并为 Courtyard 下的「岭南庭院」，按颜色分 14 个子网格，不新增碰撞。仅隐藏原 BanyanCanopy 渲染器，不改写预制体。
+
+### 5.6 MainGame 主楼与南庭花木
+
+打开 Assets/RealmOfInk/Scenes/MainGame.unity，Play 后点击 Game。HallPreview 在 MainGame 加载时安装精细版主楼，CampusLandscape 只创建院门格窗和檐饰、两株棕榈及楼前灌木。层级中可见 Courtyard/南庭花木。没有铺设连续石路、草坪，保留原榕树、碰撞和河道。GeometryLab 仍使用完整景观。无需执行 Art 菜单或手动挂脚本。
+
+先按 W 检查无桥拦截，按 B 从一侧金环拖到对侧金环，松开后沿桥过河。靠近金印按 E，按 R 切换水墨并开门。进门后靠近主楼，右键拖动和滚轮调整镜头。正式角色与战斗从 Combat/CombatJourney.unity 单独启动，F8 自动演示。
+
+[绘桥](../../../../demo/geometry/main-pads.png) · [成桥](../../../../demo/geometry/main-cross.png) · [固定机位现实](../../../../demo/geometry/main-real.png) · [固定机位画境](../../../../demo/geometry/main-ink.png)
