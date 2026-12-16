@@ -78,7 +78,37 @@ namespace RealmOfInk.Spatial
             if (!force && current == lastReportedWorld) return;
             lastReportedWorld = current;
             WorldKind previous = current == WorldKind.Ink ? WorldKind.Reality : WorldKind.Ink;
-            PushVisualTransition(previous, current, 1f, new Vector3(run.Position.X, 0f, run.Position.Y));
+            PushVisualTransition(previous, current, 1f, new Vector3(run.Position.X, 0f, run.Position.Y) * campusScale);
+        }
+
+        // Flow coordinates remain in original courtyard units, including automated input.
+        private float campusScale = 1f;
+
+        private void ApplyCampusScale()
+        {
+            if (gameObject.scene.path != "Assets/RealmOfInk/Scenes/MainGame.unity") return;
+
+            campusScale = 2.5f;
+            foreach (var root in gameObject.scene.GetRootGameObjects())
+            {
+                switch (root.name)
+                {
+                    case "Courtyard":
+                    case "Ground":
+                    case "WallStub":
+                    case "GateFrameStub":
+                    case "GateLintelStub":
+                    case "GateStub":
+                    case "SealStub":
+                    case "ExitStub":
+                        root.transform.position *= campusScale;
+                        root.transform.localScale *= campusScale;
+                        break;
+                }
+            }
+            // River, ripples and rings are local children of the trial object.
+            transform.localScale *= campusScale;
+            Physics.SyncTransforms();
         }
 
         private void Start()
@@ -92,7 +122,8 @@ namespace RealmOfInk.Spatial
             bridge = GetComponent<CourtyardBridge>();
             if (bridge)
             {
-                bridge.Initialize(rig, picker);
+                ApplyCampusScale();
+                bridge.Initialize(rig, picker, campusScale);
                 foreach (var root in gameObject.scene.GetRootGameObjects())
                     if (root.name == "Courtyard") CourtyardBridge.ApplyInkLayer(root);
             }
@@ -144,7 +175,7 @@ namespace RealmOfInk.Spatial
             if (reachedBank && Input.GetMouseButtonDown(0)
                 && !Hud.Contains(new Vector2(pixel.x, Screen.height - pixel.y))
                 && picker.TryDrawPoint(pixel, out Vector3 hit))
-                run.TryActivate(new N.Vector2(hit.x, hit.z));
+                run.TryActivate(new N.Vector2(hit.x, hit.z) / campusScale);
             if (Input.GetKeyDown(KeyCode.R)) run.TrySwitch();
 
             float horizontal = Input.GetAxisRaw("Horizontal");
@@ -152,11 +183,11 @@ namespace RealmOfInk.Spatial
             Vector3 worldDirection = rig.Forward * vertical + Vector3.Cross(Vector3.up, rig.Forward) * horizontal;
             if (worldDirection.sqrMagnitude > 1) worldDirection.Normalize();
             worldDirection *= 3.9f * Mathf.Min(Time.deltaTime, 0.06f);
-            run.Move(new N.Vector2(worldDirection.x, worldDirection.z));
+            run.Move(new N.Vector2(worldDirection.x, worldDirection.z) / campusScale);
             bool updateVisual = run.Transitioning;
             run.Tick(Time.deltaTime);
 
-            Vector3 origin = new Vector3(run.TransitionOrigin.X, 0f, run.TransitionOrigin.Y);
+            Vector3 origin = new Vector3(run.TransitionOrigin.X, 0f, run.TransitionOrigin.Y) * campusScale;
             if (updateVisual)
             {
                 PushVisualTransition(Convert(run.From), Convert(run.Target), run.Progress, origin);
@@ -179,7 +210,7 @@ namespace RealmOfInk.Spatial
         private void ApplyState()
         {
             float surface = bridge ? bridge.Surface(run.Position.X, run.Position.Y) : 0f;
-            playerStub.position = new Vector3(run.Position.X, surface + 0.9f, run.Position.Y);
+            playerStub.position = new Vector3(run.Position.X * campusScale, surface + 0.9f, run.Position.Y * campusScale);
             gateStub.SetActive(!run.GateOpen);
             sealStub.GetPropertyBlock(sealProperties);
             sealProperties.SetColor("_BaseColor", run.SealActive ? new Color(0.21f, 0.53f, 0.44f) : new Color(0.94f, 0.69f, 0.31f));
